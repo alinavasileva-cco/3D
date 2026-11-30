@@ -13,18 +13,19 @@ from pathlib import Path
 import shutil
 import struct
 import sys
-import urllib.request
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 PARTS = [ROOT / f"cabinet_room.part{index:02d}.bin" for index in range(1, 6)]
 FILES = [ROOT / "index.html", ROOT / "cabinet_photo.png", ROOT / "forest_background.png"]
-# Add the Preppy viewer without modifying the previously validated room model.
+# Publish the existing approved rugs without modifying the room model.
 RUG_PARTS = [ROOT / f"rug-matmi.part{index:02d}.bin" for index in range(1, 6)]
 RUG_PHOTO = ROOT / "rug-sanderson-original.jpg"
 RUG_SIZE = 7_033_840
 RUG_SHA256 = "8e4b006a10f91da0251de0a5fe347513afea1341f2db967cab2b8a8c256ae538"
-EXTRA_FILES = [ROOT / "table-02.html", ROOT / "table-02.glb", *RUG_PARTS, RUG_PHOTO, ROOT / "tkano-tea.html"]
+EXTRA_FILES = [*RUG_PARTS, RUG_PHOTO, ROOT / "tkano-tea.html"]
+LIBRARY_FILE = ROOT / "assets" / "library-v4" / "K06_V4_EGGER_WEB.glb"
+LIBRARY_SHA256 = "9e0b6b588d4617f34399bad8104e48832251db9287be1ab6a8bfa46deedbf465"
 TKANO_FILES = [ROOT / "assets" / "tkano-tea.glb", ROOT / "assets" / "tkano-original.webp"]
 TKANO_SIZE = 1_536_044
 TKANO_SHA256 = "5b823b003ab06e147528754963966d6ba76f5b072479665aec7e7bae72489ad4"
@@ -92,44 +93,21 @@ def build() -> None:
         dest = OUT / path.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
-    # Mirror the exact manufacturer images into the GitHub Pages build.  The
-    # remote host disallows some mobile/browser hotlinks; local files avoid that.
-    preppy_photos = [
-        ("preppy-original-main.webp", "https://imodern.ru/upload/resize_cache/iblock/cf4/1050_666_1/cf41218ec04bd696043ee112e96907b1.jpg", True),
-        ("preppy-original-detail.webp", "https://imodern.ru/upload/resize_cache/iblock/f5e/1050_666_1/f5e498ee3ef3b27b7c849f4ce66be3b8.jpg", False),
-    ]
-    for name, url, required in preppy_photos:
-        try:
-            req = urllib.request.Request(url, headers={
-                "User-Agent": "Mozilla/5.0",
-                "Accept": "image/webp,image/*;q=0.8",
-            })
-            with urllib.request.urlopen(req, timeout=25) as reply:
-                data = reply.read(8_000_001)
-            if len(data) > 8_000_000 or not (data[:4] == b"RIFF" and data[8:12] == b"WEBP"):
-                raise ValueError(f"Reference response is not WebP: first bytes {data[:16]!r}, length {len(data)}")
-            (OUT / name).write_bytes(data)
-            print(f"Saved Preppy reference {name}: {len(data)} bytes")
-        except Exception as exc:
-            if required:
-                raise RuntimeError(f"Cannot bundle the original Preppy photo: {exc}") from exc
-            print(f"Optional Preppy detail image not available: {exc}")
-
-    # Exact Blender V5 export, transferred as checked binary pieces; no reprojection
-    # or geometry/material modifications in the website build.
-    preppy_parts = [ROOT / "preppy-v5" / f"part{i:02d}.bin" for i in range(9)]
-    for part in preppy_parts:
-        if not part.is_file():
-            raise FileNotFoundError(f"Missing Preppy V5 part: {part}")
-    preppy = b"".join(path.read_bytes() for path in preppy_parts)
-    preppy_size = 5_851_896
-    preppy_sha256 = "1fcd6b474f494f2f3f18b63b4e7689e0f356460a9b043f48258d0504cf458900"
-    if len(preppy) != preppy_size or hashlib.sha256(preppy).hexdigest() != preppy_sha256:
-        raise ValueError("Preppy V5 does not match Blender-verified export")
-    if preppy[:4] != b"glTF" or struct.unpack_from("<I", preppy, 8)[0] != len(preppy):
-        raise ValueError("Preppy V5 GLB header is invalid")
-    (OUT / "table-02.glb").write_bytes(preppy)
-    print(f"Verified Preppy V5 GLB: {len(preppy):,} bytes; SHA-256 {preppy_sha256}")
+    # Preppy was removed from the catalog and must not be rebuilt or republished.
+    # Publish the exact checked library web GLB, preserving all geometry and embedded maps.
+    library = LIBRARY_FILE.read_bytes()
+    if len(library) != 417980 or hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
+        raise ValueError("Library V4 GLB checksum mismatch")
+    if library[:4] != b"glTF" or struct.unpack_from("<II", library, 4) != (2, len(library)):
+        raise ValueError("Library V4 GLB header invalid")
+    lib_json_len, lib_chunk_type = struct.unpack_from("<I4s", library, 12)
+    lib_json = json.loads(library[20:20 + lib_json_len])
+    if lib_chunk_type != b"JSON" or len(lib_json.get("meshes", [])) != 53 or len(lib_json.get("images", [])) != 3:
+        raise ValueError("Library V4 geometry or embedded maps invalid")
+    lib_dest = OUT / LIBRARY_FILE.relative_to(ROOT)
+    lib_dest.parent.mkdir(parents=True, exist_ok=True)
+    lib_dest.write_bytes(library)
+    print(f"Published library V4: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
 
     (OUT / "cabinet_room.glb").write_bytes(model)
     # Assemble the separate photorealistic table HTML, without altering the room tour.
