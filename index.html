@@ -332,10 +332,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  </details>
 </div>
  <div class="furniture-preview table-card" id="tableCard" aria-label="Главный стол V4 — размещение в комнате">
-  <div class="table-mini"><a id="mainDeskSource" href="table-01-v4.html" target="_blank" rel="noopener"><img id="mainDeskPhoto" src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong id="mainDeskTitle">Главный стол · EUREKA V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
-<label for="mainDeskVariant">Модель основного стола</label>
-<select id="mainDeskVariant" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="eureka">EUREKA V4 — существующий</option><option value="stologram">Stologram — индивидуальный эскиз</option></select>
-<div id="stologramSettings" hidden><label for="stologramFinish">Отделка производителя</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select><p>1555 × 800 × 750 мм — проектный эскиз; вырез 450 × 100 мм. Высота подстолья по сайту 720–1200 мм. Все 15 названий отделок из каталога Stologram; цвет и древесная фактура в 3D приблизительные, не заводские образцы. Конфигурация и цена требуют расчёта.</p><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener">Официальный каталог отделок и заказ</a></div>
+  <div class="table-mini"><a href="table-01-v4.html" target="_blank" rel="noopener"><img src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong id="mainDeskTitle">Главный стол · EUREKA V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
   <label class="rug-check"><input id="tableVisible" type="checkbox" aria-label="Поставить главный стол в комнату"><span>Поставить стол в кабинет</span></label>
 <details class="catalog-details" open><summary>Настройки</summary>
   <p>Перемещай стол мышью или пальцем. ↶ / ↷ — поворот на 45° или 90°. Если угол не помещается, стол немного сдвинется к ближайшему свободному месту. Положение сохраняется в браузере.</p>
@@ -351,6 +348,15 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   <div class="furniture-view"><span>Оригинал модели V4</span><a href="table-01-v4.html" target="_blank" rel="noopener">Открыть 3D</a></div>
   <p>Цена исходного товара не подтверждена: стол отображается в корзине без стоимости.</p>
  </details>
+</div>
+ <div class="furniture-preview table-card" id="stologramCard" aria-label="Стол Stologram">
+ <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><div class="table-mini-placeholder">3D</div></a><div><strong>Stologram</strong><small>Подъёмный стол на заказ · 155,5 × 80 см</small><span class="table-price-missing">Цена по расчёту</span></div></div>
+ <label class="rug-check"><input id="stologramVisible" type="checkbox"><span>Поставить Stologram в кабинет</span></label>
+ <label for="stologramFinish">Цвет столешницы</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select>
+ <small>Цвета каталога · оттенки в 3D приблизительные</small>
+ <div class="table-controls"><button id="stologramRotateLeft45" type="button" disabled>↶ 45°</button><button id="stologramRotateRight45" type="button" disabled>↷ 45°</button><button id="stologramRotateLeft90" type="button" disabled>↶ 90°</button><button id="stologramRotateRight90" type="button" disabled>↷ 90°</button><button id="stologramTop" type="button" disabled>Вид сверху</button><button id="stologramReset" type="button" disabled>Сбросить положение</button></div>
+ <div id="stologramMessage" role="status" aria-live="polite">Стол не установлен.</div>
+ <a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer">Каталог производителя ↗</a>
 </div>
  <div class="furniture-preview table-card" id="oskarCard" aria-label="Стол Oskar Loft Concept">
   <div class="table-mini"><a href="https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/" target="_blank" rel="noopener noreferrer"><img src="oskar-original.jpg" alt="Оригинал Oskar" loading="lazy"></a><div><strong>Oskar · Loft Concept V1</strong><span class="table-price-missing">94 600 ₽</span><small>16.023-2 · 150 × 40 × 80 см</small></div></div>
@@ -1180,24 +1186,6 @@ const tableDefault={x:2.45,z:2.4,a:-Math.PI/2};
 let table=null,tableEnabled=false,tableDragging=null,tableLoading=null;
 let tableFloorY=0,tableHalfWidth=.75,tableHalfDepth=.4,tableScale=1;
 let tablePlacement={...tableDefault};
-const stologramFinishes={"1":{"label":"Белёный","rgb":[1.33,1.3,1.26]},"2":{"label":"Молочный","rgb":[1.22,1.17,1.04]},"3":{"label":"Холодный серый","rgb":[0.71,0.89,1.09]},"4":{"label":"Серый жемчуг","rgb":[0.94,1.04,1.13]},"5":{"label":"Золотой дуб","rgb":[1.05,0.82,0.48]},"6":{"label":"Тик","rgb":[0.73,0.46,0.25]},"7":{"label":"Бук","rgb":[1.1,0.86,0.65]},"8":{"label":"Грецкий орех","rgb":[0.46,0.32,0.2]},"9":{"label":"Рустик","rgb":[0.68,0.46,0.27]},"10":{"label":"Тёмный дуб","rgb":[0.36,0.27,0.19]},"11":{"label":"Черешня","rgb":[0.89,0.44,0.28]},"12":{"label":"Махагон","rgb":[0.45,0.19,0.12]},"13":{"label":"Синий сапфир","rgb":[0.13,0.37,1.4]},"14":{"label":"Палисандр","rgb":[0.38,0.22,0.17]},"15":{"label":"Венге","rgb":[0.18,0.14,0.12]}};
-let mainDeskVariant='eureka',stologramFinish='9',stologramWood=[];
-try{const v=JSON.parse(localStorage.getItem('cabinet1_main_desk_variant_v1'));if(v){if(v.variant==='stologram')mainDeskVariant=v.variant;if(Object.hasOwn(stologramFinishes,v.finish))stologramFinish=v.finish;}}catch(e){}
-const deskParams=new URLSearchParams(location.search);
-if(deskParams.get('desk')==='stologram')mainDeskVariant='stologram';
-if(deskParams.get('desk')==='eureka')mainDeskVariant='eureka';
-if(Object.hasOwn(stologramFinishes,deskParams.get('deskFinish')))stologramFinish=deskParams.get('deskFinish');
-function syncMainDeskVariant(){
- const custom=mainDeskVariant==='stologram';
- document.getElementById('mainDeskVariant').value=mainDeskVariant;
- document.getElementById('stologramFinish').value=stologramFinish;
- document.getElementById('stologramSettings').hidden=!custom;
- document.getElementById('mainDeskTitle').textContent=custom?'Stologram · эскиз на заказ':'Главный стол · EUREKA V4';
- document.getElementById('mainDeskPhoto').hidden=custom;
- document.getElementById('mainDeskSource').href=custom?'https://stologram.ru/smart_table':'table-01-v4.html';
- for(const m of stologramWood)m.color.setRGB(...stologramFinishes[stologramFinish].rgb);
-}
-function persistMainDeskVariant(){try{localStorage.setItem('cabinet1_main_desk_variant_v1',JSON.stringify({variant:mainDeskVariant,finish:stologramFinish}));}catch(e){}}
 const tableRay=new THREE.Raycaster(),tableMouse=new THREE.Vector2();
 const tablePlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tablePoint=new THREE.Vector3();
 function tableMessage(value){document.getElementById('tableMessage').textContent=value}
@@ -1224,6 +1212,7 @@ function desksOverlap(first,second){
 }
 
 function tableFits(x,z,a){
+ if(stologram?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:stologram.position.x,z:stologram.position.z,a:stologram.rotation.y,w:stologramHalfWidth,d:stologramHalfDepth}))return false;
  const c=Math.cos(a),s=Math.sin(a);
  for(const dx of [-tableHalfWidth,tableHalfWidth])for(const dz of [-tableHalfDepth,tableHalfDepth]){
   const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
@@ -1256,7 +1245,7 @@ function releaseTableDrag(e){
  try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
 }
 canvas.addEventListener('pointerdown',e=>{
- if(!table?.visible||e.button!==0||fillisDragging)return;
+ if(!table?.visible||e.button!==0||fillisDragging||stologramDragging)return;
  tablePointer(e);
  if(!tableRay.intersectObject(table,true).length)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -1267,7 +1256,7 @@ canvas.addEventListener('pointerdown',e=>{
  canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch(error){}
 },true);
 canvas.addEventListener('pointermove',e=>{
- if(preppyDragging||oskarDragging||neptunDragging||fillisDragging)return;
+ if(preppyDragging||oskarDragging||neptunDragging||fillisDragging||stologramDragging)return;
  if(tableDragging&&tableDragging.pointerId===e.pointerId){
   e.preventDefault();e.stopImmediatePropagation();tablePointer(e);
   const hit=tableRay.ray.intersectPlane(tablePlane,tablePoint);
@@ -1294,10 +1283,10 @@ function syncTableButtons(){
 async function loadTable(){
  if(table){table.visible=tableEnabled;syncTableButtons();return;}
  if(tableLoading)return tableLoading;
- tableMessage(mainDeskVariant==='stologram'?'Загрузка эскиза Stologram…':'Загрузка оригинальной модели V4…');
+ tableMessage('Загрузка оригинальной модели V4…');
  tableLoading=(async()=>{
   try{
-   const response=await fetch(mainDeskVariant==='stologram'?'assets/stologram-custom/stologram-custom-v1.glb':'table-01-v4.glb');
+   const response=await fetch('table-01-v4.glb');
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.arrayBuffer();
    if(String.fromCharCode(...new Uint8Array(data,0,4))!=='glTF')throw new Error('неверный формат модели');
@@ -1307,12 +1296,11 @@ async function loadTable(){
    if(bounds.isEmpty()||!Number.isFinite(size.x)||!Number.isFinite(size.y)||!Number.isFinite(size.z)||size.y<=0)throw new Error('нет корректной геометрии стола');
    // Do not distort proportions. Shrink uniformly only if the raw export is larger than the room.
    tableScale=Math.min(1,2.45/Math.max(size.x,.001),2.45/Math.max(size.z,.001),1.25/Math.max(size.y,.001));
-   const group=new THREE.Group();group.name=mainDeskVariant==='stologram'?'Stologram | индивидуальный эскиз':'Главный стол V4 | перемещаемый';
+   const group=new THREE.Group();group.name='Главный стол V4 | перемещаемый';
    gltf.scene.position.set(-center.x,-bounds.min.y,-center.z);
    group.scale.setScalar(tableScale);group.add(gltf.scene);
    tableHalfWidth=size.x*tableScale/2;tableHalfDepth=size.z*tableScale/2;
-   stologramWood=[];const wood=new Set();group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&/STOLOGRAM.*tabletop/i.test(m.name))wood.add(m);}});
-   if(mainDeskVariant==='stologram'&&wood.size!==1)throw Error('Не найдена отделка столешницы');stologramWood=[...wood];syncMainDeskVariant();
+   group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    const floorRay=new THREE.Raycaster(new THREE.Vector3(tableDefault.x,6,tableDefault.z),new THREE.Vector3(0,-1,0),0,12);
    const ground=floorRay.intersectObjects(floors,true);
    tableFloorY=ground.length?ground[0].point.y:0;
@@ -1350,10 +1338,15 @@ try{
   if([stored.x,stored.z,stored.a].every(Number.isFinite))tablePlacement={x:stored.x,z:stored.z,a:stored.a};
  }
 }catch(error){}
-if(libraryParams.get('layout')==='B'||deskParams.get('desk')==='stologram'){tableEnabled=true;tablePlacement={...tableDefault};}
-syncTableButtons();syncMainDeskVariant();
-document.getElementById('mainDeskVariant').addEventListener('change',async e=>{const next=e.target.value;if(!['eureka','stologram'].includes(next)||next===mainDeskVariant)return;const sel=e.target;sel.disabled=true;try{if(tableLoading)await tableLoading;if(tableDragging){tableDragging=null;controls.enabled=true;canvas.style.cursor='';}if(table){scene.remove(table);table=null;}stologramWood=[];mainDeskVariant=next;persistMainDeskVariant();syncMainDeskVariant();setTableEnabled(true);if(tableLoading)await tableLoading;}finally{sel.disabled=false;}});
-document.getElementById('stologramFinish').addEventListener('change',e=>{if(!Object.hasOwn(stologramFinishes,e.target.value))return;stologramFinish=e.target.value;syncMainDeskVariant();persistMainDeskVariant();renderCart();});
+const deskParams=new URLSearchParams(location.search);
+let legacyDeskVariant=null;
+try{legacyDeskVariant=JSON.parse(localStorage.getItem('cabinet1_main_desk_variant_v1'));}catch(e){}
+const legacyStologram=legacyDeskVariant?.variant==='stologram';
+const legacyPlacement={...tablePlacement},legacyEnabled=tableEnabled;
+if(legacyStologram)tableEnabled=false;
+if(deskParams.get('desk')==='stologram'&&deskParams.get('layout')==='B'){tableEnabled=false;}
+else if(libraryParams.get('layout')==='B'){tableEnabled=true;tablePlacement={...tableDefault};}
+syncTableButtons();
 document.getElementById('tableVisible').addEventListener('change',e=>setTableEnabled(e.target.checked));
 document.getElementById('tableTop').addEventListener('click',()=>setView('top'));
 // Rotation is around the center of the existing, unmodified V4 model.
@@ -1397,6 +1390,200 @@ document.getElementById('tableReset').addEventListener('click',()=>{
 });
 
 
+const stologramKey='cabinet1_stologram_placement_v2';
+const stologramDefault={x:2.45,z:2.4,a:-Math.PI/2};
+let stologram=null,stologramEnabled=false,stologramDragging=null,stologramLoading=null;
+let stologramFloorY=0,stologramHalfWidth=.75,stologramHalfDepth=.4,stologramScale=1;
+let stologramPlacement={...stologramDefault};
+const stologramRay=new THREE.Raycaster(),stologramMouse=new THREE.Vector2();
+const stologramPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),stologramPoint=new THREE.Vector3();
+function stologramMessage(value){document.getElementById('stologramMessage').textContent=value}
+function saveStologram(){
+ try{localStorage.setItem(stologramKey,JSON.stringify({enabled:stologramEnabled,x:stologramPlacement.x,z:stologramPlacement.z,a:stologramPlacement.a,finish:stologramFinish}))}catch(e){}
+}
+
+function stologramFits(x,z,a){
+ const c=Math.cos(a),s=Math.sin(a);
+ for(const dx of [-stologramHalfWidth,stologramHalfWidth])for(const dz of [-stologramHalfDepth,stologramHalfDepth]){
+  const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
+  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
+ }
+ if(table?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
+ if(libraryEnabled&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:1.97,z:4.446,a:0,w:1.365,d:.225}))return false;
+ if(oskar?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
+ if(preppy?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
+ if(neptun?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
+ if(fillis?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
+ if(smeg?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
+ if(storyz?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ return true;
+}
+function placeStologram(x,z,a,persist=true){
+ if(!stologram||!stologramFits(x,z,a))return false;
+ stologram.position.set(x,stologramFloorY+.008,z);stologram.rotation.y=a;
+ stologramPlacement={x,z,a};
+ stologramMessage('Стол установлен · X: '+x.toFixed(2)+' м · Z: '+z.toFixed(2)+' м · поворот: '+Math.round(THREE.MathUtils.radToDeg(a))+'°'+(stologramScale!==1?' · масштаб '+stologramScale.toFixed(2):''));
+ if(persist)saveStologram();return true;
+}
+function stologramPointer(e){
+ const r=canvas.getBoundingClientRect();
+ stologramMouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
+ stologramRay.setFromCamera(stologramMouse,camera);
+}
+function releaseStologramDrag(e){
+ if(!stologramDragging||e.pointerId!==stologramDragging.pointerId)return;
+ e.stopImmediatePropagation();stologramDragging=null;controls.enabled=true;
+ canvas.style.cursor='';saveStologram();
+ try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!stologram?.visible||e.button!==0||fillisDragging||tableDragging)return;
+ stologramPointer(e);
+ if(!stologramRay.intersectObject(stologram,true).length)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ controls.enabled=false;animation=null;
+ stologramPlane.constant=-(stologramFloorY+.008);
+ const hit=stologramRay.ray.intersectPlane(stologramPlane,stologramPoint);
+ stologramDragging={pointerId:e.pointerId,dx:hit?stologram.position.x-hit.x:0,dz:hit?stologram.position.z-hit.z:0};
+ canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch(error){}
+},true);
+canvas.addEventListener('pointermove',e=>{
+ if(preppyDragging||oskarDragging||neptunDragging||fillisDragging||tableDragging)return;
+ if(stologramDragging&&stologramDragging.pointerId===e.pointerId){
+  e.preventDefault();e.stopImmediatePropagation();stologramPointer(e);
+  const hit=stologramRay.ray.intersectPlane(stologramPlane,stologramPoint);
+  if(!hit)return;
+  const x=hit.x+stologramDragging.dx,z=hit.z+stologramDragging.dz,a=stologram.rotation.y;
+  if(!placeStologram(x,z,a,false))
+   if(!placeStologram(x,stologram.position.z,a,false))placeStologram(stologram.position.x,z,a,false);
+  return;
+ }
+ if(stologram?.visible){
+  stologramPointer(e);
+  if(stologramRay.intersectObject(stologram,true).length){
+   canvas.style.cursor='grab';e.stopImmediatePropagation();return;
+  }
+ }
+},true);
+canvas.addEventListener('pointerup',releaseStologramDrag,true);
+canvas.addEventListener('pointercancel',releaseStologramDrag,true);
+function syncStologramButtons(){
+ const ready=Boolean(stologram&&stologramEnabled);
+ for(const id of ['stologramTop','stologramRotateLeft45','stologramRotateRight45','stologramRotateLeft90','stologramRotateRight90','stologramReset'])document.getElementById(id).disabled=!ready;
+ document.getElementById('stologramVisible').checked=stologramEnabled;
+}
+async function loadStologram(){
+ if(stologram){stologram.visible=stologramEnabled;syncStologramButtons();return;}
+ if(stologramLoading)return stologramLoading;
+ stologramMessage('Загрузка Stologram…');
+ stologramLoading=(async()=>{
+  try{
+   const response=await fetch('assets/stologram-custom/stologram-custom-v1.glb');
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.arrayBuffer();
+   if(String.fromCharCode(...new Uint8Array(data,0,4))!=='glTF')throw new Error('неверный формат модели');
+   const gltf=await loader.parseAsync(data,'');
+   const bounds=new THREE.Box3().setFromObject(gltf.scene);
+   const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+   if(bounds.isEmpty()||!Number.isFinite(size.x)||!Number.isFinite(size.y)||!Number.isFinite(size.z)||size.y<=0)throw new Error('нет корректной геометрии стола');
+   // Do not distort proportions. Shrink uniformly only if the raw export is larger than the room.
+   stologramScale=Math.min(1,2.45/Math.max(size.x,.001),2.45/Math.max(size.z,.001),1.25/Math.max(size.y,.001));
+   const group=new THREE.Group();group.name='Stologram | перемещаемый';
+   gltf.scene.position.set(-center.x,-bounds.min.y,-center.z);
+   group.scale.setScalar(stologramScale);group.add(gltf.scene);
+   stologramHalfWidth=size.x*stologramScale/2;stologramHalfDepth=size.z*stologramScale/2;
+   const wood=new Set();group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&/STOLOGRAM.*tabletop/i.test(m.name))wood.add(m);}});if(wood.size!==1)throw Error('Не найдена отделка столешницы');stologramWood=[...wood];syncStologramFinish();
+   const floorRay=new THREE.Raycaster(new THREE.Vector3(stologramDefault.x,6,stologramDefault.z),new THREE.Vector3(0,-1,0),0,12);
+   const ground=floorRay.intersectObjects(floors,true);
+   stologramFloorY=ground.length?ground[0].point.y:0;
+   stologram=group;scene.add(stologram);
+   const positions=[stologramPlacement,stologramDefault,{x:1.68,z:1.85,a:0},{x:1.70,z:2.7,a:0},{x:1.68,z:1.10,a:0},{x:1.15,z:2.25,a:-Math.PI/2}];for(let z=.65;z<3.8;z+=.15)for(let x=.65;x<2.8;x+=.15)for(const a of [0,-Math.PI/2])positions.push({x,z,a});
+   let placed=false;
+   for(const p of positions){if(placeStologram(p.x,p.z,p.a,false)){placed=true;break}}
+   if(!placed)throw new Error('габариты модели не позволяют разместить её внутри комнаты');
+   stologram.visible=stologramEnabled;syncStologramButtons();saveStologram();
+   if(!stologramEnabled)stologramMessage('Стол выключен. Положение сохранено.');
+  }catch(error){
+   console.error(error);stologramMessage('Не удалось загрузить 3D-стол: '+String(error.message||error));
+   stologramEnabled=false; if(stologram){stologram.visible=false;}syncStologramButtons();saveStologram();renderCart();
+  }
+ })().finally(()=>{stologramLoading=null;});
+ return stologramLoading;
+}
+function setStologramEnabled(yes){
+ stologramEnabled=Boolean(yes);
+ if(!stologramEnabled&&stologramDragging){
+  stologramDragging=null;controls.enabled=true;canvas.style.cursor='';
+ }
+ if(stologram)stologram.visible=stologramEnabled;
+ if(stologramEnabled){
+  if(stologram){if(!placeStologram(stologramPlacement.x,stologramPlacement.z,stologramPlacement.a,false)){stologramEnabled=false;stologram.visible=false;stologramMessage('Место занято другим столом. Освободи место.')}}
+  else if(room)void loadStologram();
+  else stologramMessage('Загрузка комнаты перед установкой стола…');
+ }else stologramMessage('Стол убран из комнаты. Положение сохранено.');
+ syncStologramButtons();saveStologram();renderCart();
+}
+try{
+ const stored=JSON.parse(localStorage.getItem(stologramKey));
+ if(stored&&typeof stored==='object'){
+  stologramEnabled=stored.enabled===true;
+  if([stored.x,stored.z,stored.a].every(Number.isFinite))stologramPlacement={x:stored.x,z:stored.z,a:stored.a};
+ }
+}catch(error){}
+let stologramFinish='9',stologramWood=[];
+const stologramFinishes={"1":{"label":"Белёный","rgb":[1.33,1.3,1.26]},"2":{"label":"Молочный","rgb":[1.22,1.17,1.04]},"3":{"label":"Холодный серый","rgb":[0.71,0.89,1.09]},"4":{"label":"Серый жемчуг","rgb":[0.94,1.04,1.13]},"5":{"label":"Золотой дуб","rgb":[1.05,0.82,0.48]},"6":{"label":"Тик","rgb":[0.73,0.46,0.25]},"7":{"label":"Бук","rgb":[1.1,0.86,0.65]},"8":{"label":"Грецкий орех","rgb":[0.46,0.32,0.2]},"9":{"label":"Рустик","rgb":[0.68,0.46,0.27]},"10":{"label":"Тёмный дуб","rgb":[0.36,0.27,0.19]},"11":{"label":"Черешня","rgb":[0.89,0.44,0.28]},"12":{"label":"Махагон","rgb":[0.45,0.19,0.12]},"13":{"label":"Синий сапфир","rgb":[0.13,0.37,1.4]},"14":{"label":"Палисандр","rgb":[0.38,0.22,0.17]},"15":{"label":"Венге","rgb":[0.18,0.14,0.12]}};
+
+try{const saved=JSON.parse(localStorage.getItem(stologramKey));const f=saved?.finish??legacyDeskVariant?.finish;if(Object.hasOwn(stologramFinishes,f))stologramFinish=f;if(!saved&&legacyStologram){stologramEnabled=legacyEnabled;stologramPlacement={...legacyPlacement};}}catch(e){}
+if(deskParams.get('desk')==='stologram'){stologramEnabled=true;stologramPlacement={...stologramDefault};}
+if(Object.hasOwn(stologramFinishes,deskParams.get('deskFinish')))stologramFinish=deskParams.get('deskFinish');
+function syncStologramFinish(){document.getElementById('stologramFinish').value=stologramFinish;for(const m of stologramWood)m.color.setRGB(...stologramFinishes[stologramFinish].rgb);}
+syncStologramButtons();syncStologramFinish();
+document.getElementById('stologramFinish').addEventListener('change',e=>{if(!Object.hasOwn(stologramFinishes,e.target.value))return;stologramFinish=e.target.value;syncStologramFinish();saveStologram();renderCart();});
+try{if(legacyDeskVariant){saveStologram();saveTable();localStorage.removeItem('cabinet1_main_desk_variant_v1');}}catch(e){}
+document.getElementById('stologramVisible').addEventListener('change',e=>setStologramEnabled(e.target.checked));
+document.getElementById('stologramTop').addEventListener('click',()=>setView('top'));
+// Rotation is around the center of the existing, unmodified V4 model.
+// When the new footprint collides with a wall or Preppy, look for the nearest
+// free placement instead of silently cancelling the requested rotation.
+function rotateStologramBy(degrees){
+ if(!stologram?.visible)return;
+ const angle=THREE.MathUtils.euclideanModulo(
+  stologram.rotation.y+THREE.MathUtils.degToRad(degrees),Math.PI*2
+ );
+ const startX=stologram.position.x,startZ=stologram.position.z;
+ if(placeStologram(startX,startZ,angle))return;
+ let found=null;
+ // The search expands from the previous center, preserving the stologram's angle
+ // exactly. Movement is only used to clear a genuine physical obstruction.
+ for(let radius=.05;radius<=2.65&&found===null;radius+=.05){
+  const samples=Math.max(24,Math.ceil(2*Math.PI*radius/.055));
+  for(let i=0;i<samples;i++){
+   const phi=i*2*Math.PI/samples;
+   const x=startX+radius*Math.cos(phi);
+   const z=startZ+radius*Math.sin(phi);
+   if(stologramFits(x,z,angle)){found={x,z};break}
+  }
+ }
+ if(found){
+  placeStologram(found.x,found.z,angle);
+  stologramMessage('Поворот '+(degrees>0?'+':'')+degrees+'° выполнен. Стол сдвинут на '+
+   Math.round(Math.hypot(found.x-startX,found.z-startZ)*100)+' см, чтобы не пересечь стены или другой стол.');
+ }else{
+  stologramMessage('Не удалось повернуть на '+Math.abs(degrees)+'°: нет свободного места без пересечения стен или второго стола. Передвинь соседний стол или убери его галочкой.');
+ }
+}
+document.getElementById('stologramRotateLeft45').addEventListener('click',()=>rotateStologramBy(-45));
+document.getElementById('stologramRotateRight45').addEventListener('click',()=>rotateStologramBy(45));
+document.getElementById('stologramRotateLeft90').addEventListener('click',()=>rotateStologramBy(-90));
+document.getElementById('stologramRotateRight90').addEventListener('click',()=>rotateStologramBy(90));
+document.getElementById('stologramReset').addEventListener('click',()=>{
+ if(!stologram)return;
+ if(!placeStologram(stologramDefault.x,stologramDefault.z,stologramDefault.a))
+  stologramMessage('Центральная позиция для текущих размеров недоступна.');
+});
+
+
+
 /* Preppy V5 removed pending explicit user approval: never fetch or add this model to cabinet. */
 const preppy=null, preppyEnabled=false, preppyDragging=null;
 const preppyHalfWidth=0, preppyHalfDepth=0;
@@ -1425,6 +1612,7 @@ function oskarFits(x,z,a){
  }
  if(preppy?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
+ if(stologram?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:stologram.position.x,z:stologram.position.z,a:stologram.rotation.y,w:stologramHalfWidth,d:stologramHalfDepth}))return false;
  if(neptun?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
  if(fillis?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
@@ -1511,7 +1699,7 @@ function endOskarDrag(e){
  try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
 }
 canvas.addEventListener('pointerdown',e=>{
- if(!oskar?.visible||e.button!==0||tableDragging||preppyDragging||neptunDragging||fillisDragging)return;
+ if(!oskar?.visible||e.button!==0||stologramDragging||tableDragging||preppyDragging||neptunDragging||fillisDragging)return;
  pointerOskar(e);
  if(!oskarRay.intersectObject(oskar,true).length)return;
  e.preventDefault();e.stopImmediatePropagation();animation=null;controls.enabled=false;
@@ -1606,6 +1794,7 @@ function neptunFits(x,z,a){
  if(preppy?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(oskar?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
+ if(stologram?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:stologram.position.x,z:stologram.position.z,a:stologram.rotation.y,w:stologramHalfWidth,d:stologramHalfDepth}))return false;
  if(fillis?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
@@ -1691,7 +1880,7 @@ function endNeptunDrag(e){
  try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
 }
 canvas.addEventListener('pointerdown',e=>{
- if(!neptun?.visible||e.button!==0||tableDragging||preppyDragging||oskarDragging||fillisDragging)return;
+ if(!neptun?.visible||e.button!==0||stologramDragging||tableDragging||preppyDragging||oskarDragging||fillisDragging)return;
  pointerNeptun(e);
  if(!neptunRay.intersectObject(neptun,true).length)return;
  e.preventDefault();e.stopImmediatePropagation();animation=null;controls.enabled=false;
@@ -1786,6 +1975,7 @@ function fillisFits(x,z,a){
  if(preppy?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(oskar?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
+ if(stologram?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:stologram.position.x,z:stologram.position.z,a:stologram.rotation.y,w:stologramHalfWidth,d:stologramHalfDepth}))return false;
  if(neptun?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
@@ -1873,7 +2063,7 @@ function endFillisDrag(e){
  try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
 }
 canvas.addEventListener('pointerdown',e=>{
- if(!fillis?.visible||e.button!==0||tableDragging||preppyDragging||oskarDragging||neptunDragging)return;
+ if(!fillis?.visible||e.button!==0||stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging)return;
  pointerFillis(e);
  if(!fillisRay.intersectObject(fillis,true).length)return;
  e.preventDefault();e.stopImmediatePropagation();animation=null;controls.enabled=false;
@@ -2083,7 +2273,8 @@ function setRugEnabled(yes){
 }
 function cartItemsSelected(){
  const chosen=rugEnabled?[{id:'rug-'+rugKind,qty:1,category:'Ковёр',...rugVariants[rugKind]}]:[];
- if(tableEnabled)chosen.push(mainDeskVariant==='stologram'?{id:'table-01-v4',qty:1,category:'Стол',title:'Stologram · '+stologramFinishes[stologramFinish].label,sku:'Индивидуальный эскиз 1555 × 800 мм',amount:null,url:'https://stologram.ru/smart_table'}:{id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
+ if(tableEnabled)chosen.push({id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
+ if(stologramEnabled)chosen.push({id:'stologram-custom-v1',qty:1,category:'Стол',title:'Stologram · '+stologramFinishes[stologramFinish].label,sku:'Индивидуальный эскиз 1555 × 800 мм',amount:null,url:'https://stologram.ru/smart_table'});
 
  if(oskarEnabled)chosen.push({id:'oskar-v1',qty:1,category:'Стол',title:'Oskar · Loft Concept V1',sku:'16.023-2 · шпон ореха',amount:94600,photo:'oskar-original.jpg',url:'https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/'});
  if(neptunEnabled)chosen.push({id:'neptun-v2',qty:1,category:'Стол',title:'Нептун · OGOGO V2',sku:'1001723 · 54 × 47 × 50 см',amount:49900,photo:'neptun-original.webp',url:'https://ogogo.ru/goods/sa_zsnepg/'});
@@ -2116,7 +2307,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v6'?setLibraryEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;
@@ -2131,7 +2322,7 @@ document.getElementById('openCart').addEventListener('click',openCart);
 document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
-document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setBlindEnabled(false);setLibraryEnabled(false)});
+document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setBlindEnabled(false);setLibraryEnabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
 for(const tab of document.querySelectorAll('[data-catalog-tab]')){
@@ -2213,9 +2404,10 @@ loadRoom().then(gltf=>{
   if(/glass_|window_transparent|стекл/i.test(n)){obj.material=new THREE.MeshPhysicalMaterial({color:0xe1f2f1,metalness:0,roughness:.05,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide});obj.castShadow=false;} else if(obj.material&&obj.material.isMeshStandardMaterial){obj.material.side=THREE.DoubleSide;obj.material.needsUpdate=true}
  });
  scene.add(room);createCeiling();setView(libraryParams.get('library')==='1'?'window':'entrance',true);
- if(libraryParams.get('library')==='1')document.getElementById('tabFurniture').click();
+ if(libraryParams.get('library')==='1'||deskParams.get('desk')==='stologram')document.getElementById('tabFurniture').click();
  if(rugEnabled)void loadRug();
  if(tableEnabled)void loadTable();
+ if(stologramEnabled)void Promise.resolve(tableLoading).then(()=>{if(stologramEnabled)void loadStologram();});
 
  if(oskarEnabled)void loadOskar();
  if(neptunEnabled)void loadNeptun();
@@ -2258,7 +2450,7 @@ function hitObjectShop(clientX,clientY){
  objectShopRay.setFromCamera(objectShopMouse,camera);
  const selected=new Map(cartItemsSelected().map(item=>[item.id,item]));
  const candidates=[
-  ['table-01-v4',table],['oskar-v1',oskar],
+  ['table-01-v4',table],['stologram-custom-v1',stologram],['oskar-v1',oskar],
   ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],
   ['rug-'+rugKind,rug]
  ];
@@ -2289,7 +2481,7 @@ function showObjectShop(result,x,y){
  objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
 }
 function anyFurnitureDragging(){
- return Boolean(tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||dragRug);
+ return Boolean(stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||dragRug);
 }
 document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
