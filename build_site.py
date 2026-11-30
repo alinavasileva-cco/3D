@@ -24,8 +24,8 @@ RUG_PHOTO = ROOT / "rug-sanderson-original.jpg"
 RUG_SIZE = 7_033_840
 RUG_SHA256 = "8e4b006a10f91da0251de0a5fe347513afea1341f2db967cab2b8a8c256ae538"
 EXTRA_FILES = [*RUG_PARTS, RUG_PHOTO, ROOT / "tkano-tea.html"]
-LIBRARY_FILE = ROOT / "assets" / "library-v4" / "K06_V4_EGGER_WEB.glb"
-LIBRARY_SHA256 = "9e0b6b588d4617f34399bad8104e48832251db9287be1ab6a8bfa46deedbf465"
+LIBRARY_FILE = ROOT / "assets" / "library-v5" / "K06_V5_EGGER_WEB.glb"
+LIBRARY_SHA256 = "50d05b40650d82cf391aa5fee45d0d4988bb4d183da38dc47a131a04dc58b682"
 TKANO_FILES = [ROOT / "assets" / "tkano-tea.glb", ROOT / "assets" / "tkano-original.webp"]
 TKANO_SIZE = 1_536_044
 TKANO_SHA256 = "5b823b003ab06e147528754963966d6ba76f5b072479665aec7e7bae72489ad4"
@@ -96,18 +96,18 @@ def build() -> None:
     # Preppy was removed from the catalog and must not be rebuilt or republished.
     # Publish the exact checked library web GLB, preserving all geometry and embedded maps.
     library = LIBRARY_FILE.read_bytes()
-    if len(library) != 417980 or hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
-        raise ValueError("Library V4 GLB checksum mismatch")
+    if len(library) != 401608 or hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
+        raise ValueError("Library V5 GLB checksum mismatch")
     if library[:4] != b"glTF" or struct.unpack_from("<II", library, 4) != (2, len(library)):
-        raise ValueError("Library V4 GLB header invalid")
+        raise ValueError("Library V5 GLB header invalid")
     lib_json_len, lib_chunk_type = struct.unpack_from("<I4s", library, 12)
     lib_json = json.loads(library[20:20 + lib_json_len])
-    if lib_chunk_type != b"JSON" or len(lib_json.get("meshes", [])) != 53 or len(lib_json.get("images", [])) != 3:
-        raise ValueError("Library V4 geometry or embedded maps invalid")
+    if lib_chunk_type != b"JSON" or len(lib_json.get("meshes", [])) != 42 or len(lib_json.get("images", [])) != 3:
+        raise ValueError("Library V5 geometry or embedded maps invalid")
     lib_dest = OUT / LIBRARY_FILE.relative_to(ROOT)
     lib_dest.parent.mkdir(parents=True, exist_ok=True)
     lib_dest.write_bytes(library)
-    print(f"Published library V4: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
+    print(f"Published library V5: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
 
     (OUT / "cabinet_room.glb").write_bytes(model)
     # Assemble the separate photorealistic table HTML, without altering the room tour.

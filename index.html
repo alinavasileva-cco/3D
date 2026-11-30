@@ -306,7 +306,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
 <div id="furnitureCategory" role="tabpanel" aria-labelledby="tabFurniture" hidden>
 <div class="furniture-preview table-card" id="libraryCard" aria-label="Библиотека по чертежу № 44">
- <div class="table-mini"><div class="table-mini-placeholder">3D</div><div><strong>Библиотека · V4</strong><span class="table-price-missing">Индивидуальный заказ · цена не подтверждена</span><small>6 фасадов · 4 непрерывные полки</small></div></div>
+ <div class="table-mini"><div class="table-mini-placeholder">3D</div><div><strong>Библиотека · V5</strong><span class="table-price-missing">Индивидуальный заказ · цена не подтверждена</span><small>5 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
  <label class="rug-check"><input id="libraryVisible" type="checkbox"><span>Поставить библиотеку в кабинет</span></label>
  <details class="catalog-details" open><summary>Отделка дерева</summary>
  <div class="table-controls" id="libraryFinishes">
@@ -672,13 +672,13 @@ camera.position.add(v);controls.target.add(v);animation=null;
 }
 setView('entrance',true);
 const loader=new GLTFLoader();
-/* Library V4: original GLB geometry, embedded EGGER decor; web normal maps optimized. */
-const libraryStorage='cabinet1_library_v4_finish_v1';
+/* Library V5: original GLB geometry, embedded EGGER decor; web normal maps optimized. */
+const libraryStorage='cabinet1_library_v4_finish_v1'; // retain existing saved finish and visibility
 const libraryFinishes={dark:{label:'Тёмный орех',rgb:[.40,.27,.19]},amber:{label:'Янтарный дуб',rgb:[1.03,.90,.72]},light:{label:'Светлый дуб',rgb:[1.35,1.31,1.22]}};
 let library=null,libraryLoading=null,libraryEnabled=false,libraryFinish='amber',libraryWood=[];
 try{const saved=JSON.parse(localStorage.getItem(libraryStorage));if(saved){libraryEnabled=saved.enabled===true;if(Object.hasOwn(libraryFinishes,saved.finish))libraryFinish=saved.finish;}}catch(e){}
 const libraryParams=new URLSearchParams(location.search);
-if(libraryParams.get('library')==='1')libraryEnabled=true;
+if(libraryParams.get('library')==='1'||libraryParams.get('layout')==='B')libraryEnabled=true;
 function libraryMessage(msg){document.getElementById('libraryMessage').textContent=msg;}
 function syncLibrary(){
  document.getElementById('libraryVisible').checked=libraryEnabled;
@@ -691,23 +691,23 @@ function saveLibrary(){try{localStorage.setItem(libraryStorage,JSON.stringify({e
 async function loadLibrary(){
  if(library){library.visible=libraryEnabled;syncLibrary();return;}
  if(libraryLoading)return libraryLoading;
- libraryMessage('Загрузка библиотеки V4…');
+ libraryMessage('Загрузка библиотеки V5…');
  libraryLoading=(async()=>{
   try{
-   const res=await fetch('assets/library-v4/K06_V4_EGGER_WEB.glb');if(!res.ok)throw Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();if(bytes.byteLength!==417980||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполная GLB-модель');
+   const res=await fetch('assets/library-v5/K06_V5_EGGER_WEB.glb');if(!res.ok)throw Error('HTTP '+res.status);
+   const bytes=await res.arrayBuffer();if(bytes.byteLength!==401608||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполная GLB-модель');
    const g=await loader.parseAsync(bytes,'');
    const group=g.scene,wood=new Set();let count=0;
    group.traverse(o=>{if(!o.isMesh)return;count++;o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&/EGGER H1180/i.test(m.name))wood.add(m);});
-   if(count!==53||wood.size!==1)throw Error('Неверный состав библиотеки');
+   if(count!==42||wood.size!==1)throw Error('Неверный состав библиотеки');
    const box=new THREE.Box3().setFromObject(group),size=box.getSize(new THREE.Vector3());
-   if(Math.abs(size.x-3.32)>.005||Math.abs(size.y-2.655)>.005||Math.abs(size.z-2.02)>.005)throw Error('Габариты не совпадают');
+   if(Math.abs(size.x-2.8775)>.005||Math.abs(size.y-2.655)>.005||Math.abs(size.z-2.02)>.005)throw Error('Габариты не совпадают');
    const floorHits=new THREE.Raycaster(new THREE.Vector3(1.85,6,4.40),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);
    group.position.set(.605,(floorHits[0]?.point.y??0)-box.min.y,4.671);
-   group.name='Библиотека V4 | фиксированная у стены';group.visible=libraryEnabled;
+   group.name='Библиотека V5 | фиксированная у стены';group.visible=libraryEnabled;
    libraryWood=[...wood];library=group;scene.add(group);syncLibrary();saveLibrary();
    libraryMessage(libraryEnabled?'Установлена · '+libraryFinishes[libraryFinish].label:'Библиотека выключена.');
-  }catch(error){console.error('Library V4:',error);libraryEnabled=false;syncLibrary();saveLibrary();renderCart();libraryMessage('Не удалось загрузить библиотеку: '+error.message);}
+  }catch(error){console.error('Library V5:',error);libraryEnabled=false;syncLibrary();saveLibrary();renderCart();libraryMessage('Не удалось загрузить библиотеку: '+error.message);}
  })().finally(()=>{libraryLoading=null;});
  return libraryLoading;
 }
@@ -976,7 +976,7 @@ document.getElementById('smegReset').addEventListener('click',()=>{
    Geometry, UVs, and materials are preserved. Only scene placement/rigid rotation
    and uniform scale when needed to fit the room are applied. */
 const tableKey='cabinet1_table_v4_placement_v1';
-const tableDefault={x:1.75,z:2.32,a:0};
+const tableDefault={x:2.45,z:2.4,a:-Math.PI/2};
 let table=null,tableEnabled=false,tableDragging=null,tableLoading=null;
 let tableFloorY=0,tableHalfWidth=.75,tableHalfDepth=.4,tableScale=1;
 let tablePlacement={...tableDefault};
@@ -1130,6 +1130,7 @@ try{
   if([stored.x,stored.z,stored.a].every(Number.isFinite))tablePlacement={x:stored.x,z:stored.z,a:stored.a};
  }
 }catch(error){}
+if(libraryParams.get('layout')==='B'){tableEnabled=true;tablePlacement={...tableDefault};}
 syncTableButtons();
 document.getElementById('tableVisible').addEventListener('change',e=>setTableEnabled(e.target.checked));
 document.getElementById('tableTop').addEventListener('click',()=>setView('top'));
@@ -1864,7 +1865,7 @@ function cartItemsSelected(){
   if(fillisEnabled)chosen.push({id:'fillis-v4',qty:1,category:'Стол',title:'Fillis Olive · Divan.ru V4',sku:'301131 · 80 × 45 × 45 см',amount:null,photo:"https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg",url:"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive"});
  if(smegEnabled)chosen.push({id:'smeg-fab5lor6-v15',qty:1,category:'Минибар',title:'SMEG FAB5LOR6 · оранжевый минибар',sku:'FAB5LOR6 · 40,4 × 50 × 72,5 см · тест V15',amount:null,photo:'assets/smeg-v14/original.jpg',url:'https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/'});
  if(blindEnabled)chosen.push({id:'decoo-858-v4',qty:1,category:'Окно',title:'DECOO · Клён, жалюзи 50 мм',sku:'858 · V4 · по проёму',amount:null,photo:blindPhoto,url:blindSource});
- if(libraryEnabled)chosen.push({id:'library-v4',qty:1,category:'Библиотека',title:'Библиотека V4 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
+ if(libraryEnabled)chosen.push({id:'library-v5',qty:1,category:'Библиотека',title:'Библиотека V5 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
  return chosen;
 }
 function renderCart(){
@@ -1889,7 +1890,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v4'?setLibraryEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v5'?setLibraryEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;
