@@ -332,7 +332,10 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  </details>
 </div>
  <div class="furniture-preview table-card" id="tableCard" aria-label="Главный стол V4 — размещение в комнате">
-  <div class="table-mini"><a href="table-01-v4.html" target="_blank" rel="noopener" aria-label="Главный стол — открыть 3D"><img src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong>Главный стол · модель V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
+  <div class="table-mini"><a id="mainDeskSource" href="table-01-v4.html" target="_blank" rel="noopener"><img id="mainDeskPhoto" src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong id="mainDeskTitle">Главный стол · EUREKA V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
+<label for="mainDeskVariant">Модель основного стола</label>
+<select id="mainDeskVariant" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="eureka">EUREKA V4 — существующий</option><option value="stologram">Stologram — индивидуальный эскиз</option></select>
+<div id="stologramSettings" hidden><label for="stologramFinish">Отделка производителя</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select><p>1555 × 800 × 750 мм — проектный эскиз; вырез 450 × 100 мм. Высота подстолья по сайту 720–1200 мм. Все 15 названий отделок из каталога Stologram; цвет и древесная фактура в 3D приблизительные, не заводские образцы. Конфигурация и цена требуют расчёта.</p><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener">Официальный каталог отделок и заказ</a></div>
   <label class="rug-check"><input id="tableVisible" type="checkbox" aria-label="Поставить главный стол в комнату"><span>Поставить стол в кабинет</span></label>
 <details class="catalog-details" open><summary>Настройки</summary>
   <p>Перемещай стол мышью или пальцем. ↶ / ↷ — поворот на 45° или 90°. Если угол не помещается, стол немного сдвинется к ближайшему свободному месту. Положение сохраняется в браузере.</p>
@@ -1177,6 +1180,24 @@ const tableDefault={x:2.45,z:2.4,a:-Math.PI/2};
 let table=null,tableEnabled=false,tableDragging=null,tableLoading=null;
 let tableFloorY=0,tableHalfWidth=.75,tableHalfDepth=.4,tableScale=1;
 let tablePlacement={...tableDefault};
+const stologramFinishes={"1":{"label":"Белёный","rgb":[1.33,1.3,1.26]},"2":{"label":"Молочный","rgb":[1.22,1.17,1.04]},"3":{"label":"Холодный серый","rgb":[0.71,0.89,1.09]},"4":{"label":"Серый жемчуг","rgb":[0.94,1.04,1.13]},"5":{"label":"Золотой дуб","rgb":[1.05,0.82,0.48]},"6":{"label":"Тик","rgb":[0.73,0.46,0.25]},"7":{"label":"Бук","rgb":[1.1,0.86,0.65]},"8":{"label":"Грецкий орех","rgb":[0.46,0.32,0.2]},"9":{"label":"Рустик","rgb":[0.68,0.46,0.27]},"10":{"label":"Тёмный дуб","rgb":[0.36,0.27,0.19]},"11":{"label":"Черешня","rgb":[0.89,0.44,0.28]},"12":{"label":"Махагон","rgb":[0.45,0.19,0.12]},"13":{"label":"Синий сапфир","rgb":[0.13,0.37,1.4]},"14":{"label":"Палисандр","rgb":[0.38,0.22,0.17]},"15":{"label":"Венге","rgb":[0.18,0.14,0.12]}};
+let mainDeskVariant='eureka',stologramFinish='9',stologramWood=[];
+try{const v=JSON.parse(localStorage.getItem('cabinet1_main_desk_variant_v1'));if(v){if(v.variant==='stologram')mainDeskVariant=v.variant;if(Object.hasOwn(stologramFinishes,v.finish))stologramFinish=v.finish;}}catch(e){}
+const deskParams=new URLSearchParams(location.search);
+if(deskParams.get('desk')==='stologram')mainDeskVariant='stologram';
+if(deskParams.get('desk')==='eureka')mainDeskVariant='eureka';
+if(Object.hasOwn(stologramFinishes,deskParams.get('deskFinish')))stologramFinish=deskParams.get('deskFinish');
+function syncMainDeskVariant(){
+ const custom=mainDeskVariant==='stologram';
+ document.getElementById('mainDeskVariant').value=mainDeskVariant;
+ document.getElementById('stologramFinish').value=stologramFinish;
+ document.getElementById('stologramSettings').hidden=!custom;
+ document.getElementById('mainDeskTitle').textContent=custom?'Stologram · эскиз на заказ':'Главный стол · EUREKA V4';
+ document.getElementById('mainDeskPhoto').hidden=custom;
+ document.getElementById('mainDeskSource').href=custom?'https://stologram.ru/smart_table':'table-01-v4.html';
+ for(const m of stologramWood)m.color.setRGB(...stologramFinishes[stologramFinish].rgb);
+}
+function persistMainDeskVariant(){try{localStorage.setItem('cabinet1_main_desk_variant_v1',JSON.stringify({variant:mainDeskVariant,finish:stologramFinish}));}catch(e){}}
 const tableRay=new THREE.Raycaster(),tableMouse=new THREE.Vector2();
 const tablePlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tablePoint=new THREE.Vector3();
 function tableMessage(value){document.getElementById('tableMessage').textContent=value}
@@ -1273,10 +1294,10 @@ function syncTableButtons(){
 async function loadTable(){
  if(table){table.visible=tableEnabled;syncTableButtons();return;}
  if(tableLoading)return tableLoading;
- tableMessage('Загрузка оригинальной модели V4…');
+ tableMessage(mainDeskVariant==='stologram'?'Загрузка эскиза Stologram…':'Загрузка оригинальной модели V4…');
  tableLoading=(async()=>{
   try{
-   const response=await fetch('table-01-v4.glb');
+   const response=await fetch(mainDeskVariant==='stologram'?'assets/stologram-custom/stologram-custom-v1.glb':'table-01-v4.glb');
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.arrayBuffer();
    if(String.fromCharCode(...new Uint8Array(data,0,4))!=='glTF')throw new Error('неверный формат модели');
@@ -1286,11 +1307,12 @@ async function loadTable(){
    if(bounds.isEmpty()||!Number.isFinite(size.x)||!Number.isFinite(size.y)||!Number.isFinite(size.z)||size.y<=0)throw new Error('нет корректной геометрии стола');
    // Do not distort proportions. Shrink uniformly only if the raw export is larger than the room.
    tableScale=Math.min(1,2.45/Math.max(size.x,.001),2.45/Math.max(size.z,.001),1.25/Math.max(size.y,.001));
-   const group=new THREE.Group();group.name='Главный стол V4 | перемещаемый';
+   const group=new THREE.Group();group.name=mainDeskVariant==='stologram'?'Stologram | индивидуальный эскиз':'Главный стол V4 | перемещаемый';
    gltf.scene.position.set(-center.x,-bounds.min.y,-center.z);
    group.scale.setScalar(tableScale);group.add(gltf.scene);
    tableHalfWidth=size.x*tableScale/2;tableHalfDepth=size.z*tableScale/2;
-   group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   stologramWood=[];const wood=new Set();group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&/STOLOGRAM.*tabletop/i.test(m.name))wood.add(m);}});
+   if(mainDeskVariant==='stologram'&&wood.size!==1)throw Error('Не найдена отделка столешницы');stologramWood=[...wood];syncMainDeskVariant();
    const floorRay=new THREE.Raycaster(new THREE.Vector3(tableDefault.x,6,tableDefault.z),new THREE.Vector3(0,-1,0),0,12);
    const ground=floorRay.intersectObjects(floors,true);
    tableFloorY=ground.length?ground[0].point.y:0;
@@ -1328,8 +1350,10 @@ try{
   if([stored.x,stored.z,stored.a].every(Number.isFinite))tablePlacement={x:stored.x,z:stored.z,a:stored.a};
  }
 }catch(error){}
-if(libraryParams.get('layout')==='B'){tableEnabled=true;tablePlacement={...tableDefault};}
-syncTableButtons();
+if(libraryParams.get('layout')==='B'||deskParams.get('desk')==='stologram'){tableEnabled=true;tablePlacement={...tableDefault};}
+syncTableButtons();syncMainDeskVariant();
+document.getElementById('mainDeskVariant').addEventListener('change',async e=>{const next=e.target.value;if(!['eureka','stologram'].includes(next)||next===mainDeskVariant)return;const sel=e.target;sel.disabled=true;try{if(tableLoading)await tableLoading;if(tableDragging){tableDragging=null;controls.enabled=true;canvas.style.cursor='';}if(table){scene.remove(table);table=null;}stologramWood=[];mainDeskVariant=next;persistMainDeskVariant();syncMainDeskVariant();setTableEnabled(true);if(tableLoading)await tableLoading;}finally{sel.disabled=false;}});
+document.getElementById('stologramFinish').addEventListener('change',e=>{if(!Object.hasOwn(stologramFinishes,e.target.value))return;stologramFinish=e.target.value;syncMainDeskVariant();persistMainDeskVariant();renderCart();});
 document.getElementById('tableVisible').addEventListener('change',e=>setTableEnabled(e.target.checked));
 document.getElementById('tableTop').addEventListener('click',()=>setView('top'));
 // Rotation is around the center of the existing, unmodified V4 model.
@@ -2059,7 +2083,7 @@ function setRugEnabled(yes){
 }
 function cartItemsSelected(){
  const chosen=rugEnabled?[{id:'rug-'+rugKind,qty:1,category:'Ковёр',...rugVariants[rugKind]}]:[];
- if(tableEnabled)chosen.push({id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
+ if(tableEnabled)chosen.push(mainDeskVariant==='stologram'?{id:'table-01-v4',qty:1,category:'Стол',title:'Stologram · '+stologramFinishes[stologramFinish].label,sku:'Индивидуальный эскиз 1555 × 800 мм',amount:null,url:'https://stologram.ru/smart_table'}:{id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
 
  if(oskarEnabled)chosen.push({id:'oskar-v1',qty:1,category:'Стол',title:'Oskar · Loft Concept V1',sku:'16.023-2 · шпон ореха',amount:94600,photo:'oskar-original.jpg',url:'https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/'});
  if(neptunEnabled)chosen.push({id:'neptun-v2',qty:1,category:'Стол',title:'Нептун · OGOGO V2',sku:'1001723 · 54 × 47 × 50 см',amount:49900,photo:'neptun-original.webp',url:'https://ogogo.ru/goods/sa_zsnepg/'});

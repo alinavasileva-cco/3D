@@ -301,6 +301,15 @@ def build() -> None:
     print(f"SHA256: {EXPECTED_SHA256}")
     print(f"Verified Sanderson rug GLB: {len(rug):,} bytes")
     print(f"Verified TKANO rug GLB: {len(tkano):,} bytes | SHA256: {TKANO_SHA256}")
+    # Custom Stologram planning draft; official finish names, estimated visual tints.
+    desk_src = ROOT / "assets" / "stologram-custom" / "stologram-custom-v1.glb"
+    desk_bytes = desk_src.read_bytes()
+    if len(desk_bytes) != 243052 or hashlib.sha256(desk_bytes).hexdigest() != "be2233fe5876652768f3ca4d12e1c77c6ac8804d9451ee57bf32f78cf50a6e26" or desk_bytes[:4] != b"glTF":
+        raise ValueError("Stologram custom preview GLB mismatch")
+    desk_dest = OUT / desk_src.relative_to(ROOT)
+    desk_dest.parent.mkdir(parents=True, exist_ok=True)
+    desk_dest.write_bytes(desk_bytes)
+    print(f"Published Stologram custom preview: {len(desk_bytes)} bytes")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 

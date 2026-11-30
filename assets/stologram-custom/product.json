@@ -1,0 +1,99 @@
+{
+  "product_id": "stologram-custom-review",
+  "name": "Stologram Умный стол — индивидуальный эскиз",
+  "brand": "Stologram",
+  "sku": null,
+  "source_url": "https://stologram.ru/smart_table",
+  "checked_at": "2026-11-30",
+  "dimensions_m": {
+    "width": 1.555,
+    "depth": 0.8,
+    "height": 0.75
+  },
+  "price": {
+    "amount": null,
+    "currency": "RUB"
+  },
+  "status": "reconstructed_draft",
+  "evidence": {
+    "manufacturer_cut_m": [
+      0.45,
+      0.1
+    ],
+    "manufacturer_frame_height_m": [
+      0.72,
+      1.2
+    ],
+    "manufacturer_frame_width_m": [
+      0.99,
+      1.4
+    ],
+    "finish_names": [
+      {
+        "number": "1",
+        "name": "Белёный"
+      },
+      {
+        "number": "2",
+        "name": "Молочный"
+      },
+      {
+        "number": "3",
+        "name": "Холодный серый"
+      },
+      {
+        "number": "4",
+        "name": "Серый жемчуг"
+      },
+      {
+        "number": "5",
+        "name": "Золотой дуб"
+      },
+      {
+        "number": "6",
+        "name": "Тик"
+      },
+      {
+        "number": "7",
+        "name": "Бук"
+      },
+      {
+        "number": "8",
+        "name": "Грецкий орех"
+      },
+      {
+        "number": "9",
+        "name": "Рустик"
+      },
+      {
+        "number": "10",
+        "name": "Тёмный дуб"
+      },
+      {
+        "number": "11",
+        "name": "Черешня"
+      },
+      {
+        "number": "12",
+        "name": "Махагон"
+      },
+      {
+        "number": "13",
+        "name": "Синий сапфир"
+      },
+      {
+        "number": "14",
+        "name": "Палисандр"
+      },
+      {
+        "number": "15",
+        "name": "Венге"
+      }
+    ]
+  },
+  "assumptions": [
+    "Manufacturer identity interpreted from user's 'стокгольм' as Stologram in previous shortlist",
+    "Proposed dimensions, tabletop thickness and frame shape; not manufacturer-confirmed",
+    "Visual tints approximate; reused EGGER wood base, not factory finish photos"
+  ]
+}
