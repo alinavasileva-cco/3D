@@ -37,6 +37,9 @@ SMEG_VIEWER=ROOT/"smeg-fab5lor6.html"
 SMEG_GLB_SIZE=1209948
 SMEG_GLB_SHA256="0f0b1a59dfbc1a58b54ece6a8a8700976db93bf59bb1e4e1be9362d969020fe5"
 
+STORYZ_FILES = [ROOT / 'assets' / 'storyz-bs3' / name for name in ('storyz-bs3.glb', 'original.webp', 'product.json')]
+STORYZ_SHA256 = '1039eb983c7aee5f80b6ce19f8db356fd7aab8c245b85d6bbf7f22c07d2cdd20'
+
 EXPECTED_SIZE = 10_104_552
 EXPECTED_SHA256 = "1ba8304d90217b3c97f021cda9a4d7b2ce4e69716408549033ffde3685185648"
 
@@ -61,7 +64,7 @@ def validate_glb(data: bytes) -> tuple[int, int]:
 
 
 def build() -> None:
-    for path in [*FILES, *EXTRA_FILES, *PARTS, *TKANO_FILES, *SMEG_PARTS, SMEG_PHOTO, SMEG_VIEWER]:
+    for path in [*FILES, *EXTRA_FILES, *PARTS, *TKANO_FILES, *SMEG_PARTS, SMEG_PHOTO, SMEG_VIEWER, *STORYZ_FILES]:
         if not path.is_file():
             raise FileNotFoundError(f"Missing source: {path.name}")
         if path.stat().st_size == 0:
@@ -86,10 +89,17 @@ def build() -> None:
     tkano_photo = TKANO_FILES[1].read_bytes()
     if tkano_photo[:4] != b"RIFF" or tkano_photo[8:12] != b"WEBP":
         raise ValueError("TKANO official reference photo invalid")
+    # Publish the user-approved asset byte for byte; do not alter geometry/materials.
+    storyz = STORYZ_FILES[0].read_bytes()
+    if len(storyz) != 2550072 or hashlib.sha256(storyz).hexdigest() != STORYZ_SHA256:
+        raise ValueError('STORYZ BS3 differs from the approved GLB')
+    if storyz[:4] != b'glTF' or struct.unpack_from('<II', storyz, 4) != (2, len(storyz)):
+        raise ValueError('STORYZ BS3 GLB header invalid')
+    print(f'Verified STORYZ BS3: {len(storyz):,} bytes; SHA256 {STORYZ_SHA256}')
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
-    for path in [*FILES, *EXTRA_FILES, *PARTS, *TKANO_FILES, *SMEG_PARTS, SMEG_PHOTO, SMEG_VIEWER]:
+    for path in [*FILES, *EXTRA_FILES, *PARTS, *TKANO_FILES, *SMEG_PARTS, SMEG_PHOTO, SMEG_VIEWER, *STORYZ_FILES]:
         dest = OUT / path.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)

@@ -1,0 +1,44 @@
+{
+  "product_id": "STORYZ-BS3-TheStudio-walnut",
+  "name": "STORYZ BS3 — The Studio by Pablo Picasso",
+  "brand": "STORYZ",
+  "sku": "BS3_012_001",
+  "variant": "Орех / The Studio by Pablo Picasso",
+  "source_url": "https://market.yandex.ru/cc/BhAzmU",
+  "manufacturer_url": "https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso",
+  "checked_at": "2026-11-30",
+  "dimensions_m": {
+    "width": 0.94,
+    "depth": 0.48,
+    "height": 0.96
+  },
+  "dimension_status": "source_conflict",
+  "dimension_notes": "Наименование выбранного товара и каталог STORYZ: Ш94 В96 Г48 см. Новая карточка STORYZ: Ш96 В94 Г48 см; в той же карточке также указана ширина94. Для модели приняты размеры выбранного товара.",
+  "materials": {
+    "case": "МДФ, суперматовая отделка «орех»",
+    "facades": "МДФ с UV-печатью",
+    "legs": "Чёрная коническая опора с металлическим наконечником; тип металла по фото не подтверждён"
+  },
+  "evidence": [
+    {
+      "detail": "4 двери, без ручек, Push to Open, высота ножек12.5см",
+      "status": "confirmed",
+      "source": "manufacturer_url"
+    },
+    {
+      "detail": "Толщина панелей18мм, зазоры2мм, радиусы фасок, расположение опор",
+      "status": "estimated",
+      "source": "product photos"
+    },
+    {
+      "detail": "Тыльная панель, внутренняя фурнитура и скрытая конструкция",
+      "status": "unknown",
+      "source": null
+    }
+  ],
+  "assumptions": [
+    "Скрытые детали выполнены упрощённо и не выданы за заводскую конструкцию.",
+    "Цвет и шероховатость — экранное приближение по каталожным изображениям.",
+    "Фасадная графика извлечена из плоской области исходника; корпус и опоры — объёмная геометрия."
+  ]
+}

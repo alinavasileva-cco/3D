@@ -305,6 +305,17 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <div id="rugMessage" role="status">Загрузка 3D-ковра…</div><div class="caption">Включённый ковёр можно двигать и поворачивать, не меняя остальную комнату.</div></div>
 </div>
 <div id="furnitureCategory" role="tabpanel" aria-labelledby="tabFurniture" hidden>
+<div class="furniture-preview table-card" id="storyzCard" aria-label="Комод STORYZ BS3 The Studio, орех">
+ <div class="table-mini"><a href="https://market.yandex.ru/cc/BhAzmU" target="_blank" rel="noopener noreferrer"><img src="assets/storyz-bs3/original.webp" alt="Оригинал STORYZ BS3 The Studio, корпус орех" loading="lazy"></a><div><strong>STORYZ BS3 · The Studio</strong><span class="table-price-missing">Цена не подтверждена</span><small>Орех · Ш94 × Г48 × В96 см</small></div></div>
+ <label class="rug-check"><input id="storyzVisible" type="checkbox" aria-label="Поставить комод STORYZ в комнату"><span>Поставить комод STORYZ в кабинет</span></label>
+ <details class="catalog-details" open><summary>Настройки комода</summary>
+ <p>Согласованная модель. Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
+ <div class="table-controls"><button id="storyzRotateLeft45" type="button" disabled>↶45°</button><button id="storyzRotateRight45" type="button" disabled>↷45°</button><button id="storyzRotateLeft90" type="button" disabled>↶90°</button><button id="storyzRotateRight90" type="button" disabled>↷90°</button><button id="storyzTop" type="button" disabled>Вид сверху</button><button id="storyzReset" type="button" disabled>Сбросить положение</button></div>
+ <div id="storyzMessage" role="status" aria-live="polite">Комод выключен. Включи галочку, чтобы поставить его в комнату.</div>
+ <div class="furniture-view"><span>STORYZ BS3 · The Studio</span><a href="https://market.yandex.ru/cc/BhAzmU" target="_blank" rel="noopener noreferrer">К товару</a></div>
+ </details>
+</div>
+
 <div class="furniture-preview table-card" id="libraryCard" aria-label="Библиотека по чертежу № 44">
  <div class="table-mini"><div class="table-mini-placeholder">3D</div><div><strong>Библиотека · V6</strong><span class="table-price-missing">Индивидуальный заказ · цена не подтверждена</span><small>6 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
  <label class="rug-check"><input id="libraryVisible" type="checkbox"><span>Поставить библиотеку в кабинет</span></label>
@@ -816,6 +827,181 @@ document.getElementById('blindVisible').addEventListener('change',e=>setBlindEna
 document.getElementById('blindView').addEventListener('click',()=>setView('center'));
 
 
+/* Approved STORYZ BS3 | independent catalog item; original GLB preserved. */
+const storyzStorage='cabinet1_storyz_bs3_placement_v1';
+const storyzDefault={x:2.94,z:2.10,a:-Math.PI/2};
+let storyz=null,storyzEnabled=false,storyzLoading=null,storyzDragging=null;
+let storyzHalfWidth=.47,storyzHalfDepth=.24,storyzFloorY=0;
+let storyzPlacement={...storyzDefault};
+const storyzRay=new THREE.Raycaster(),storyzMouse=new THREE.Vector2();
+const storyzPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),storyzPoint=new THREE.Vector3();
+function storyzMessage(s){document.getElementById('storyzMessage').textContent=s}
+function saveStoryz(){try{localStorage.setItem(storyzStorage,JSON.stringify({enabled:storyzEnabled,...storyzPlacement}))}catch(e){}}
+function storyzFits(x,z,a){
+ const co=Math.cos(a),si=Math.sin(a);
+ for(const dx of [-storyzHalfWidth,storyzHalfWidth])for(const dz of [-storyzHalfDepth,storyzHalfDepth]){
+  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
+  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
+ }
+ const other=[
+  [table,tableHalfWidth,tableHalfDepth],
+  [preppy,preppyHalfWidth,preppyHalfDepth],
+  [oskar,oskarHalfWidth,oskarHalfDepth],
+  [neptun,neptunHalfWidth,neptunHalfDepth],
+  [fillis,fillisHalfWidth,fillisHalfDepth],
+  [smeg,smegHalfWidth,smegHalfDepth]
+ ];
+ for(const [item,hw,hd] of other){
+  if(item?.visible&&desksOverlap({x,z,a,w:storyzHalfWidth,d:storyzHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
+ }
+ if(library?.visible){
+  const b=new THREE.Box3().setFromObject(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
+  if(desksOverlap({x,z,a,w:storyzHalfWidth,d:storyzHalfDepth},{x:c.x,z:c.z,a:0,w:z0.x/2,d:z0.z/2}))return false;
+ }
+ return true;
+}
+function placeStoryz(x,z,a,persist=true){
+ if(!storyz||!storyzFits(x,z,a))return false;
+ storyz.position.set(x,storyzFloorY+.005,z);storyz.rotation.y=a;
+ storyzPlacement={x,z,a};
+ storyzMessage('STORYZ BS3 · X: '+x.toFixed(2)+' м · Z: '+z.toFixed(2)+' м · угол: '+Math.round(THREE.MathUtils.radToDeg(a))+'°');
+ if(persist)saveStoryz();
+ return true;
+}
+function syncStoryz(){
+ const ready=Boolean(storyz&&storyzEnabled&&storyz.visible);
+ for(const id of ['storyzRotateLeft45','storyzRotateRight45','storyzRotateLeft90','storyzRotateRight90','storyzTop','storyzReset'])document.getElementById(id).disabled=!ready;
+ document.getElementById('storyzVisible').checked=storyzEnabled;
+}
+function findStoryzPlace(){
+ const variants=[storyzPlacement,storyzDefault,{x:2.94,z:1.45,a:-Math.PI/2},{x:2.94,z:2.70,a:-Math.PI/2},{x:1.65,z:.43,a:0}];
+ for(const p of variants){if(placeStoryz(p.x,p.z,p.a,false))return true;}
+ for(const a of [-Math.PI/2,0,Math.PI/2,Math.PI])for(let z=3.8;z>=.7;z-=.24)for(let x=2.9;x>=.9;x-=.23)if(placeStoryz(x,z,a,false))return true;
+ return false;
+}
+async function loadStoryz(){
+ if(storyz){storyz.visible=storyzEnabled;syncStoryz();return}
+ if(storyzLoading)return storyzLoading;
+ storyzMessage('Загрузка 3D-модели STORYZ BS3 The Studio…');
+ storyzLoading=(async()=>{
+  try{
+   const res=await fetch('assets/storyz-bs3/storyz-bs3.glb');
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const bytes=await res.arrayBuffer();
+   if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
+   const gltf=await loader.parseAsync(bytes,'');
+   const box=new THREE.Box3().setFromObject(gltf.scene);
+   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+   if(box.isEmpty()||![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>0))throw new Error('Некорректная геометрия STORYZ BS3');
+   if(Math.abs(size.x-.94)>.001||Math.abs(size.y-.96)>.001||Math.abs(size.z-.48)>.001)throw new Error('Размеры STORYZ отличаются от согласованной модели');
+   const group=new THREE.Group();group.name='STORYZ BS3 | The Studio | Орех';
+   gltf.scene.position.set(-center.x,-box.min.y,-center.z);
+   gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   group.add(gltf.scene);
+   storyzHalfWidth=size.x/2;storyzHalfDepth=size.z/2;
+   storyz=group;
+   const floorHits=new THREE.Raycaster(new THREE.Vector3(storyzPlacement.x,6,storyzPlacement.z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);
+   storyzFloorY=floorHits[0]?.point.y??0;
+   scene.add(storyz);
+   storyz.visible=storyzEnabled;
+   if(!findStoryzPlace())throw new Error('В комнате нет свободного места для комода. Убери или передвинь соседнюю мебель.');
+   storyz.visible=storyzEnabled;
+   syncStoryz();saveStoryz();
+   if(!storyzEnabled)storyzMessage('STORYZ BS3 выключен. Положение сохранено.');
+  }catch(error){
+   console.error('STORYZ BS3 load failed',error);
+   if(storyz){scene.remove(storyz);storyz=null}
+   storyzEnabled=false;syncStoryz();saveStoryz();renderCart();
+   storyzMessage('Не удалось установить комод: '+String(error.message||error));
+  }
+ })().finally(()=>{storyzLoading=null;});
+ return storyzLoading;
+}
+function setStoryzEnabled(yes){
+ storyzEnabled=Boolean(yes);
+ if(!storyzEnabled&&storyzDragging){storyzDragging=null;controls.enabled=true;canvas.style.cursor=''}
+ if(storyz)storyz.visible=storyzEnabled;
+ if(storyzEnabled){
+  if(storyz){
+   if(!findStoryzPlace()){storyzEnabled=false;storyz.visible=false;storyzMessage('Свободного места нет. Перемести другую мебель.')}
+  }else if(room)void loadStoryz();
+  else storyzMessage('Комод появится после загрузки комнаты.');
+ }else storyzMessage('Комод убран из комнаты. Положение сохранено.');
+ syncStoryz();saveStoryz();renderCart();
+}
+function storyzPointer(e){
+ const bounds=canvas.getBoundingClientRect();
+ storyzMouse.set((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
+ storyzRay.setFromCamera(storyzMouse,camera);
+}
+function endStoryzDrag(e){
+ if(!storyzDragging||storyzDragging.pointerId!==e.pointerId)return;
+ e.stopImmediatePropagation();storyzDragging=null;controls.enabled=true;canvas.style.cursor='';saveStoryz();
+ try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!storyz?.visible||e.button!==0)return;
+ storyzPointer(e);
+ if(!storyzRay.intersectObject(storyz,true).length)return;
+ e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;
+ storyzPlane.constant=-(storyzFloorY+.005);
+ const hit=storyzRay.ray.intersectPlane(storyzPlane,storyzPoint);
+ storyzDragging={pointerId:e.pointerId,dx:hit?storyz.position.x-hit.x:0,dz:hit?storyz.position.z-hit.z:0};
+ canvas.style.cursor='grabbing';
+ try{canvas.setPointerCapture(e.pointerId)}catch(error){}
+},true);
+canvas.addEventListener('pointermove',e=>{
+ if(storyzDragging&&storyzDragging.pointerId===e.pointerId){
+  e.preventDefault();e.stopImmediatePropagation();storyzPointer(e);
+  const hit=storyzRay.ray.intersectPlane(storyzPlane,storyzPoint);
+  if(!hit)return;
+  const x=hit.x+storyzDragging.dx,z=hit.z+storyzDragging.dz,a=storyz.rotation.y;
+  if(!placeStoryz(x,z,a,false))
+   if(!placeStoryz(x,storyz.position.z,a,false))placeStoryz(storyz.position.x,z,a,false);
+  return;
+ }
+},true);
+canvas.addEventListener('pointerup',endStoryzDrag,true);
+canvas.addEventListener('pointercancel',endStoryzDrag,true);
+try{
+ const saved=JSON.parse(localStorage.getItem(storyzStorage));
+ if(saved&&typeof saved==='object'){
+  storyzEnabled=saved.enabled===true;
+  if([saved.x,saved.z,saved.a].every(Number.isFinite))storyzPlacement={x:saved.x,z:saved.z,a:saved.a};
+ }
+}catch(e){}
+if(new URLSearchParams(location.search).get('storyz')==='1')storyzEnabled=true;
+syncStoryz();
+document.getElementById('storyzVisible').addEventListener('change',e=>setStoryzEnabled(e.target.checked));
+document.getElementById('storyzTop').addEventListener('click',()=>setView('top'));
+function rotateStoryz(degrees){
+ if(!storyz?.visible)return;
+ const a=THREE.MathUtils.euclideanModulo(storyz.rotation.y+THREE.MathUtils.degToRad(degrees),Math.PI*2);
+ const x=storyz.position.x,z=storyz.position.z;
+ if(placeStoryz(x,z,a))return;
+ for(let radius=.05;radius<=1.3;radius+=.05){
+  const count=Math.max(16,Math.ceil(2*Math.PI*radius/.07));
+  for(let i=0;i<count;i++){
+   const x1=x+radius*Math.cos(2*Math.PI*i/count),z1=z+radius*Math.sin(2*Math.PI*i/count);
+   if(placeStoryz(x1,z1,a)){
+    storyzMessage('Повернут на '+Math.abs(degrees)+'° и сдвинут для сохранения прохода.');
+    return;
+   }
+  }
+ }
+ storyzMessage('Недостаточно свободного места для поворота. Передвинь другую мебель.');
+}
+document.getElementById('storyzRotateLeft45').addEventListener('click',()=>rotateStoryz(-45));
+document.getElementById('storyzRotateRight45').addEventListener('click',()=>rotateStoryz(45));
+document.getElementById('storyzRotateLeft90').addEventListener('click',()=>rotateStoryz(-90));
+document.getElementById('storyzRotateRight90').addEventListener('click',()=>rotateStoryz(90));
+document.getElementById('storyzReset').addEventListener('click',()=>{
+ if(!storyz)return;
+ if(!placeStoryz(storyzDefault.x,storyzDefault.z,storyzDefault.a))storyzMessage('Место занято. Убери соседнюю мебель.');
+});
+
+
+
 /* SMEG FAB5LOR6 V15 | independent catalog item, no changes to the approved room GLB. */
 const smegStorage='cabinet1_smeg_fab5lor6_v14_placement_v1';
 const smegDefault={x:2.84,z:3.88,a:0};
@@ -842,6 +1028,7 @@ function smegFits(x,z,a){
  for(const [item,hw,hd] of other){
   if(item?.visible&&desksOverlap({x,z,a,w:smegHalfWidth,d:smegHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
  }
+ if(storyz?.visible&&desksOverlap({x,z,a,w:smegHalfWidth,d:smegHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
  return true;
 }
 function placeSmeg(x,z,a,persist=true){
@@ -1026,6 +1213,7 @@ function tableFits(x,z,a){
  if(neptun?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
  if(fillis?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
+ if(storyz?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
  return true;
 }
 function placeTable(x,z,a,persist=true){
@@ -1216,6 +1404,7 @@ function oskarFits(x,z,a){
  if(neptun?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
  if(fillis?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
+ if(storyz?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
  return true;
 }
 function placeOskar(x,z,a,store=true){
@@ -1395,6 +1584,7 @@ function neptunFits(x,z,a){
  if(table?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
  if(fillis?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
+ if(storyz?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
  return true;
 }
 function placeNeptun(x,z,a,store=true){
@@ -1574,6 +1764,7 @@ function fillisFits(x,z,a){
  if(table?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
  if(neptun?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
+ if(storyz?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
  return true;
 }
 function placeFillis(x,z,a,store=true){
@@ -1873,6 +2064,7 @@ function cartItemsSelected(){
  if(oskarEnabled)chosen.push({id:'oskar-v1',qty:1,category:'Стол',title:'Oskar · Loft Concept V1',sku:'16.023-2 · шпон ореха',amount:94600,photo:'oskar-original.jpg',url:'https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/'});
  if(neptunEnabled)chosen.push({id:'neptun-v2',qty:1,category:'Стол',title:'Нептун · OGOGO V2',sku:'1001723 · 54 × 47 × 50 см',amount:49900,photo:'neptun-original.webp',url:'https://ogogo.ru/goods/sa_zsnepg/'});
   if(fillisEnabled)chosen.push({id:'fillis-v4',qty:1,category:'Стол',title:'Fillis Olive · Divan.ru V4',sku:'301131 · 80 × 45 × 45 см',amount:null,photo:"https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg",url:"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive"});
+ if(storyzEnabled)chosen.push({id:'storyz-bs3',qty:1,category:'Комод',title:'STORYZ BS3 · The Studio · орех',sku:'BS3 · Ш94 × Г48 × В96 см',amount:null,photo:'assets/storyz-bs3/original.webp',url:'https://market.yandex.ru/cc/BhAzmU'});
  if(smegEnabled)chosen.push({id:'smeg-fab5lor6-v15',qty:1,category:'Минибар',title:'SMEG FAB5LOR6 · оранжевый минибар',sku:'FAB5LOR6 · 40,4 × 50 × 72,5 см · тест V15',amount:null,photo:'assets/smeg-v14/original.jpg',url:'https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/'});
  if(blindEnabled)chosen.push({id:'decoo-858-v4',qty:1,category:'Окно',title:'DECOO · Клён, жалюзи 50 мм',sku:'858 · V4 · по проёму',amount:null,photo:blindPhoto,url:blindSource});
  if(libraryEnabled)chosen.push({id:'library-v6',qty:1,category:'Библиотека',title:'Библиотека V6 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
@@ -1900,7 +2092,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v6'?setLibraryEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v6'?setLibraryEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;
@@ -1915,7 +2107,7 @@ document.getElementById('openCart').addEventListener('click',openCart);
 document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
-document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setBlindEnabled(false);setLibraryEnabled(false)});
+document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setBlindEnabled(false);setLibraryEnabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
 for(const tab of document.querySelectorAll('[data-catalog-tab]')){
@@ -2007,6 +2199,11 @@ loadRoom().then(gltf=>{
  if(smegEnabled)void loadSmeg();
  if(blindEnabled)void loadBlind();
  if(libraryEnabled)void loadLibrary();
+ if(storyzEnabled){
+  const pending=[tableLoading,oskarLoading,neptunLoading,fillisLoading,smegLoading,libraryLoading].filter(Boolean);
+  void Promise.allSettled(pending).then(()=>{if(storyzEnabled)void loadStoryz();});
+ }
+ if(new URLSearchParams(location.search).get('storyz')==='1')document.getElementById('tabFurniture').click();
  const qs=new URLSearchParams(location.search);
  setLightMode(qs.get('night')==='1'?'night':'day');
  const transparency=Math.max(0,Math.min(100,Number(qs.get('walls'))||0));
@@ -2038,7 +2235,7 @@ function hitObjectShop(clientX,clientY){
  const selected=new Map(cartItemsSelected().map(item=>[item.id,item]));
  const candidates=[
   ['table-01-v4',table],['oskar-v1',oskar],
-  ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],
+  ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],
   ['rug-'+rugKind,rug]
  ];
  let nearest=null;
@@ -2068,7 +2265,7 @@ function showObjectShop(result,x,y){
  objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
 }
 function anyFurnitureDragging(){
- return Boolean(tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||dragRug);
+ return Boolean(tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||dragRug);
 }
 document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
