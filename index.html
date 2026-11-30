@@ -182,6 +182,73 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #rugCategory .rug-select button img{height:86px}
 @media(max-width:1200px){#inspector{width:min(420px,calc(100vw - 44px))}#furnitureCategory:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){#inspector{width:min(360px,calc(100vw - 20px));max-width:calc(100vw - 20px)}#furnitureCategory:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#furnitureCategory .table-mini img{height:70px}}
+
+/* Compact gallery: image, verified price and rotation only. Product details remain
+   available to assistive technology, the basket and direct store links. */
+#inspector .ins-head{display:none}
+#inspector{width:min(520px,calc(100vw - 24px));max-width:520px}
+#furnitureCategory:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+#furnitureCategory .table-card,#furnitureCategory .table-card:has(details[open]){grid-column:auto!important;position:relative;padding:7px!important;min-width:0}
+#furnitureCategory .table-mini{display:block!important;margin:0!important}
+#furnitureCategory .table-mini>a{display:block!important}
+#furnitureCategory .table-mini img{display:block;width:100%!important;height:185px!important;max-height:none!important;object-fit:contain!important;border-radius:8px!important;background:#fff}
+#furnitureCategory .table-mini strong,#furnitureCategory .table-mini small{display:none!important}
+#furnitureCategory .table-mini>div{display:block!important;margin-top:7px!important}
+#furnitureCategory .table-price-missing{font-size:14px!important;font-weight:700!important;color:#fff!important;min-height:19px!important;line-height:1.3!important;margin:0!important}
+#furnitureCategory .rug-check{position:absolute!important;top:10px;right:10px;margin:0!important;padding:4px!important;min-height:auto!important;border-radius:7px;background:#ffffffef;z-index:2}
+#furnitureCategory .rug-check input{width:23px!important;height:23px!important;margin:0!important;accent-color:#356f4e}
+#furnitureCategory .rug-check span{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important;white-space:nowrap!important}
+#furnitureCategory .rug-check span::after{content:none!important}
+#furnitureCategory .catalog-details{display:none}
+#furnitureCategory .table-card:has(.rug-check input:checked) .catalog-details{display:block}
+#furnitureCategory .catalog-details>summary,
+#furnitureCategory .catalog-details>p,
+#furnitureCategory .catalog-details>.furniture-view,
+#furnitureCategory .catalog-details>[id$="Message"]{display:none!important}
+#furnitureCategory .table-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:8px 0 0}
+#furnitureCategory .table-controls button{padding:8px 2px!important;font-size:12px!important;min-height:34px}
+#furnitureCategory .table-controls button[id$="Top"]{display:none!important}
+#furnitureCategory .table-controls button[id$="Reset"]{grid-column:span 2;font-size:19px!important;padding:3px!important;line-height:1.1}
+#furnitureCategory .table-controls button:disabled{cursor:not-allowed}
+#furnitureCategory .table-card a:focus-visible,#rugCategory button:focus-visible{outline:2px solid #c4f1d0;outline-offset:2px}
+#rugCategory #rugCard{position:relative;padding:8px!important;margin:0}
+#rugCategory .rug-check{position:absolute;top:9px;right:9px;z-index:3;background:#fffffff0;border-radius:7px;padding:4px;margin:0!important;min-height:0}
+#rugCategory .rug-check input{width:23px;height:23px;margin:0;accent-color:#356f4e}
+#rugCategory .rug-check span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#rugCategory .rug-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0!important}
+#rugCategory .rug-select button{padding:6px!important;gap:6px;justify-content:flex-start}
+#rugCategory .rug-select button img{height:184px!important;max-height:none!important;border-radius:7px}
+#rugCategory .rug-mini-name,
+#rugCategory .rug-hint,#rugCategory #rugSourceLink,
+#rugCategory #rugProductName,#rugCategory #rugSku,
+#rugCategory #rugPriceValue,#rugCategory #rugSeller,
+#rugCategory #rugShopLink,#rugCategory #rugComparison,
+#rugCategory #rugMessage,#rugCategory #rugCard>.caption{display:none!important}
+#rugCategory .rug-mini-price{display:block;font-size:15px;font-weight:700;line-height:1.3;white-space:normal}
+#rugCategory .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:9px}
+#rugCategory .actions button{min-height:36px;font-size:12px}
+#rugCategory .actions button#rugTop{display:none!important}
+#rugCategory .actions button#rugReset{grid-column:span 2;font-size:20px;line-height:1}
+#rugCategory .actions:has(#rugRotateLeft45:disabled){display:none}
+#objectShopCard[hidden]{display:none!important}
+#objectShopCard{position:fixed;z-index:40;width:218px;max-width:calc(100vw - 18px);padding:9px;background:#f9faf8;color:#203027;border:1px solid #d6e4d9;border-radius:13px;box-shadow:0 12px 38px #0007;pointer-events:auto}
+#objectShopCard img{width:100%;height:159px;object-fit:contain;background:#fff;display:block;border-radius:8px}
+#objectShopPrice{font-size:16px;font-weight:750;margin:9px 0 8px;color:#203329}
+#objectShopLink{display:block;padding:11px 10px;font:700 13px/1.2 Inter,Arial,sans-serif;border-radius:7px;background:#d5ebdc;color:#1a3a29;text-align:center;text-decoration:none}
+#objectShopLink:hover{background:#b9dbcb}
+#objectShopClose{position:absolute;right:12px;top:12px;border:none;border-radius:6px;width:30px;height:30px;font-size:23px;line-height:1;background:#ffffffeb;color:#243a2d;cursor:pointer}
+@media(max-width:850px){
+ #inspector{width:min(360px,calc(100vw - 20px));max-width:calc(100vw - 20px)}
+ #furnitureCategory .table-mini img{height:152px!important}
+ #rugCategory .rug-select button img{height:150px!important}
+ #objectShopCard{width:208px}
+ #objectShopCard img{height:135px}
+}
+@media(max-width:370px){
+ #furnitureCategory .table-mini img{height:132px!important}
+ #rugCategory .rug-select button img{height:128px!important}
+}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}</script>
 </head>
@@ -219,7 +286,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
 <div id="rugCategory" role="tabpanel" aria-labelledby="tabRugs">
 <div id="rugCard" aria-label="Выбор и включение ковра">
-<label class="rug-check"><input id="rugVisible" type="checkbox" checked><span>Показать ковёр в комнате</span></label>
+<label class="rug-check"><input id="rugVisible" type="checkbox" aria-label="Показать выбранный ковёр" checked><span>Показать ковёр в комнате</span></label>
 <div class="rug-select" role="group" aria-label="Выбор ковра для комнаты">
 <button class="active" data-rug-variant="sanderson" aria-pressed="true" type="button">
  <img src="rug-sanderson-original.jpg" alt="" loading="lazy"><span class="rug-mini-name">Sanderson<br>140 × 200</span><b class="rug-mini-price">65 899 ₽</b>
@@ -234,14 +301,14 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <h3 id="rugProductName">Sanderson · Matmi Avocado</h3><div id="rugSku" class="caption">148107 · 140 × 200 см</div>
 <div class="price" id="rugPriceValue">65 899 ₽</div><div id="rugSeller" class="caption">PaprikaDesign · цена проверена 20.11.2026</div>
 <a id="rugShopLink" class="shop" href="https://paprikadesign.ru/shop/13170/kovyor-sanderson-matmi-avocado-148107-140x200/" target="_blank" rel="noopener noreferrer">Перейти к товару ↗</a>
-<a id="rugComparison" href="tkano-tea.html" target="_blank" rel="noopener">Сравнить TKANO с оригиналом в 3D</a><div class="actions"><button id="rugTop" disabled>Вид сверху</button><button id="rugRotate" disabled>Повернуть +15°</button><button id="rugReset" style="grid-column:span 2" disabled>Сбросить положение</button></div>
+<a id="rugComparison" href="tkano-tea.html" target="_blank" rel="noopener">Сравнить TKANO с оригиналом в 3D</a><div class="actions"><button id="rugRotateLeft45" disabled aria-label="Ковёр: 45° против часовой стрелки">↶ 45°</button><button id="rugRotateRight45" disabled aria-label="Ковёр: 45° по часовой стрелке">↷ 45°</button><button id="rugRotateLeft90" disabled aria-label="Ковёр: 90° против часовой стрелки">↶ 90°</button><button id="rugRotateRight90" disabled aria-label="Ковёр: 90° по часовой стрелке">↷ 90°</button><button id="rugTop" disabled>Вид сверху</button><button id="rugReset" disabled aria-label="Сбросить положение ковра" title="Сбросить">↺</button></div>
 <div id="rugMessage" role="status">Загрузка 3D-ковра…</div><div class="caption">Включённый ковёр можно двигать и поворачивать, не меняя остальную комнату.</div></div>
 </div>
 <div id="furnitureCategory" role="tabpanel" aria-labelledby="tabFurniture" hidden>
  <div class="furniture-preview table-card" id="tableCard" aria-label="Главный стол V4 — размещение в комнате">
-  <div class="table-mini"><img src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"><div><strong>Главный стол · модель V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
-  <label class="rug-check"><input id="tableVisible" type="checkbox"><span>Поставить стол в кабинет</span></label>
-<details class="catalog-details"><summary>Настройки</summary>
+  <div class="table-mini"><a href="table-01-v4.html" target="_blank" rel="noopener" aria-label="Главный стол — открыть 3D"><img src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong>Главный стол · модель V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
+  <label class="rug-check"><input id="tableVisible" type="checkbox" aria-label="Поставить главный стол в комнату"><span>Поставить стол в кабинет</span></label>
+<details class="catalog-details" open><summary>Настройки</summary>
   <p>Перемещай стол мышью или пальцем. ↶ / ↷ — поворот на 45° или 90°. Если угол не помещается, стол немного сдвинется к ближайшему свободному месту. Положение сохраняется в браузере.</p>
   <div class="table-controls">
    <button id="tableRotateLeft45" type="button" disabled aria-label="Повернуть главный стол на 45 градусов против часовой стрелки">↶ 45°</button>
@@ -258,16 +325,19 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
  <div class="furniture-preview table-card" id="preppyCard" aria-label="Стол Preppy iModern — размещение в комнате">
  <div class="table-mini">
-   <img src="preppy-original-main.webp" alt="Оригинальное фото стола Preppy iModern" loading="lazy">
+   <a href="https://www.inmyroom.ru/products/1329172-stol-pismennyj-preppy-korichnevogo-cveta" target="_blank" rel="noopener noreferrer" aria-label="Preppy — открыть страницу товара"><img src="preppy-original-main.webp" alt="Оригинальное фото стола Preppy iModern" loading="lazy"></a>
    <div><strong>Preppy · iModern V5</strong><span class="table-price-missing">Цена не подтверждена</span><small>IMR-1329172 · оригинальный GLB</small></div>
  </div>
- <label class="rug-check"><input id="preppyVisible" type="checkbox"><span>Поставить Preppy в кабинет</span></label>
-<details class="catalog-details"><summary>Настройки</summary>
+ <label class="rug-check"><input id="preppyVisible" type="checkbox" aria-label="Поставить Preppy в комнату"><span>Поставить Preppy в кабинет</span></label>
+<details class="catalog-details" open><summary>Настройки</summary>
  <p>Модель остаётся в исходных пропорциях 1:1. Перемещай по полу мышью или пальцем, угол и место сохраняются.</p>
  <div class="table-controls">
+   <button id="preppyRotateLeft45" type="button" disabled aria-label="Preppy: 45 градусов против часовой стрелки">↶ 45°</button>
+   <button id="preppyRotateRight45" type="button" disabled aria-label="Preppy: 45 градусов по часовой стрелке">↷ 45°</button>
+   <button id="preppyRotateLeft90" type="button" disabled aria-label="Preppy: 90 градусов против часовой стрелки">↶ 90°</button>
+   <button id="preppyRotateRight90" type="button" disabled aria-label="Preppy: 90 градусов по часовой стрелке">↷ 90°</button>
    <button id="preppyTop" type="button" disabled>Вид сверху</button>
-   <button id="preppyRotate" type="button" disabled>Повернуть +15°</button>
-   <button id="preppyReset" type="button" disabled>Сбросить положение</button>
+   <button id="preppyReset" type="button" disabled aria-label="Сбросить положение Preppy" title="Сбросить">↺</button>
  </div>
  <div id="preppyMessage" role="status" aria-live="polite">Стол Preppy пока не установлен.</div>
  <div class="furniture-view"><span>Фото и вращаемая 3D-модель</span><a href="table-02.html" target="_blank" rel="noopener">Открыть 3D</a></div>
@@ -275,8 +345,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
   <div class="furniture-preview table-card" id="oskarCard" aria-label="Стол Oskar Loft Concept">
   <div class="table-mini"><a href="https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/" target="_blank" rel="noopener noreferrer"><img src="oskar-original.jpg" alt="Оригинал Oskar" loading="lazy"></a><div><strong>Oskar · Loft Concept V1</strong><span class="table-price-missing">94 600 ₽</span><small>16.023-2 · 150 × 40 × 80 см</small></div></div>
-  <label class="rug-check"><input id="oskarVisible" type="checkbox"><span>Поставить Oskar в кабинет</span></label>
-<details class="catalog-details"><summary>Настройки</summary>
+  <label class="rug-check"><input id="oskarVisible" type="checkbox" aria-label="Поставить Oskar в комнату"><span>Поставить Oskar в кабинет</span></label>
+<details class="catalog-details" open><summary>Настройки</summary>
   <p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
   <div class="table-controls">
    <button id="oskarRotateLeft45" disabled>↶ 45°</button><button id="oskarRotateRight45" disabled>↷ 45°</button>
@@ -290,8 +360,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
   <div class="furniture-preview table-card" id="neptunCard" aria-label="Стол Нептун OGOGO">
   <div class="table-mini"><a href="https://ogogo.ru/goods/sa_zsnepg/" target="_blank" rel="noopener noreferrer"><img src="neptun-original.webp" alt="Оригинал Нептун" loading="lazy"></a><div><strong>Нептун · OGOGO V2</strong><span class="table-price-missing">49 900 ₽</span><small>1001723 · 54 × 47 × 50 см</small></div></div>
-  <label class="rug-check"><input id="neptunVisible" type="checkbox"><span>Поставить Нептун в кабинет</span></label>
-<details class="catalog-details"><summary>Настройки</summary>
+  <label class="rug-check"><input id="neptunVisible" type="checkbox" aria-label="Поставить Нептун в комнату"><span>Поставить Нептун в кабинет</span></label>
+<details class="catalog-details" open><summary>Настройки</summary>
   <p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
   <div class="table-controls">
    <button id="neptunRotateLeft45" disabled>↶ 45°</button><button id="neptunRotateRight45" disabled>↷ 45°</button>
@@ -305,8 +375,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
 <div class="furniture-preview table-card" id="fillisCard" aria-label="Журнальный стол Филлис Оливковый Divan.ru">
 <div class="table-mini"><a href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer"><img src="https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg" alt="Оригинал Филлис Оливковый" loading="lazy"></a><div><strong>Fillis Olive · Divan.ru V4</strong><span class="table-price-missing">Цена не подтверждена</span><small>301131 · 80 × 45 × 45 см</small></div></div>
-<label class="rug-check"><input id="fillisVisible" type="checkbox"><span>Поставить Fillis в кабинет</span></label>
-<details class="catalog-details"><summary>Настройки</summary><p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется. Матовое покрытие BlenderKit, согласованная модель V4.</p>
+<label class="rug-check"><input id="fillisVisible" type="checkbox" aria-label="Поставить Fillis в комнату"><span>Поставить Fillis в кабинет</span></label>
+<details class="catalog-details" open><summary>Настройки</summary><p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется. Матовое покрытие BlenderKit, согласованная модель V4.</p>
 <div class="table-controls"><button id="fillisRotateLeft45" disabled>↶ 45°</button><button id="fillisRotateRight45" disabled>↷ 45°</button><button id="fillisRotateLeft90" disabled>↶ 90°</button><button id="fillisRotateRight90" disabled>↷ 90°</button><button id="fillisTop" disabled>Вид сверху</button><button id="fillisReset" disabled>Сбросить положение</button></div>
 <div id="fillisMessage" role="status" aria-live="polite">Fillis пока не установлен.</div><div class="furniture-view"><span>Divan.ru</span><a href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer">К товару</a></div><p>Актуальная цена и наличие не подтверждены; в общую сумму не включается.</p></details></div>
 
@@ -315,8 +385,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
     <a href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer"><img src="assets/smeg-v14/original.jpg" alt="Оригинальное фото оранжевого минибара SMEG FAB5LOR6" loading="lazy"></a>
     <div><strong>SMEG FAB5LOR6 · минибар</strong><span class="table-price-missing">Цена не подтверждена</span><small>Оранжевый · 40,4 × 50 × 72,5 см</small></div>
   </div>
-  <label class="rug-check"><input id="smegVisible" type="checkbox"><span>Поставить SMEG в кабинет</span></label>
-  <details class="catalog-details">
+  <label class="rug-check"><input id="smegVisible" type="checkbox" aria-label="Поставить SMEG в комнату"><span>Поставить SMEG в кабинет</span></label>
+  <details class="catalog-details" open>
     <summary>Настройки минибара</summary>
     <p>Передвигай минибар мышью или пальцем, поворачивай на 45° и 90°. Галочка убирает модель из комнаты. Положение сохраняется.</p>
     <div class="table-controls">
@@ -388,6 +458,14 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  }
 })();
 </script>
+
+<aside id="objectShopCard" hidden role="group" aria-label="Карточка предмета в 3D-комнате">
+ <button type="button" id="objectShopClose" aria-label="Закрыть карточку">×</button>
+ <img id="objectShopPhoto" alt="">
+ <div id="objectShopPrice"></div>
+ <a id="objectShopLink" href="#" target="_blank" rel="noopener noreferrer">К товару ↗</a>
+</aside>
+
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -994,7 +1072,7 @@ function placePreppy(x,z,a,store=true){
 }
 function syncPreppyControls(){
  const active=Boolean(preppy&&preppyEnabled&&preppy.visible);
- for(const id of ['preppyTop','preppyRotate','preppyReset'])document.getElementById(id).disabled=!active;
+ for(const id of ['preppyRotateLeft45','preppyRotateRight45','preppyRotateLeft90','preppyRotateRight90','preppyTop','preppyReset'])document.getElementById(id).disabled=!active;
  document.getElementById('preppyVisible').checked=preppyEnabled;
 }
 async function loadPreppy(){
@@ -1099,11 +1177,32 @@ try{
 syncPreppyControls();
 document.getElementById('preppyVisible').addEventListener('change',e=>setPreppyEnabled(e.target.checked));
 document.getElementById('preppyTop').addEventListener('click',()=>setView('top'));
-document.getElementById('preppyRotate').addEventListener('click',()=>{
- if(!preppy)return;
- if(!placePreppy(preppy.position.x,preppy.position.z,preppy.rotation.y+Math.PI/12))
-  preppyMessage('Поворот ограничен стенами или вторым столом.');
-});
+function rotatePreppyBy(degrees){
+ if(!preppy?.visible)return;
+ const angle=THREE.MathUtils.euclideanModulo(
+  preppy.rotation.y+THREE.MathUtils.degToRad(degrees),Math.PI*2
+ );
+ const startX=preppy.position.x,startZ=preppy.position.z;
+ if(placePreppy(startX,startZ,angle))return;
+ let found=null;
+ // Exactly the same clearance search as the other tables. The requested angle is never rounded.
+ for(let radius=.05;radius<=2.65&&found===null;radius+=.05){
+  const samples=Math.max(24,Math.ceil(2*Math.PI*radius/.055));
+  for(let i=0;i<samples;i++){
+   const phi=i*2*Math.PI/samples,x=startX+radius*Math.cos(phi),z=startZ+radius*Math.sin(phi);
+   if(preppyFits(x,z,angle)){found={x,z};break}
+  }
+ }
+ if(found){
+  placePreppy(found.x,found.z,angle);
+  preppyMessage('Поворот '+(degrees>0?'+':'')+degrees+'° выполнен. Стол сдвинут на '+
+   Math.round(Math.hypot(found.x-startX,found.z-startZ)*100)+' см, чтобы не пересечь мебель или стены.');
+ }else preppyMessage('Нет свободного места для поворота на '+Math.abs(degrees)+'°.');
+}
+document.getElementById('preppyRotateLeft45').addEventListener('click',()=>rotatePreppyBy(-45));
+document.getElementById('preppyRotateRight45').addEventListener('click',()=>rotatePreppyBy(45));
+document.getElementById('preppyRotateLeft90').addEventListener('click',()=>rotatePreppyBy(-90));
+document.getElementById('preppyRotateRight90').addEventListener('click',()=>rotatePreppyBy(90));
 document.getElementById('preppyReset').addEventListener('click',()=>{
  if(!preppy)return;
  if(!placePreppy(preppyDefault.x,preppyDefault.z,preppyDefault.a))
@@ -1703,11 +1802,24 @@ function stopRugDrag(e){
 canvas.addEventListener('pointerup',stopRugDrag,true);
 canvas.addEventListener('pointercancel',stopRugDrag,true);
 document.getElementById('rugTop').addEventListener('click',()=>setView('top'));
-document.getElementById('rugRotate').addEventListener('click',()=>{
- if(!rug)return;
- if(!placeRug(rug.position.x,rug.position.z,rug.rotation.y+Math.PI/12))
-  rugMessage('Поворот ограничен стенами — сдвинь ковёр к центру.');
-});
+function rotateRugBy(degrees){
+ if(!rug?.visible)return;
+ const a=THREE.MathUtils.euclideanModulo(rug.rotation.y+THREE.MathUtils.degToRad(degrees),Math.PI*2);
+ const x=rug.position.x,z=rug.position.z;
+ if(placeRug(x,z,a))return;
+ for(let radius=.05;radius<=1.5;radius+=.05){
+  const count=Math.max(20,Math.ceil(2*Math.PI*radius/.07));
+  for(let i=0;i<count;i++){
+   const nx=x+radius*Math.cos(i*2*Math.PI/count),nz=z+radius*Math.sin(i*2*Math.PI/count);
+   if(placeRug(nx,nz,a))return;
+  }
+ }
+ rugMessage('Нет свободного места для поворота ковра на '+Math.abs(degrees)+'°.');
+}
+document.getElementById('rugRotateLeft45').addEventListener('click',()=>rotateRugBy(-45));
+document.getElementById('rugRotateRight45').addEventListener('click',()=>rotateRugBy(45));
+document.getElementById('rugRotateLeft90').addEventListener('click',()=>rotateRugBy(-90));
+document.getElementById('rugRotateRight90').addEventListener('click',()=>rotateRugBy(90));
 document.getElementById('rugReset').addEventListener('click',()=>placeRug(rugInit.x,rugInit.z,rugInit.a));
 
 const rugVariants={
@@ -1728,7 +1840,7 @@ function clearRugModel(){
   rug.traverse(o=>{if(!o.isMesh)return;o.geometry?.dispose();for(const m of (Array.isArray(o.material)?o.material:[o.material]))m?.dispose()});
   rug=null;
  }
- for(const k of ['rugTop','rugRotate','rugReset'])document.getElementById(k).disabled=true;
+ for(const k of ['rugRotateLeft45','rugRotateRight45','rugRotateLeft90','rugRotateRight90','rugTop','rugReset'])document.getElementById(k).disabled=true;
 }
 function syncRugCard(){
  const data=rugVariants[rugKind];
@@ -1867,7 +1979,7 @@ async function loadRug(){
   let p=rugInit;
   try{const saved=JSON.parse(localStorage.getItem(rugStorage));if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)&&Number.isFinite(saved.a)&&rugFits(saved.x,saved.z,saved.a))p=saved}catch(err){}
   placeRug(p.x,p.z,p.a,false);
-  ['rugTop','rugRotate','rugReset'].forEach(id=>document.getElementById(id).disabled=false);
+  ['rugRotateLeft45','rugRotateRight45','rugRotateLeft90','rugRotateRight90','rugTop','rugReset'].forEach(id=>document.getElementById(id).disabled=false);
  }catch(e){if(version!==rugLoadVersion)return;console.error(e);rugMessage('Ошибка загрузки 3D-ковра: '+e.message)}
 }
 
@@ -1919,6 +2031,90 @@ loadRoom().then(gltf=>{
  console.error(error);
  document.getElementById('fill').style.background='#f2a5a5';
 });
+
+/* Product cards on 3D objects, for desktop hover and mobile tap.
+   Only already selected, visible furniture and rugs are pickable.
+   Product facts and shop URLs come from the existing verified catalog/cart data. */
+const objectShopCard=document.getElementById('objectShopCard');
+const objectShopPhoto=document.getElementById('objectShopPhoto');
+const objectShopPrice=document.getElementById('objectShopPrice');
+const objectShopLink=document.getElementById('objectShopLink');
+const objectShopRay=new THREE.Raycaster(),objectShopMouse=new THREE.Vector2();
+let objectShopCurrentId=null,objectShopTouchStart=null;
+function hideObjectShop(){objectShopCard.hidden=true;objectShopCurrentId=null;}
+function hitObjectShop(clientX,clientY){
+ if(!room)return null;
+ const bounds=canvas.getBoundingClientRect();
+ if(clientX<bounds.left||clientX>bounds.right||clientY<bounds.top||clientY>bounds.bottom)return null;
+ objectShopMouse.set(2*(clientX-bounds.left)/bounds.width-1,1-2*(clientY-bounds.top)/bounds.height);
+ objectShopRay.setFromCamera(objectShopMouse,camera);
+ const selected=new Map(cartItemsSelected().map(item=>[item.id,item]));
+ const candidates=[
+  ['table-01-v4',table],['table-02-v5',preppy],['oskar-v1',oskar],
+  ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],
+  ['rug-'+rugKind,rug]
+ ];
+ let nearest=null;
+ for(const [id,group] of candidates){
+  const item=selected.get(id);
+  if(!item||!group?.visible)continue;
+  const hit=objectShopRay.intersectObject(group,true)[0];
+  if(hit&&(!nearest||hit.distance<nearest.distance))nearest={id,item,distance:hit.distance};
+ }
+ return nearest;
+}
+function showObjectShop(result,x,y){
+ const {id,item}=result;
+ if(!item.photo||!item.url)return hideObjectShop();
+ if(objectShopCurrentId!==id){
+  objectShopPhoto.src=item.photo;
+  objectShopPhoto.alt=item.title||item.category||'Предмет';
+  objectShopPrice.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';
+  const external=/^https?:\/\//i.test(item.url);
+  objectShopLink.href=item.url;
+  objectShopLink.textContent=external?'К товару ↗':'Посмотреть 3D ↗';
+  objectShopCurrentId=id;
+ }
+ objectShopCard.hidden=false;
+ const w=objectShopCard.offsetWidth||220,h=objectShopCard.offsetHeight||226;
+ objectShopCard.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x+16))+'px';
+ objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
+}
+function anyFurnitureDragging(){
+ return Boolean(tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||dragRug);
+}
+document.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
+ if(e.target!==canvas){
+  if(!objectShopCard.contains(e.target))hideObjectShop();
+  return;
+ }
+ if(anyFurnitureDragging()){hideObjectShop();return;}
+ const item=hitObjectShop(e.clientX,e.clientY);
+ if(item)showObjectShop(item,e.clientX,e.clientY);
+ else hideObjectShop();
+},true);
+// Document capture precedes the existing object-drag pointer handlers.
+// Treat short touch gestures as selection, never interfere with actual dragging.
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'||e.target!==canvas)return;
+ objectShopTouchStart={pointerId:e.pointerId,x:e.clientX,y:e.clientY};
+},true);
+document.addEventListener('pointerup',e=>{
+ const down=objectShopTouchStart;
+ if(!down||down.pointerId!==e.pointerId)return;
+ objectShopTouchStart=null;
+ if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>10){hideObjectShop();return;}
+ const item=hitObjectShop(e.clientX,e.clientY);
+ if(item)showObjectShop(item,e.clientX,e.clientY);
+ else hideObjectShop();
+},true);
+document.getElementById('objectShopClose').addEventListener('click',hideObjectShop);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideObjectShop();});
+document.addEventListener('change',e=>{
+ if(e.target.matches('#furnitureCategory input[type="checkbox"],#rugVisible'))hideObjectShop();
+},true);
+
 function animate(){
  requestAnimationFrame(animate);const dt=clock.getDelta();
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
