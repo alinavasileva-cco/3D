@@ -276,6 +276,30 @@ def build() -> None:
         raise ValueError("SMEG reference photo invalid")
     print(f"SMEG FAB5LOR6 original V14 source verified: {len(smeg_glb):,} bytes")
 
+
+    # DECOO 858: publish the byte-identical approved V4, original seller photo, and review.
+    review_dir = ROOT / "reviews"
+    blind_src = review_dir / "decoo-858-v4.glb.gz.b64"
+    blind_bytes = gzip.decompress(base64.b64decode(blind_src.read_text(encoding="ascii"), validate=True))
+    blind_hash = "2c2efebc6f27b43c7a40c3fd192dc3851843a9b041c1a29d90fc8b2faff1c9c3"
+    if len(blind_bytes) != 2315536 or hashlib.sha256(blind_bytes).hexdigest() != blind_hash or blind_bytes[:4] != b"glTF" or struct.unpack_from("<II", blind_bytes, 4) != (2, len(blind_bytes)):
+        raise ValueError("DECOO 858 V4 GLB checksum or header mismatch")
+    blind_dest = OUT / "assets" / "decoo-858"
+    blind_dest.mkdir(parents=True, exist_ok=True)
+    (blind_dest / "decoo-858-v4.glb").write_bytes(blind_bytes)
+    blind_review = (review_dir / "decoo-858-v4.html").read_bytes()
+    blind_photo_match = re.search(rb'data:image/webp;base64,([A-Za-z0-9+/=]+)', blind_review)
+    if not blind_photo_match:
+        raise ValueError("DECOO 858 original image not found")
+    blind_photo = base64.b64decode(blind_photo_match.group(1), validate=True)
+    if blind_photo[:4] != b"RIFF" or blind_photo[8:12] != b"WEBP":
+        raise ValueError("DECOO 858 original image invalid")
+    (blind_dest / "original.webp").write_bytes(blind_photo)
+    (OUT / "reviews").mkdir(exist_ok=True)
+    for name in ("decoo-858-v4.html", "decoo-858-v4.glb.gz.b64", "decoo-858-v4-comparison.svg"):
+        shutil.copyfile(review_dir / name, OUT / "reviews" / name)
+    print(f"DECOO 858 V4: verified {len(blind_bytes):,} bytes | SHA256 {blind_hash}; original and review published")
+
     print(f"Verified room GLB: {len(model):,} bytes, {nodes} nodes, {meshes} meshes")
     print(f"SHA256: {EXPECTED_SHA256}")
     print(f"Verified Sanderson rug GLB: {len(rug):,} bytes")

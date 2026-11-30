@@ -88,10 +88,10 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 @media(prefers-reduced-motion:no-preference){.panel-toggle{transition:background .16s,color .16s}}
 
 /* Furniture and rug catalog */
-.catalog-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.catalog-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .catalog-tabs button{padding:10px;border:1px solid #ffffff47;background:#ffffff12;color:#e7ece7;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}
 .catalog-tabs button[aria-selected="true"]{background:#d0e6d7;border-color:#d0e6d7;color:#173928;font-weight:700}
-#rugCategory[hidden],#furnitureCategory[hidden],#cartBackdrop[hidden]{display:none!important}
+#rugCategory[hidden],#furnitureCategory[hidden],#windowCategory[hidden],#cartBackdrop[hidden]{display:none!important}
 .rug-check{display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#f2f6f2;font-size:12px;font-weight:650;cursor:pointer}
 .rug-check input{width:19px;height:19px;accent-color:#b3ddbd;cursor:pointer;flex-shrink:0}
 .rug-select{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0!important}
@@ -257,8 +257,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <button type="button" id="toggleSettings" class="panel-toggle" aria-controls="panel" aria-expanded="true" aria-label="Свернуть панель управления">
   <span class="toggle-icon" aria-hidden="true">☰</span><span>Настройки</span><span id="settingsChevron" aria-hidden="true">▴</span>
 </button>
-<button type="button" id="toggleCatalog" class="panel-toggle" aria-controls="inspector" aria-expanded="true" aria-label="Свернуть каталог мебели и ковров">
-  <span class="toggle-icon" aria-hidden="true">▤</span><span>Мебель</span><span id="catalogChevron" aria-hidden="true">▴</span>
+<button type="button" id="toggleCatalog" class="panel-toggle" aria-controls="inspector" aria-expanded="true" aria-label="Свернуть каталог">
+  <span class="toggle-icon" aria-hidden="true">▤</span><span>Каталог</span><span id="catalogChevron" aria-hidden="true">▴</span>
 </button>
 <div class="panel" id="panel">
 <div class="eyebrow">THE CASE · 3D INTERIOR</div>
@@ -278,11 +278,12 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <div id="status" style="display:none" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Загрузка 3D-модели…</span></div>
 <div id="progress" style="display:none"><div id="fill"></div></div>
 <div id="toolbar"><a href="cabinet_photo.png" target="_blank" rel="noopener">Фоторендер ↗</a><button id="full">На весь экран ⛶</button></div>
-<aside id="inspector" aria-label="Каталог мебели и ковров">
+<aside id="inspector" aria-label="Каталог мебели, ковров и окна">
 <div class="ins-head" style="margin-bottom:9px">Выбор предметов</div>
 <div class="catalog-tabs" role="tablist" aria-label="Категории предметов">
  <button type="button" role="tab" id="tabRugs" aria-controls="rugCategory" aria-selected="true" data-catalog-tab="rugs">Ковры</button>
  <button type="button" role="tab" id="tabFurniture" aria-controls="furnitureCategory" aria-selected="false" data-catalog-tab="furniture">Мебель</button>
+ <button type="button" role="tab" id="tabWindow" aria-controls="windowCategory" aria-selected="false" data-catalog-tab="window">Окно</button>
 </div>
 <div id="rugCategory" role="tabpanel" aria-labelledby="tabRugs">
 <div id="rugCard" aria-label="Выбор и включение ковра">
@@ -405,6 +406,18 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
 
 </div>
+<div id="windowCategory" role="tabpanel" aria-labelledby="tabWindow" hidden>
+ <div class="furniture-preview table-card" id="blindCard">
+  <div class="table-mini"><a href="https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen" target="_blank" rel="noopener noreferrer"><img src="assets/decoo-858/original.webp" alt="Оригинал DECOO 858 — клён" loading="lazy"></a><div><strong>DECOO · Клён V4</strong><span class="table-price-missing">Цена по размеру не подтверждена</span><small>Арт. 858 · деревянные ламели 50 мм · тесьма</small></div></div>
+  <label class="rug-check"><input id="blindVisible" type="checkbox" checked><span>Показать жалюзи в окне</span></label>
+  <div class="table-controls"><button type="button" id="blindView">Посмотреть окно</button></div>
+  <div id="blindMessage" role="status" aria-live="polite">Загрузка жалюзи…</div>
+  <details class="catalog-details"><summary>О модели</summary><p>Согласованная отделка V4, адаптированная к проёму кабинета. Ширина ламели 50 мм сохранена. Габарит монтажа по сцене, не замер для заказа.</p>
+   <div class="furniture-view"><span>Сравнение с оригиналом</span><a href="reviews/decoo-858-v4.html" target="_blank" rel="noopener">Открыть 3D</a></div>
+   <div class="furniture-view"><span>DECOO · 858</span><a href="https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen" target="_blank" rel="noopener noreferrer">К товару</a></div>
+  </details>
+ </div>
+</div>
 <div class="ins-head">Материалы комнаты</div>
 <div class="mat-card"><div class="mat-title">Пол · BRONIX Kvarr Ёлка Amber</div>
 <div class="mat-value">Тёплый янтарный дуб · SPC-покрытие · артикул производителя 05001</div>
@@ -427,7 +440,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   <header><h2>Выбрано для кабинета</h2><button type="button" id="closeCart" aria-label="Закрыть корзину">✕</button></header>
   <div id="cartItems" aria-live="polite"></div>
   <div class="cart-summary"><span>Итого по известным ценам</span><strong id="cartTotal">65 899 ₽</strong></div>
-  <p class="cart-disclaimer">В сумму входят только выбранные товары с указанной ценой. Выбранные столы без подтверждённой стоимости указаны отдельно и не прибавляются к сумме. Отделка не учитывается. Цены магазинов могут изменяться.</p>
+  <p class="cart-disclaimer">В сумму входят только выбранные товары с указанной ценой. Выбранные предметы без подтверждённой стоимости указаны отдельно и не прибавляются к сумме. Отделка не учитывается. Цены магазинов могут изменяться.</p>
   <button type="button" id="clearCart">Убрать все выбранные предметы</button>
  </section>
 </div>
@@ -437,7 +450,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  const mobile = window.matchMedia('(max-width: 850px)');
  const config = [
   {id:'panel',button:'toggleSettings',chevron:'settingsChevron',name:'настроек'},
-  {id:'inspector',button:'toggleCatalog',chevron:'catalogChevron',name:'мебели и ковров'}
+  {id:'inspector',button:'toggleCatalog',chevron:'catalogChevron',name:'предметов'}
  ];
  function setOpen(item,isOpen){
   const panel=document.getElementById(item.id),button=document.getElementById(item.button);
@@ -666,6 +679,86 @@ camera.position.add(v);controls.target.add(v);animation=null;
 }
 setView('entrance',true);
 const loader=new GLTFLoader();
+/* DECOO 858 | approved V4 material and geometry, adapted to the existing window aperture. */
+const blindStorage='cabinet1_decoo_858_v4_window_enabled';
+const blindSource='https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen';
+const blindPhoto='assets/decoo-858/original.webp';
+let blind=null,blindLoading=null,blindEnabled=true;
+try{const saved=localStorage.getItem(blindStorage);if(saved!==null)blindEnabled=saved==='true';}catch(e){}
+function blindMessage(s){document.getElementById('blindMessage').textContent=s;}
+function syncBlind(){document.getElementById('blindVisible').checked=blindEnabled;}
+function saveBlind(){try{localStorage.setItem(blindStorage,String(blindEnabled));}catch(e){}}
+function windowAperture(){
+ const frame=new THREE.Box3();let count=0;
+ room.updateMatrixWorld(true);
+ room.traverse(o=>{if(o.isMesh&&/WINDOW_WHITE_FRAME_(TOP|BOTTOM|LEFT|RIGHT)/i.test(o.name)){frame.union(new THREE.Box3().setFromObject(o));count++;}});
+ if(count!==4||frame.isEmpty())throw Error('Не найдены четыре элемента оконной рамы');
+ return frame;
+}
+function adaptBlind(gltf,frame){
+ const root=gltf.scene.getObjectByName('MODEL_ROOT');
+ if(!root)throw Error('Нет корневого объекта V4');
+ const sourceBox=new THREE.Box3().setFromObject(gltf.scene),sz=sourceBox.getSize(new THREE.Vector3());
+ if(Math.abs(sz.x-1.2)>.002||Math.abs(sz.y-1.1)>.002||Math.abs(sz.z-.069)>.002)throw Error('Габариты исходной V4 не совпадают');
+ const w=frame.max.x-frame.min.x-.008,h=frame.max.y-frame.min.y-.014;
+ const ratio=w/1.2,delta=h-1.1,first=h-.072,last=.0347,n=Math.round((first-last)/.0473)+1,pitch=(first-last)/(n-1);
+ const parts=[...root.children];
+ const originalName=o=>gltf.parser.json.nodes[gltf.parser.associations.get(o)?.nodes]?.name||o.name.replace(/_/g,' ');
+ const slats=parts.filter(o=>/^Slat\s+\d+/i.test(originalName(o))).sort((a,b)=>b.position.y-a.position.y);
+ const rungs=Array.from({length:4},(_,i)=>parts.filter(o=>new RegExp('^Ladder rung '+(i+1)+'-\\d+','i').test(originalName(o))).sort((a,b)=>b.position.y-a.position.y));
+ if(slats.length!==22||rungs.some(a=>a.length!==22))throw Error('Структура ламелей V4 изменилась');
+ for(const o of [...slats,...rungs.flat()])root.remove(o);
+ for(let k=0;k<n;k++){
+  const slat=slats[k%slats.length].clone(true);slat.name='DECOO lamella '+(k+1);slat.position.y=first-k*pitch;slat.scale.x*=ratio;root.add(slat);
+  for(const list of rungs){const o=list[k%list.length].clone(true);o.name='DECOO ladder rung '+(k+1);o.position.x*=ratio;o.position.y=first-k*pitch-.023;root.add(o);}
+ }
+ for(const o of parts){
+  if(!o.parent)continue;
+  const name=originalName(o);
+  if(/^(Wood valance|Headrail concealed|Bottom wood rail)/.test(name)){o.scale.x*=ratio;if(!/^Bottom/.test(name))o.position.y+=delta;}
+  else if(/^Tape\s/.test(name)){o.position.x*=ratio;o.position.y=(h-.04)/2;o.scale.y*=(h-.04)/1.06;}
+  else if(/^Cord pull/.test(name)){o.position.x+=Math.sign(o.position.x)*(w-1.2)/2;o.position.y+=delta;}
+  else if(/^Lift cord/.test(name)){const cb=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());o.position.x+=Math.sign(cb.x)*(w-1.2)/2;o.position.y+=delta;}
+ }
+ const group=new THREE.Group();group.name='DECOO 858 | window blinds | approved V4';group.add(gltf.scene);
+ group.position.set((frame.min.x+frame.max.x)/2,frame.min.y+.007,Math.max(0,frame.max.z)+.075);
+ group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ group.userData={slats:n,width:w,height:h,slatWidth:.05};
+ group.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3());
+ if(Math.abs(size.x-w)>.012||Math.abs(size.y-h)>.012||bounds.min.y<frame.min.y-.01||bounds.max.y>frame.max.y+.01)throw Error('Жалюзи выходят за границы окна');
+ return group;
+}
+async function loadBlind(){
+ if(blind){blind.visible=blindEnabled;return;}
+ if(blindLoading)return blindLoading;
+ blindMessage('Загрузка жалюзи V4…');
+ blindLoading=(async()=>{
+  try{
+   const res=await fetch('assets/decoo-858/decoo-858-v4.glb');
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const bytes=await res.arrayBuffer();
+   if(bytes.byteLength!==2315536||new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw Error('Неверный GLB V4');
+   const gltf=await loader.parseAsync(bytes,'');
+   blind=adaptBlind(gltf,windowAperture());scene.add(blind);blind.visible=blindEnabled;
+   blindMessage(blindEnabled?'Установлены в оконный проём · '+Math.round(blind.userData.width*100)+' × '+Math.round(blind.userData.height*100)+' см':'Жалюзи скрыты');
+   syncBlind();renderCart();
+  }catch(error){console.error('DECOO 858 load failed',error);blindEnabled=false;syncBlind();saveBlind();renderCart();blindMessage('Не удалось загрузить жалюзи: '+error.message);}
+ })().finally(()=>blindLoading=null);
+ return blindLoading;
+}
+function setBlindEnabled(yes){
+ blindEnabled=Boolean(yes);syncBlind();saveBlind();
+ if(blind){blind.visible=blindEnabled;blindMessage(blindEnabled?'Жалюзи установлены в окне':'Жалюзи скрыты');}
+ else if(blindEnabled&&room)void loadBlind();
+ else blindMessage(blindEnabled?'Жалюзи появятся после загрузки комнаты':'Жалюзи скрыты');
+ renderCart();
+}
+syncBlind();
+if(!blindEnabled)blindMessage('Жалюзи скрыты');
+document.getElementById('blindVisible').addEventListener('change',e=>setBlindEnabled(e.target.checked));
+document.getElementById('blindView').addEventListener('click',()=>setView('center'));
+
 
 /* SMEG FAB5LOR6 V15 | independent catalog item, no changes to the approved room GLB. */
 const smegStorage='cabinet1_smeg_fab5lor6_v14_placement_v1';
@@ -1893,6 +1986,7 @@ function cartItemsSelected(){
  if(neptunEnabled)chosen.push({id:'neptun-v2',qty:1,category:'Стол',title:'Нептун · OGOGO V2',sku:'1001723 · 54 × 47 × 50 см',amount:49900,photo:'neptun-original.webp',url:'https://ogogo.ru/goods/sa_zsnepg/'});
   if(fillisEnabled)chosen.push({id:'fillis-v4',qty:1,category:'Стол',title:'Fillis Olive · Divan.ru V4',sku:'301131 · 80 × 45 × 45 см',amount:null,photo:"https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg",url:"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive"});
  if(smegEnabled)chosen.push({id:'smeg-fab5lor6-v15',qty:1,category:'Минибар',title:'SMEG FAB5LOR6 · оранжевый минибар',sku:'FAB5LOR6 · 40,4 × 50 × 72,5 см · тест V15',amount:null,photo:'assets/smeg-v14/original.jpg',url:'https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/'});
+ if(blindEnabled)chosen.push({id:'decoo-858-v4',qty:1,category:'Окно',title:'DECOO · Клён, жалюзи 50 мм',sku:'858 · V4 · по проёму',amount:null,photo:blindPhoto,url:blindSource});
  return chosen;
 }
 function renderCart(){
@@ -1906,7 +2000,7 @@ function renderCart(){
  document.getElementById('cartBadge').textContent=String(count);
  const list=document.getElementById('cartItems');list.replaceChildren();
  if(!items.length){
-  const p=document.createElement('p');p.className='cart-empty';p.textContent='Корзина пуста. Включи ковёр или стол в каталоге — они появятся здесь.';list.appendChild(p);
+  const p=document.createElement('p');p.className='cart-empty';p.textContent='Корзина пуста. Выбери предмет в каталоге — он появится здесь.';list.appendChild(p);
  }
  for(const item of items){
   const row=document.createElement('div');row.className='cart-product';
@@ -1917,7 +2011,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='table-01-v4'?setTableEnabled(false):item.id==='table-02-v5'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='table-01-v4'?setTableEnabled(false):item.id==='table-02-v5'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;
@@ -1932,16 +2026,17 @@ document.getElementById('openCart').addEventListener('click',openCart);
 document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
-document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false)});
+document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setBlindEnabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
 for(const tab of document.querySelectorAll('[data-catalog-tab]')){
  tab.addEventListener('click',()=>{
-  const rugs=tab.dataset.catalogTab==='rugs';
-  document.getElementById('rugCategory').hidden=!rugs;
-  document.getElementById('furnitureCategory').hidden=rugs;
-  document.getElementById('tabRugs').setAttribute('aria-selected',String(rugs));
-  document.getElementById('tabFurniture').setAttribute('aria-selected',String(!rugs));
+  const selected=tab.dataset.catalogTab;
+  for(const t of document.querySelectorAll('[data-catalog-tab]')){
+   const active=t.dataset.catalogTab===selected;
+   document.getElementById(t.getAttribute('aria-controls')).hidden=!active;
+   t.setAttribute('aria-selected',String(active));
+  }
  });
 }
 try{
@@ -2020,6 +2115,7 @@ loadRoom().then(gltf=>{
  if(neptunEnabled)void loadNeptun();
  if(fillisEnabled)void loadFillis();
  if(smegEnabled)void loadSmeg();
+ if(blindEnabled)void loadBlind();
  const qs=new URLSearchParams(location.search);
  setLightMode(qs.get('night')==='1'?'night':'day');
  const transparency=Math.max(0,Math.min(100,Number(qs.get('walls'))||0));
