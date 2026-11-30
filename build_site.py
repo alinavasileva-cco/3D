@@ -24,8 +24,8 @@ RUG_PHOTO = ROOT / "rug-sanderson-original.jpg"
 RUG_SIZE = 7_033_840
 RUG_SHA256 = "8e4b006a10f91da0251de0a5fe347513afea1341f2db967cab2b8a8c256ae538"
 EXTRA_FILES = [*RUG_PARTS, RUG_PHOTO, ROOT / "tkano-tea.html"]
-LIBRARY_FILE = ROOT / "assets" / "library-v5" / "K06_V5_EGGER_WEB.glb"
-LIBRARY_SHA256 = "50d05b40650d82cf391aa5fee45d0d4988bb4d183da38dc47a131a04dc58b682"
+LIBRARY_FILE = ROOT / "assets" / "library-v6" / "K06_V6_EGGER_WEB.glb"
+LIBRARY_SHA256 = "9c6280d19bd198316fc4b4691c063a8503bf01868c75b813f32dda2d779797fc"
 TKANO_FILES = [ROOT / "assets" / "tkano-tea.glb", ROOT / "assets" / "tkano-original.webp"]
 TKANO_SIZE = 1_536_044
 TKANO_SHA256 = "5b823b003ab06e147528754963966d6ba76f5b072479665aec7e7bae72489ad4"
@@ -96,18 +96,27 @@ def build() -> None:
     # Preppy was removed from the catalog and must not be rebuilt or republished.
     # Publish the exact checked library web GLB, preserving all geometry and embedded maps.
     library = LIBRARY_FILE.read_bytes()
-    if len(library) != 401608 or hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
-        raise ValueError("Library V5 GLB checksum mismatch")
+    if len(library) != 406008 or hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
+        raise ValueError("Library V6 GLB checksum mismatch")
     if library[:4] != b"glTF" or struct.unpack_from("<II", library, 4) != (2, len(library)):
-        raise ValueError("Library V5 GLB header invalid")
+        raise ValueError("Library V6 GLB header invalid")
     lib_json_len, lib_chunk_type = struct.unpack_from("<I4s", library, 12)
     lib_json = json.loads(library[20:20 + lib_json_len])
-    if lib_chunk_type != b"JSON" or len(lib_json.get("meshes", [])) != 42 or len(lib_json.get("images", [])) != 3:
-        raise ValueError("Library V5 geometry or embedded maps invalid")
+    if lib_chunk_type != b"JSON" or len(lib_json.get("meshes", [])) != 45 or len(lib_json.get("images", [])) != 3:
+        raise ValueError("Library V6 geometry or embedded maps invalid")
     lib_dest = OUT / LIBRARY_FILE.relative_to(ROOT)
     lib_dest.parent.mkdir(parents=True, exist_ok=True)
     lib_dest.write_bytes(library)
-    print(f"Published library V5: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
+    for name, sha in [
+        ("table-wood-color.jpg", "69136ad6587a3c173e819af07aa6701db30b3eb5692e41eb42a8d7e90e893602"),
+        ("table-wood-normal.jpg", "01c9ec35a3d2d9868fd0065d4189564cbef05039beb10637626ac6496f0338cf"),
+        ("table-wood-roughness.jpg", "d2eb641b5ffea8406a24c908b40e9d0a2f6e460ea1ecd0cf40739ed04ce55436"),
+    ]:
+        raw = (LIBRARY_FILE.parent / name).read_bytes()
+        if raw[:3] != bytes.fromhex("ffd8ff") or hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError(f"Library EUREKA texture checksum mismatch: {name}")
+        (lib_dest.parent / name).write_bytes(raw)
+    print(f"Published library V6: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
 
     (OUT / "cabinet_room.glb").write_bytes(model)
     # Assemble the separate photorealistic table HTML, without altering the room tour.
