@@ -1985,7 +1985,8 @@ loadRoom().then(gltf=>{
   }
   if(/glass_|window_transparent|стекл/i.test(n)){obj.material=new THREE.MeshPhysicalMaterial({color:0xe1f2f1,metalness:0,roughness:.05,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide});obj.castShadow=false;} else if(obj.material&&obj.material.isMeshStandardMaterial){obj.material.side=THREE.DoubleSide;obj.material.needsUpdate=true}
  });
- scene.add(room);createCeiling();setView('entrance',true);
+ scene.add(room);createCeiling();setView(libraryParams.get('library')==='1'?'window':'entrance',true);
+ if(libraryParams.get('library')==='1')document.getElementById('tabFurniture').click();
  if(rugEnabled)void loadRug();
  if(tableEnabled)void loadTable();
 
