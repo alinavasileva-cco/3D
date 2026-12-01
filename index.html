@@ -1127,13 +1127,17 @@ const ferrisStorage='cabinet1_ferris_bs3_placement_v1';
 const ferrisDefault={x:1.75,z:2.35,a:0};
 let ferris=null,ferrisEnabled=false,ferrisLoading=null,ferrisDragging=null;
 let ferrisHalfWidth=.31584355,ferrisHalfDepth=.33990538,ferrisFloorY=0;
-let ferrisPlacement={...ferrisDefault};
+let ferrisPlacement={...ferrisDefault},ferrisHasPlacement=false;
 const ferrisRay=new THREE.Raycaster(),ferrisMouse=new THREE.Vector2();
 const ferrisPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ferrisPoint=new THREE.Vector3();
 function ferrisMessage(s){document.getElementById('ferrisMessage').textContent=s}
 function saveFerris(){try{localStorage.setItem(ferrisStorage,JSON.stringify({enabled:ferrisEnabled,...ferrisPlacement}))}catch(e){}}
+// Manual Ferris placement is free within the room; furniture bounding boxes must not trap it.
 function ferrisFits(x,z,a){
- if(!roomFootprintFits(x,z,a,ferrisHalfWidth,ferrisHalfDepth))return false;
+ return [x,z,a].every(Number.isFinite)&&roomFootprintFits(x,z,a,ferrisHalfWidth,ferrisHalfDepth);
+}
+function ferrisAutoFits(x,z,a){
+ if(!ferrisFits(x,z,a))return false;
  const other=[
   [table,tableHalfWidth,tableHalfDepth],
   [preppy,preppyHalfWidth,preppyHalfDepth],
@@ -1158,7 +1162,7 @@ function ferrisFits(x,z,a){
 function placeFerris(x,z,a,persist=true){
  if(!ferris||!ferrisFits(x,z,a))return false;
  ferris.position.set(x,ferrisFloorY+.005,z);ferris.rotation.y=a;
- ferrisPlacement={x,z,a};
+ ferrisPlacement={x,z,a};ferrisHasPlacement=true;
  ferrisMessage('Ferris · X: '+x.toFixed(2)+' м · Z: '+z.toFixed(2)+' м · угол: '+Math.round(THREE.MathUtils.radToDeg(a))+'°');
  if(persist)saveFerris();
  return true;
@@ -1169,9 +1173,10 @@ function syncFerris(){
  document.getElementById('ferrisVisible').checked=ferrisEnabled;
 }
 function findFerrisPlace(){
+ if(ferrisHasPlacement&&placeFerris(ferrisPlacement.x,ferrisPlacement.z,ferrisPlacement.a,false))return true;
  const variants=[ferrisPlacement,ferrisDefault,{x:2.94,z:1.45,a:-Math.PI/2},{x:2.94,z:2.70,a:-Math.PI/2},{x:1.65,z:.43,a:0}];
- for(const p of variants){if(placeFerris(p.x,p.z,p.a,false))return true;}
- for(const a of [-Math.PI/2,0,Math.PI/2,Math.PI])for(let z=3.8;z>=.7;z-=.24)for(let x=2.9;x>=.9;x-=.23)if(placeFerris(x,z,a,false))return true;
+ for(const p of variants){if(ferrisAutoFits(p.x,p.z,p.a)&&placeFerris(p.x,p.z,p.a,false))return true;}
+ for(const a of [-Math.PI/2,0,Math.PI/2,Math.PI])for(let z=3.8;z>=.7;z-=.24)for(let x=2.9;x>=.9;x-=.23)if(ferrisAutoFits(x,z,a)&&placeFerris(x,z,a,false))return true;
  return false;
 }
 async function loadFerris(){
@@ -1237,11 +1242,14 @@ function endFerrisDrag(e){
 canvas.addEventListener('pointerdown',e=>{
  if(!ferris?.visible||e.button!==0)return;
  ferrisPointer(e);
- if(!ferrisRay.intersectObject(ferris,true).length)return;
- e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;
- ferrisPlane.constant=-(ferrisFloorY+.005);
+ const picked=ferrisRay.intersectObject(ferris,true)[0];
+ if(!picked)return;
+ // Use the actual grabbed height rather than projecting the pointer onto the distant floor.
+ ferrisPlane.constant=-picked.point.y;
  const hit=ferrisRay.ray.intersectPlane(ferrisPlane,ferrisPoint);
- ferrisDragging={pointerId:e.pointerId,dx:hit?ferris.position.x-hit.x:0,dz:hit?ferris.position.z-hit.z:0};
+ if(!hit)return;
+ e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;
+ ferrisDragging={pointerId:e.pointerId,dx:ferris.position.x-hit.x,dz:ferris.position.z-hit.z};
  canvas.style.cursor='grabbing';
  try{canvas.setPointerCapture(e.pointerId)}catch(error){}
 },true);
@@ -1261,7 +1269,7 @@ try{
  const saved=JSON.parse(localStorage.getItem(ferrisStorage));
  if(saved&&typeof saved==='object'){
   ferrisEnabled=saved.enabled===true;
-  if([saved.x,saved.z,saved.a].every(Number.isFinite))ferrisPlacement={x:saved.x,z:saved.z,a:saved.a};
+  if([saved.x,saved.z,saved.a].every(Number.isFinite)){ferrisPlacement={x:saved.x,z:saved.z,a:saved.a};ferrisHasPlacement=true;}
  }
 }catch(e){}
 if(new URLSearchParams(location.search).get('ferris')==='1')ferrisEnabled=true;
