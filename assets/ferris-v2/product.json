@@ -1,0 +1,19 @@
+{
+  "product_id": "ferris-v2",
+  "name": "TopChairs Ferris",
+  "sku": "УТ000039421",
+  "variant": "Коричневый",
+  "source_url": "https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/",
+  "price": {
+    "amount": 55000,
+    "currency": "RUB",
+    "source": "https://pro.zamm.ru/catalog/kresla_i_stulya/kompyuternye_kresla/kreslo_topchairs_ferris/"
+  },
+  "dimensions_m": {
+    "width": 0.6316871,
+    "depth": 0.67981076,
+    "height": 1.22
+  },
+  "sha256": "43738d39b882cd74ecd1f56d359a2714197220e83c5c0e4b58838e60923cf973",
+  "status": "user approved V2 for cabinet integration; photo-based reconstruction"
+}
