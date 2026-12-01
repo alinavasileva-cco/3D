@@ -99,6 +99,41 @@ def build() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
+    # User-approved iModern Preppy V9: validate and publish exactly the original GLB.
+    preppy_root = ROOT / "assets" / "preppy-v9"
+    preppy_parts = [preppy_root / f"part{i:02d}.bin" for i in range(6)]
+    preppy = b"".join(part.read_bytes() for part in preppy_parts)
+    preppy_hash = "5918888f4331ec3ff1c88ee5020ac1e7dd48fb99753a3c594203559577a55030"
+    if len(preppy) != 3_840_652 or hashlib.sha256(preppy).hexdigest() != preppy_hash:
+        raise ValueError("Approved Preppy V9 GLB size or SHA-256 mismatch")
+    if preppy[:4] != b"glTF" or struct.unpack_from("<II", preppy, 4) != (2, len(preppy)):
+        raise ValueError("Approved Preppy V9 GLB header invalid")
+    preppy_json_len, preppy_type = struct.unpack_from("<I4s", preppy, 12)
+    if preppy_type != b"JSON" or 20 + preppy_json_len > len(preppy):
+        raise ValueError("Approved Preppy V9 GLB JSON chunk invalid")
+    preppy_doc = json.loads(preppy[20:20 + preppy_json_len])
+    if len(preppy_doc.get("meshes", [])) != 32:
+        raise ValueError("Approved Preppy V9 geometry differs from the accepted 32 meshes")
+    preppy_viewer = ROOT / "preppy-v9.html"
+    preppy_photo = preppy_root / "original.png"
+    preppy_preview = preppy_root / "preview.png"
+    preppy_product = preppy_root / "product.json"
+    for path in [*preppy_parts, preppy_viewer, preppy_photo, preppy_preview, preppy_product]:
+        if not path.is_file() or path.stat().st_size == 0:
+            raise FileNotFoundError(f"Missing Preppy V9 publishing asset: {path}")
+        dest = OUT / path.relative_to(ROOT)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+    for image_path in (preppy_photo, preppy_preview):
+        if image_path.read_bytes()[:8] != bytes.fromhex("89504e470d0a1a0a"):
+            raise ValueError(f"Preppy V9 image not PNG: {image_path}")
+    product_info = json.loads(preppy_product.read_text(encoding="utf-8"))
+    if product_info.get("product_id") != "IMR-1329172":
+        raise ValueError("Preppy V9 product ID mismatch")
+    if product_info.get("glb_sha256") != preppy_hash:
+        raise ValueError("Preppy V9 product manifest differs from approved GLB")
+    (OUT / "assets" / "preppy-v9" / "preppy-v9.glb").write_bytes(preppy)
+    print(f"Published approved Preppy V9: {len(preppy):,} bytes, 32 meshes, SHA-256 {preppy_hash}")
     spin_root = ROOT / "assets" / "spin-v6"
     spin = b"".join((spin_root / f"part{i:02d}.bin").read_bytes() for i in range(7))
     if len(spin) != 3480488 or hashlib.sha256(spin).hexdigest() != "866c8511039f0c8d085e532501b4ececc24eb8c757e278a79371e226e3a78783":
@@ -114,7 +149,7 @@ def build() -> None:
         dest = OUT / path.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
-    # Preppy was removed from the catalog and must not be rebuilt or republished.
+    # Preppy V9 is verified and published above; all older rejected versions remain excluded.
     # Publish the exact checked library web GLB, preserving all geometry and embedded maps.
     library = LIBRARY_FILE.read_bytes()
     if len(library) != 406008 or hashlib.sha256(library).hexdigest() != LIBRARY_SHA256:
