@@ -139,6 +139,34 @@ def build() -> None:
         (lib_dest.parent / name).write_bytes(raw)
     print(f"Published library V6: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
 
+    # A1 HOME WorkSpace V4: publish only exact approved empty geometry.
+    import gzip
+    workspace_root = ROOT / "assets" / "workspace-v4"
+    workspace_dest = OUT / "assets" / "workspace-v4"
+    workspace_dest.mkdir(parents=True, exist_ok=True)
+    for width, size, sha in [
+        ("1150", 1613972, "a15828c00a31e905c9e787340d1e4d6a90deb076863ff392b04221a28c6db73f"),
+        ("1500", 1857396, "12750e8467632f5b13d9545aa87dfe3e6c5f823154d78a897ca1918ad555f436"),
+    ]:
+        packed = b"".join((workspace_root / f"{width}-{i:02d}.gzchunk").read_bytes() for i in range(6))
+        raw = gzip.decompress(packed)
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("WorkSpace V4 checksum mismatch: " + width)
+        if raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)):
+            raise ValueError("WorkSpace V4 invalid GLB: " + width)
+        jlen, jt = struct.unpack_from("<I4s", raw, 12)
+        doc = json.loads(raw[20:20+jlen])
+        if jt != b"JSON" or len(doc.get("meshes", [])) != 17 or len(doc.get("images", [])) != 3:
+            raise ValueError("WorkSpace V4 unexpected geometry: " + width)
+        if any("ACCESSORIES" in node.get("name", "") for node in doc.get("nodes", [])):
+            raise ValueError("WorkSpace V4 contains accessories")
+        (workspace_dest / f"A1_{width}.glb").write_bytes(raw)
+        print(f"Published WorkSpace V4 {width}: {len(raw)} bytes; SHA256 {sha}")
+    preview = (workspace_root / "preview.jpg").read_bytes()
+    if not preview.startswith(bytes.fromhex("ffd8ff")):
+        raise ValueError("WorkSpace V4 preview is not a JPEG")
+    (workspace_dest / "preview.jpg").write_bytes(preview)
+
     (OUT / "cabinet_room.glb").write_bytes(model)
     # Assemble the separate photorealistic table HTML, without altering the room tour.
     import gzip
