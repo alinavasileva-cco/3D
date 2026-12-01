@@ -128,22 +128,6 @@ def build() -> None:
         (lib_dest.parent / name).write_bytes(raw)
     print(f"Published library V6: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
 
-    # Independently verified shortened V5 library.
-    short_file = ROOT / "assets" / "library-v5" / "K06_V5_EGGER_WEB.glb"
-    short = short_file.read_bytes()
-    if len(short) != 401608 or hashlib.sha256(short).hexdigest() != "50d05b40650d82cf391aa5fee45d0d4988bb4d183da38dc47a131a04dc58b682":
-        raise ValueError("Library V5 GLB checksum mismatch")
-    if short[:4] != b"glTF" or struct.unpack_from("<II", short, 4) != (2, len(short)):
-        raise ValueError("Library V5 GLB header invalid")
-    short_json_len, short_chunk_type = struct.unpack_from("<I4s", short, 12)
-    short_json = json.loads(short[20:20 + short_json_len])
-    if short_chunk_type != b"JSON" or len(short_json.get("meshes", [])) != 42 or len(short_json.get("images", [])) != 3:
-        raise ValueError("Library V5 geometry or maps invalid")
-    short_dest = OUT / short_file.relative_to(ROOT)
-    short_dest.parent.mkdir(parents=True, exist_ok=True)
-    short_dest.write_bytes(short)
-    print("Published library V5: 401608 bytes; SHA256 50d05b40650d82cf391aa5fee45d0d4988bb4d183da38dc47a131a04dc58b682")
-
     (OUT / "cabinet_room.glb").write_bytes(model)
     # Assemble the separate photorealistic table HTML, without altering the room tour.
     import gzip
