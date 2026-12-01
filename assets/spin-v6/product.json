@@ -1,0 +1,435 @@
+{
+  "product_id": "SK-00033861",
+  "name": "SPIN",
+  "brand": "SK DESIGN",
+  "source_url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5659-1cd9-11ee-a21c-00505699dabd",
+  "dimensions_m": {
+    "width": 0.8,
+    "depth": 0.82,
+    "height": 0.73
+  },
+  "geometry": "manufacturer Spin.max",
+  "version": "V6",
+  "glb_sha256": "866c8511039f0c8d085e532501b4ececc24eb8c757e278a79371e226e3a78783",
+  "material_status": "visual_approximation; final fidelity verification pending",
+  "variants": [
+    {
+      "id": "1d2d5659-1cd9-11ee-a21c-00505699dabd",
+      "name": "Кресло СПИН, 80 см, микровелюр (горчичный)",
+      "material": "Белла",
+      "code": "15",
+      "hex": "#f2dc85",
+      "price": 77400,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/a4/bd/16/a4bd16dd489aa311ef36a5073766916e--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/7a/05/6b/7a056b523bd83d31368189293507db91--w_100.webp",
+      "photo_median_rgb": [
+        0.6039215922355652,
+        0.44705885648727417,
+        0.23137256503105164
+      ],
+      "kind": "velour",
+      "color": [
+        0.4286904966139066,
+        0.238397573812271,
+        0.030713443732993635
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5659-1cd9-11ee-a21c-00505699dabd"
+    },
+    {
+      "id": "add36a09-b8eb-11ed-a1ff-00505699dabd",
+      "name": "Кресло СПИН, 80 см, букле (бежевый)",
+      "material": "Букле",
+      "code": "Беж",
+      "hex": "#69655d",
+      "price": 103200,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/a3/83/64/a3836460c7207efa4b644955ea7b567f--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/58/3a/15/583a15afdc988e37faae2b9e785fbd15--w_100.webp",
+      "photo_median_rgb": [
+        0.6352941393852234,
+        0.5803921818733215,
+        0.5137255191802979
+      ],
+      "kind": "boucle",
+      "color": [
+        0.4960040670864732,
+        0.4065403632856225,
+        0.3115800973327126
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=add36a09-b8eb-11ed-a1ff-00505699dabd"
+    },
+    {
+      "id": "ce3dcfca-ecb4-11ed-a214-00505699dabd",
+      "name": "Кресло СПИН, 80 см, букле (темно-коричневый)",
+      "material": "Букле",
+      "code": "Браун",
+      "hex": "#7f7b73",
+      "price": 103200,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/7e/c7/8a/7ec78a5bc38cf808a456cc7f0ff17711--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/cb/f5/2c/cbf52c02a54cdd21f4335083848a5546--w_100.webp",
+      "photo_median_rgb": [
+        0.32156863808631897,
+        0.30588236451148987,
+        0.29411765933036804
+      ],
+      "kind": "boucle",
+      "color": [
+        0.11583215734298254,
+        0.10458773882295017,
+        0.09659075302568268
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=ce3dcfca-ecb4-11ed-a214-00505699dabd"
+    },
+    {
+      "id": "c1a49456-8834-11ed-bbf0-005056abfb9b",
+      "name": "Кресло СПИН, 80 см, букле (белый)",
+      "material": "Букле",
+      "code": "Вайт",
+      "hex": "#b5b3ae",
+      "price": 103200,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/8b/b4/f2/8bb4f26ca08b6988070cd51077e21614--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/d1/f4/d1/d1f4d1199ee1cc56339bdde7476cebe2--w_100.webp",
+      "photo_median_rgb": [
+        0.847058892250061,
+        0.8274510502815247,
+        0.8000000715255737
+      ],
+      "kind": "boucle",
+      "color": [
+        0.94,
+        0.8942535832611576,
+        0.8289378172356365
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=c1a49456-8834-11ed-bbf0-005056abfb9b"
+    },
+    {
+      "id": "e5bc8790-d60e-11ed-a211-00505699dabd",
+      "name": "Кресло СПИН, 80 см, букле (кофейный)",
+      "material": "Букле",
+      "code": "Латте",
+      "hex": "#75726f",
+      "price": 103200,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/ec/9d/96/ec9d9690eaf95d214d145f536d5de96e--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/90/8c/80/908c80b4809827cc9e3713cbe65afcc8--w_100.webp",
+      "photo_median_rgb": [
+        0.6392157077789307,
+        0.6313725709915161,
+        0.6274510025978088
+      ],
+      "kind": "boucle",
+      "color": [
+        0.502793711434073,
+        0.4892682095069798,
+        0.48258601626097114
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=e5bc8790-d60e-11ed-a211-00505699dabd"
+    },
+    {
+      "id": "3a9d0c79-adbd-11ed-bc31-005056abfb9b",
+      "name": "Кресло СПИН, 80 см, велюр (бежевый)",
+      "material": "Велутто",
+      "code": "05",
+      "hex": "#a48e68",
+      "price": 64500,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/80/f5/28/80f528dacff65bdfc2770efa25324d41--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/e1/54/4a/e1544a9302b888c78292e78f15e07462--w_100.webp",
+      "photo_median_rgb": [
+        0.6392157077789307,
+        0.572549045085907,
+        0.5058823823928833
+      ],
+      "kind": "velour",
+      "color": [
+        0.502793711434073,
+        0.3946004770828856,
+        0.3013668701585512
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=3a9d0c79-adbd-11ed-bc31-005056abfb9b"
+    },
+    {
+      "id": "6302ab37-d93c-11ed-a214-00505699dabd",
+      "name": "Кресло СПИН, 80 см, велюр (тепло-серый)",
+      "material": "Велутто",
+      "code": "08",
+      "hex": "#777675",
+      "price": 64500,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/64/01/3a/64013a82f76180bf4bd3ce7459fffb55--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/fd/eb/ed/fdebed3e933a828b833d395f3e977590--w_100.webp",
+      "photo_median_rgb": [
+        0.4862745404243469,
+        0.45098042488098145,
+        0.4078431725502014
+      ],
+      "kind": "velour",
+      "color": [
+        0.2766976244014825,
+        0.23535536768083,
+        0.1900397537174943
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=6302ab37-d93c-11ed-a214-00505699dabd"
+    },
+    {
+      "id": "034196dc-a3c3-11ed-bc21-005056abfb9b",
+      "name": "Кресло СПИН, 80 см, велюр (светло-серый)",
+      "material": "Велутто",
+      "code": "12",
+      "hex": "#6f757a",
+      "price": 64500,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/d9/ce/a5/d9cea5b52a9be818864db8381ea9f8c7--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/13/fc/1e/13fc1ebf9da638dc798cd2608d5a097a--w_100.webp",
+      "photo_median_rgb": [
+        0.46274513006210327,
+        0.4941176772117615,
+        0.5254902243614197
+      ],
+      "kind": "velour",
+      "color": [
+        0.24870335552447725,
+        0.2864179355146026,
+        0.3272736015510346
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=034196dc-a3c3-11ed-bc21-005056abfb9b"
+    },
+    {
+      "id": "1d2d57a9-1cd9-11ee-a21c-00505699dabd",
+      "name": "Кресло СПИН, 80 см, велюр (холодный синий)",
+      "material": "Велутто",
+      "code": "54",
+      "hex": "#46535e",
+      "price": 64500,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/8a/7a/d5/8a7ad52a2f627a26bf21b47257a34cb2--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/d0/53/90/d05390f8e10338f777af28d3934f6f15--w_100.webp",
+      "photo_median_rgb": [
+        0.11764706671237946,
+        0.23137256503105164,
+        0.3019607961177826
+      ],
+      "kind": "velour",
+      "color": [
+        0.017823183578760046,
+        0.06003970827775632,
+        0.10188082247151511
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d57a9-1cd9-11ee-a21c-00505699dabd"
+    },
+    {
+      "id": "87e26f43-d2f6-11ed-a211-00505699dabd",
+      "name": "Кресло СПИН, 80 см, велюр (пыльно-оранжевый)",
+      "material": "Велутто",
+      "code": "55",
+      "hex": "#e1b9a9",
+      "price": 64500,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/d3/2b/35/d32b3513c5ef7d13c8901b07e3169de8--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/b1/01/83/b101832f0e555111633dc819aa232e8e--w_100.webp",
+      "photo_median_rgb": [
+        0.545098066329956,
+        0.30980393290519714,
+        0.26274511218070984
+      ],
+      "kind": "velour",
+      "color": [
+        0.35443494690564104,
+        0.10733615127552913,
+        0.07705352285470303
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=87e26f43-d2f6-11ed-a211-00505699dabd"
+    },
+    {
+      "id": "931755ee-b698-11ed-bc3d-005056abfb9b",
+      "name": "Кресло СПИН, 80 см, натуральная кожа (капучино)",
+      "material": "Кожа Суприм",
+      "code": "Гоби",
+      "hex": "#78716c",
+      "price": 109700,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/f7/f2/4e/f7f24e5b6650327a56d012a2f39e7982--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/45/f9/0d/45f90dd04af72b774a92d25d7c9f497e--w_100.webp",
+      "photo_median_rgb": [
+        0.4901961088180542,
+        0.4431372880935669,
+        0.4078431725502014
+      ],
+      "kind": "leather",
+      "color": [
+        0.28153330890212974,
+        0.2266944645669792,
+        0.1900397537174943
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=931755ee-b698-11ed-bc3d-005056abfb9b"
+    },
+    {
+      "id": "1d2d57e1-1cd9-11ee-a21c-00505699dabd",
+      "name": "Кресло СПИН, 80 см, натуральная кожа (мятный)",
+      "material": "Кожа Суприм",
+      "code": "Минт",
+      "hex": "#cbd9d5",
+      "price": 109700,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/39/ee/e7/39eee7406934b07cf370a289ed375297--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/63/88/f8/6388f8c96340b6a6b069cd63a0b8b84d--w_100.webp",
+      "photo_median_rgb": [
+        0.32156863808631897,
+        0.3764706254005432,
+        0.34117648005485535
+      ],
+      "kind": "leather",
+      "color": [
+        0.11583215734298254,
+        0.16057804002944484,
+        0.13083864697796474
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d57e1-1cd9-11ee-a21c-00505699dabd"
+    },
+    {
+      "id": "1d2d5691-1cd9-11ee-a21c-00505699dabd",
+      "name": "Кресло СПИН, 80 см, натуральная кожа (темно-синий)",
+      "material": "Кожа Суприм",
+      "code": "Моана",
+      "hex": "#979aaa",
+      "price": 109700,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/11/6a/09/116a09987e2ad612c8ab794e3c7ad7d6--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/95/80/85/9580856385289c8ac918396ff6428a9d--w_100.webp",
+      "photo_median_rgb": [
+        0.1882353127002716,
+        0.20784315466880798,
+        0.2352941334247589
+      ],
+      "kind": "leather",
+      "color": [
+        0.040575800100305565,
+        0.0488736980119502,
+        0.062031889892971016
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5691-1cd9-11ee-a21c-00505699dabd"
+    },
+    {
+      "id": "1d2d5739-1cd9-11ee-a21c-00505699dabd",
+      "name": "Кресло СПИН, 80 см, натуральная кожа (молочный)",
+      "material": "Кожа Суприм",
+      "code": "Натура",
+      "hex": "#fdf3c7",
+      "price": 109700,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/93/ea/17/93ea17b9e0f6020527294184948513be--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/25/5b/d4/255bd41ce3cbb99f7f587c9929566377--w_100.webp",
+      "photo_median_rgb": [
+        0.8156863451004028,
+        0.7882353663444519,
+        0.7411764860153198
+      ],
+      "kind": "leather",
+      "color": [
+        0.8659072004937429,
+        0.8018263831205488,
+        0.6985952425825319
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5739-1cd9-11ee-a21c-00505699dabd"
+    },
+    {
+      "id": "f9cc865d-decd-11ed-a214-00505699dabd",
+      "name": "Кресло СПИН, 80 см, натуральная кожа (темно-серый)",
+      "material": "Кожа Суприм",
+      "code": "Неро",
+      "hex": "#a6a6a6",
+      "price": 109700,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/22/3a/34/223a34179336fb5a2c06e029ad3e0328--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/eb/6d/1e/eb6d1e28dd9a61b393709259756706fd--w_100.webp",
+      "photo_median_rgb": [
+        0.2392157018184662,
+        0.2392157018184662,
+        0.2392157018184662
+      ],
+      "kind": "leather",
+      "color": [
+        0.06406210759009194,
+        0.06406210759009194,
+        0.06406210759009194
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=f9cc865d-decd-11ed-a214-00505699dabd"
+    },
+    {
+      "id": "ed92d02e-c658-11ed-a206-00505699dabd",
+      "name": "Кресло СПИН, 80 см, велюр (сиреневый)",
+      "material": "Манхэттен",
+      "code": "22",
+      "hex": "#7a3046",
+      "price": 90300,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/22/2f/5c/222f5c5cc640347f1a48a505e7737e51--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/42/b6/94/42b694a983c4c69a4d3def00265c9e77--w_100.webp",
+      "photo_median_rgb": [
+        0.3490196168422699,
+        0.22352942824363708,
+        0.2666666805744171
+      ],
+      "kind": "velour",
+      "color": [
+        0.13714155721327953,
+        0.0561686260950737,
+        0.0793556359497494
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=ed92d02e-c658-11ed-a206-00505699dabd"
+    },
+    {
+      "id": "6e4b7e27-e8e4-11ed-a214-00505699dabd",
+      "name": "Кресло СПИН, 80 см, шенилл (светло-серый)",
+      "material": "Марсель",
+      "code": "Фог",
+      "hex": "#a19692",
+      "price": 77400,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/35/52/a4/3552a403c9df0fa7af087b853a40cf84--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/44/ac/2e/44ac2e5b6f61b32d42f594c72835896e--w_100.webp",
+      "photo_median_rgb": [
+        0.5568627715110779,
+        0.501960813999176,
+        0.5137255191802979
+      ],
+      "kind": "chenille",
+      "color": [
+        0.371340964929681,
+        0.29633457652735373,
+        0.3115800973327126
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=6e4b7e27-e8e4-11ed-a214-00505699dabd"
+    },
+    {
+      "id": "4c771b68-d09b-11ee-a245-00505699dabd",
+      "name": "Кресло СПИН, 80 см, велюр (серо-бежевый)",
+      "material": "Премьер",
+      "code": "07",
+      "hex": "#93918c",
+      "price": 77400,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/1b/b4/c8/1bb4c8ac17a5217125e7a7e1455d9514--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/40/3d/a6/403da67cfa5b7bd088a004c9bb724e26--w_100.webp",
+      "photo_median_rgb": [
+        0.6000000238418579,
+        0.5529412031173706,
+        0.5058823823928833
+      ],
+      "kind": "velour",
+      "color": [
+        0.43730289108708226,
+        0.365654547820379,
+        0.3013668701585512
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=4c771b68-d09b-11ee-a245-00505699dabd"
+    },
+    {
+      "id": "6bb5e673-87a1-11ed-bbef-005056abfb9b",
+      "name": "Кресло СПИН, 80 см, велюр (травяной)",
+      "material": "Премьер",
+      "code": "17",
+      "hex": "#d3e3b0",
+      "price": 77400,
+      "photo": "https://storage.yandexcloud.net/skdesign/information_system/media/83/12/2a/83122a3a99862b5c458473cd5ed63c08--w_500.webp",
+      "swatch": "https://storage.yandexcloud.net/skdesign/information_system/media/52/34/ff/5234ff260c395d9763c4c74d7c005445--w_100.webp",
+      "photo_median_rgb": [
+        0.16470588743686676,
+        0.2196078598499298,
+        0.10588236153125763
+      ],
+      "kind": "velour",
+      "color": [
+        0.03178507629384379,
+        0.0542893076336742,
+        0.015046082146275196
+      ],
+      "url": "https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=6bb5e673-87a1-11ed-bbef-005056abfb9b"
+    }
+  ]
+}

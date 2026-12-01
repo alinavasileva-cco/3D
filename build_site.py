@@ -99,6 +99,17 @@ def build() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
+    spin_root = ROOT / "assets" / "spin-v6"
+    spin = b"".join((spin_root / f"part{i:02d}.bin").read_bytes() for i in range(7))
+    if len(spin) != 3480488 or hashlib.sha256(spin).hexdigest() != "866c8511039f0c8d085e532501b4ececc24eb8c757e278a79371e226e3a78783":
+        raise ValueError("SPIN V6 checksum mismatch")
+    if spin[:4] != b"glTF" or struct.unpack_from("<II", spin, 4) != (2, len(spin)):
+        raise ValueError("SPIN V6 invalid GLB header")
+    spin_dest = OUT / "assets" / "spin-v6"
+    spin_dest.mkdir(parents=True, exist_ok=True)
+    (spin_dest / "spin.glb").write_bytes(spin)
+    shutil.copyfile(spin_root / "product.json", spin_dest / "product.json")
+    print("Verified SPIN V6: 3,480,488 bytes")
     for path in [*FILES, *EXTRA_FILES, *PARTS, *TKANO_FILES, *SMEG_PARTS, SMEG_PHOTO, SMEG_VIEWER, *STORYZ_FILES]:
         dest = OUT / path.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
