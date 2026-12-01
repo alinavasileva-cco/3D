@@ -415,7 +415,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   <div id="tableMessage" role="status" aria-live="polite">Стол пока не установлен.</div>
   <div class="furniture-view"><span>Оригинал модели V4</span><a href="table-01-v4.html" target="_blank" rel="noopener">Открыть 3D</a></div>
   <p>Цена исходного товара не подтверждена: стол отображается в корзине без стоимости.</p>
- </div><div class="catalog-settings-content" data-settings-panel="stologramCard" hidden><label for="stologramFinish">Цвет столешницы</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select>
+ </div><div class="catalog-settings-content" data-settings-panel="stologramCard" hidden><label for="stologramSize">Размер столешницы (Д×Ш×Т, мм)</label><select id="stologramSize" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1200">1200 × 700 × 40</option><option value="1400">1400 × 700 × 40</option></select><label for="stologramFinish">Цвет столешницы</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select>
  <small>Цвета каталога · оттенки в 3D приблизительные</small>
  <div class="table-controls"><button id="stologramRotateLeft45" type="button" disabled>↶ 45°</button><button id="stologramRotateRight45" type="button" disabled>↷ 45°</button><button id="stologramRotateLeft90" type="button" disabled>↶ 90°</button><button id="stologramRotateRight90" type="button" disabled>↷ 90°</button><button id="stologramTop" type="button" disabled>Вид сверху</button><button id="stologramReset" type="button" disabled>Сбросить положение</button></div>
  <div id="stologramMessage" role="status" aria-live="polite">Стол не установлен.</div>
@@ -506,14 +506,13 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <div class="furniture-preview table-card" id="workspaceCard" aria-label="Настольная надстройка A1 HOME WorkSpace">
  <div class="table-mini"><a href="https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm" target="_blank" rel="noopener noreferrer"><img src="assets/workspace-v4/preview.jpg" alt="Модель стеллажа A1 HOME V4 без аксессуаров" loading="lazy"></a><div><strong>Стеллаж A1 HOME · V4</strong><span class="table-price-missing">Цена уточняется</span><small>Надстройка · 1150 / 1500 × 200 × 950 мм</small></div></div>
  <div class="catalog-card-links"><a class="catalog-product-link" href="https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
- <label class="rug-check"><input id="workspaceVisible" type="checkbox"><span>Поставить на стол</span></label>
+ <label class="rug-check"><input id="workspaceVisible" type="checkbox"><span>Поставить на EUREKA</span></label>
  <div class="table-controls" style="grid-template-columns:1fr">
- <label for="workspaceTarget" style="font-size:10px">Рабочий стол</label><select id="workspaceTarget" style="width:100%;min-width:0;font-size:11px"><option value="eureka">EUREKA</option><option value="stologram">Stologram</option></select>
  <label for="workspaceWidth" style="font-size:10px">Ширина</label><select id="workspaceWidth" style="width:100%;min-width:0;font-size:11px"><option value="1500">1500 мм · адаптация</option><option value="1150">1150 мм · оригинал</option></select></div>
  <div id="workspaceMessage" role="status" style="font-size:10px;line-height:1.3;overflow-wrap:anywhere">Надстройка выключена.</div>
 </div>
 <div class="furniture-preview table-card" id="stologramCard" aria-label="Стол Stologram">
- <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><img src="data:image/jpeg;base64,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GcHoOo6kUAdJVLU9Y0vRrFrvVb6C1hX+KVsfl6mvBPEfx116/aSLw9BDpkHQSOBLMffn5R9MH615Xqes3+p3TXWpahcXUznJedyxP50Ae9+Jvj1pVlvg8OWL38g4FxPmOMH1A6t+leIeMPHXifxiSus6i72/8NrF8kS/8BHX6nJrAeYk4U113hz4W+NfFBSS10qS1tm5+1X2YUx6gEZP4A0CPOn09gMr8uOgHeul0Pwzr3iOURaJpN1eMOC0afKp92PA/E19D+F/gH4Y0uNJ/EMkmsXQ5KEmOBT7KDlvxOPavU7Kxs9Osks9PtILW3jGEihQIq/QCgLHgvhf9nqeXbceLdR8heptbMhm+hcjA/AGvYfDvgjwt4WhC6Lo9vBJjmdhvlb6u2T/AEroKWgYlFFFABRRRQAUUUUAFFFFABRRR3oAKKKKACiiigAooooAO1FFFABRRS0AJRRRQAUUUUAFFFFABRRRQAUtJRQAUUd6KACiiigAooooAWvJfjR8Pdf8Zpp99oXkTPYpIGtnfY8m4g/KTxnjoSK9ZooA+JJfDPii31pdGk0TUVvSMiDyWLEeox1HPXpXofhn4BeJtTK3HiGeLSIDyYgwlmI+g+Ufifwr6Y2qW3EDIGAaBQKxx3hb4YeEfCao9lp4ubpR/wAfV2BJJn1HGB+Arse1FFAwooooAWkpaSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoopaAEooooAKWkooAKWkooAKKKO1ABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFLSUUAFFFFABRRRQAUUUdqACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooo60AHaiiigAooooAKKKOaACiiigAopaSgAooooAKKKKACiiigAooooAKKKKACijtRQAUUUUAFFFFABRRRmgA7UUUd6ACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAPxooooAO1FFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAB3ooooAKKKKACiiigAooooA//Z" alt="Рендер фактической модели Stologram" loading="lazy" decoding="async"></a><div><strong>Подъёмный стол Stologram</strong><small>Подъёмный стол на заказ · 155,5 × 80 см</small><span class="table-price-missing" title="Индивидуальная комплектация">По расчёту</span></div></div>
+ <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><img class="catalog-model-preview" alt="3D-превью выбранного размера Stologram" loading="lazy" decoding="async"></a><div><strong>Подъёмный стол Stologram</strong><small><span id="stologramSizeLabel">1400 × 700 × 40 мм</span></small><span class="table-price-missing" title="Индивидуальная комплектация">По расчёту</span></div></div>
  <div class="catalog-card-links"><a class="catalog-product-link" href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
 <label class="rug-check"><input id="stologramVisible" type="checkbox"><span>Поставить Stologram в кабинет</span></label>
  <button type="button" class="catalog-settings-toggle" data-settings="stologramCard" data-settings-title="Подъёмный стол Stologram" aria-controls="catalogSettings" aria-expanded="false">Настройки <span aria-hidden="true">▾</span></button>
@@ -648,10 +647,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const workspaceKey='cabinet1_workspace_v4_v1';
 const workspaceParams=new URLSearchParams(location.search);
 const workspaceSpecs={'1150':{file:'assets/workspace-v4/A1_1150.glb',bytes:1613972,w:1.15},'1500':{file:'assets/workspace-v4/A1_1500.glb',bytes:1857396,w:1.50}};
-let workspaceEnabled=false,workspaceTarget='eureka',workspaceWidth='1500',workspaceReady=false,workspaceMount=null,workspaceLastHost=null,workspaceLastWidth='',workspaceError='';
+let workspaceEnabled=false,workspaceWidth='1500',workspaceReady=false,workspaceMount=null,workspaceLastHost=null,workspaceLastWidth='',workspaceError='';
 const workspaceModels=new Map(),workspacePending=new Map();
-try{const saved=JSON.parse(localStorage.getItem(workspaceKey));if(saved){workspaceEnabled=saved.enabled===true;if(['eureka','stologram'].includes(saved.target))workspaceTarget=saved.target;if(Object.hasOwn(workspaceSpecs,saved.width))workspaceWidth=saved.width;}}catch(e){}
-if(workspaceParams.get('workspace')==='1'){workspaceEnabled=true;if(workspaceParams.get('desk')==='stologram')workspaceTarget='stologram';else if(workspaceParams.get('desk')==='eureka')workspaceTarget='eureka';if(Object.hasOwn(workspaceSpecs,workspaceParams.get('shelfWidth')))workspaceWidth=workspaceParams.get('shelfWidth');}
+try{const saved=JSON.parse(localStorage.getItem(workspaceKey));if(saved){workspaceEnabled=saved.enabled===true&&saved.target!=='stologram';if(Object.hasOwn(workspaceSpecs,saved.width))workspaceWidth=saved.width;}}catch(e){}
+if(workspaceParams.get('workspace')==='1'&&workspaceParams.get('desk')!=='stologram'){workspaceEnabled=true;if(Object.hasOwn(workspaceSpecs,workspaceParams.get('shelfWidth')))workspaceWidth=workspaceParams.get('shelfWidth');}
 
 const canvas=document.getElementById('canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false});
@@ -2294,13 +2293,16 @@ document.getElementById('tableReset').addEventListener('click',()=>{
 const stologramKey='cabinet1_stologram_placement_v2';
 const stologramDefault={x:2.45,z:2.4,a:-Math.PI/2};
 let stologram=null,stologramEnabled=false,stologramDragging=null,stologramLoading=null;
-let stologramFloorY=0,stologramHalfWidth=.75,stologramHalfDepth=.4,stologramScale=1;
+let stologramSize='1400';
+const stologramSizes={'1200':{w:1.2,file:'assets/stologram-custom/stologram-1200x700x40.glb'},'1400':{w:1.4,file:'assets/stologram-custom/stologram-1400x700x40.glb'}};
+function stologramAsset(){return stologramSizes[stologramSize].file;}
+let stologramFloorY=0,stologramHalfWidth=.7,stologramHalfDepth=.35,stologramScale=1;
 let stologramPlacement={...stologramDefault};
 const stologramRay=new THREE.Raycaster(),stologramMouse=new THREE.Vector2();
 const stologramPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),stologramPoint=new THREE.Vector3();
 function stologramMessage(value){document.getElementById('stologramMessage').textContent=value}
 function saveStologram(){
- try{localStorage.setItem(stologramKey,JSON.stringify({enabled:stologramEnabled,x:stologramPlacement.x,z:stologramPlacement.z,a:stologramPlacement.a,finish:stologramFinish}))}catch(e){}
+ try{localStorage.setItem(stologramKey,JSON.stringify({enabled:stologramEnabled,x:stologramPlacement.x,z:stologramPlacement.z,a:stologramPlacement.a,finish:stologramFinish,size:stologramSize}))}catch(e){}
 }
 
 function stologramFits(x,z,a){
@@ -2375,14 +2377,18 @@ function syncStologramButtons(){
  const ready=Boolean(stologram&&stologramEnabled);
  for(const id of ['stologramTop','stologramRotateLeft45','stologramRotateRight45','stologramRotateLeft90','stologramRotateRight90','stologramReset'])document.getElementById(id).disabled=!ready;
  document.getElementById('stologramVisible').checked=stologramEnabled;
+ document.getElementById('stologramSize').value=stologramSize;
+ document.getElementById('stologramSizeLabel').textContent=stologramSize+' × 700 × 40 мм';
 }
 async function loadStologram(){
  if(stologram){stologram.visible=stologramEnabled;syncStologramButtons();return;}
  if(stologramLoading)return stologramLoading;
  stologramMessage('Загрузка Stologram…');
+ document.getElementById('stologramSize').disabled=true;
+ const requestedSize=stologramSize;
  stologramLoading=(async()=>{
   try{
-   const response=await fetch('assets/stologram-custom/stologram-custom-v1.glb');
+   const response=await fetch(stologramSizes[requestedSize].file);
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.arrayBuffer();
    if(String.fromCharCode(...new Uint8Array(data,0,4))!=='glTF')throw new Error('неверный формат модели');
@@ -2391,7 +2397,8 @@ async function loadStologram(){
    const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
    if(bounds.isEmpty()||!Number.isFinite(size.x)||!Number.isFinite(size.y)||!Number.isFinite(size.z)||size.y<=0)throw new Error('нет корректной геометрии стола');
    // Do not distort proportions. Shrink uniformly only if the raw export is larger than the room.
-   stologramScale=Math.min(1,2.45/Math.max(size.x,.001),2.45/Math.max(size.z,.001),1.25/Math.max(size.y,.001));
+   if(Math.abs(size.x-stologramSizes[requestedSize].w)>.001||Math.abs(size.z-.7)>.001||Math.abs(size.y-.76)>.001)throw Error('Габариты Stologram не совпадают с выбранным размером');
+   stologramScale=1;
    const group=new THREE.Group();group.name='Stologram | перемещаемый';
    gltf.scene.position.set(-center.x,-bounds.min.y,-center.z);
    group.scale.setScalar(stologramScale);group.add(gltf.scene);
@@ -2404,14 +2411,14 @@ async function loadStologram(){
    const positions=[stologramPlacement,stologramDefault,{x:1.68,z:1.85,a:0},{x:1.70,z:2.7,a:0},{x:1.68,z:1.10,a:0},{x:1.15,z:2.25,a:-Math.PI/2}];for(let z=.65;z<3.8;z+=.15)for(let x=.65;x<2.8;x+=.15)for(const a of [0,-Math.PI/2])positions.push({x,z,a});
    let placed=false;
    for(const p of positions){if(placeStologram(p.x,p.z,p.a,false)){placed=true;break}}
-   if(!placed)throw new Error('габариты модели не позволяют разместить её внутри комнаты');
+   if(!placed){scene.remove(group);stologram=null;throw new Error('габариты модели не позволяют разместить её внутри комнаты');}
    stologram.visible=stologramEnabled;syncStologramButtons();saveStologram();
    if(!stologramEnabled)stologramMessage('Стол выключен. Положение сохранено.');
   }catch(error){
    console.error(error);stologramMessage('Не удалось загрузить 3D-стол: '+String(error.message||error));
    stologramEnabled=false; if(stologram){stologram.visible=false;}syncStologramButtons();saveStologram();renderCart();
   }
- })().finally(()=>{stologramLoading=null;});
+ })().finally(()=>{stologramLoading=null;document.getElementById('stologramSize').disabled=false;});
  return stologramLoading;
 }
 function setStologramEnabled(yes){
@@ -2431,6 +2438,7 @@ try{
  const stored=JSON.parse(localStorage.getItem(stologramKey));
  if(stored&&typeof stored==='object'){
   stologramEnabled=stored.enabled===true;
+  if(Object.hasOwn(stologramSizes,stored.size))stologramSize=stored.size;
   if([stored.x,stored.z,stored.a].every(Number.isFinite))stologramPlacement={x:stored.x,z:stored.z,a:stored.a};
  }
 }catch(error){}
@@ -2439,9 +2447,30 @@ const stologramFinishes={"1":{"label":"Белёный","rgb":[1.33,1.3,1.26]},"2
 
 try{const saved=JSON.parse(localStorage.getItem(stologramKey));const f=saved?.finish??legacyDeskVariant?.finish;if(Object.hasOwn(stologramFinishes,f))stologramFinish=f;if(!saved&&legacyStologram){stologramEnabled=legacyEnabled;stologramPlacement={...legacyPlacement};}}catch(e){}
 if(deskParams.get('desk')==='stologram'){stologramEnabled=true;stologramPlacement={...stologramDefault};}
+if(Object.hasOwn(stologramSizes,deskParams.get('deskSize')))stologramSize=deskParams.get('deskSize');
+stologramHalfWidth=stologramSizes[stologramSize].w/2;
 if(Object.hasOwn(stologramFinishes,deskParams.get('deskFinish')))stologramFinish=deskParams.get('deskFinish');
 function syncStologramFinish(){document.getElementById('stologramFinish').value=stologramFinish;for(const m of stologramWood)m.color.setRGB(...stologramFinishes[stologramFinish].rgb);}
 syncStologramButtons();syncStologramFinish();
+
+async function changeStologramSize(value){
+ if(!Object.hasOwn(stologramSizes,value)||value===stologramSize||stologramLoading){syncStologramButtons();return;}
+ const old=stologramSize,oldHalf=stologramHalfWidth;
+ stologramHalfWidth=stologramSizes[value].w/2;
+ if(stologram?.visible&&!stologramFits(stologramPlacement.x,stologramPlacement.z,stologramPlacement.a)){
+  stologramHalfWidth=oldHalf;syncStologramButtons();stologramMessage('Новый размер не помещается. Сначала освободи место вокруг стола.');return;
+ }
+ if(stologramDragging){stologramDragging=null;controls.enabled=true;canvas.style.cursor='';}
+ if(stologram){scene.remove(stologram);stologram=null;}
+ stologramWood=[];stologramSize=value;
+ syncStologramButtons();saveStologram();
+ const image=document.querySelector('#stologramCard .table-mini img');
+ if(image){image.removeAttribute('src');scheduleCatalogPreview(image,stologramAsset());}
+ if(stologramEnabled&&room)await loadStologram();
+ renderCart();
+}
+document.getElementById('stologramSize').addEventListener('change',e=>void changeStologramSize(e.target.value));
+
 document.getElementById('stologramFinish').addEventListener('change',e=>{if(!Object.hasOwn(stologramFinishes,e.target.value))return;stologramFinish=e.target.value;syncStologramFinish();saveStologram();renderCart();});
 try{if(legacyDeskVariant){saveStologram();saveTable();localStorage.removeItem('cabinet1_main_desk_variant_v1');}}catch(e){}
 document.getElementById('stologramVisible').addEventListener('change',e=>setStologramEnabled(e.target.checked));
@@ -3187,7 +3216,7 @@ function setRugEnabled(yes){
 }
 
 /* Catalog metadata: keep existing GLB geometry; use a separate, temporary WebGL context for real mesh thumbnails. */
-function catalogFurnitureMeta(){return {"workspaceCard":{"id":"workspace-v4","name":"Стеллаж A1 HOME WorkSpace","url":"https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm","model":"assets/workspace-v4/A1_1150.glb","price":null,"note":"1150 мм — серийная модель; 1500 мм — проектная адаптация"},"ferrisCard":{"id":"ferris-v2","name":"Кресло Ferris · TopChairs","url":"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/","model":"assets/ferris-v2/ferris.glb","price":55000,"note":"ZAMM Pro · цена из карточки"},"spinCard":{"id":"spin-v6","name":"Кресло SPIN · SK DESIGN","url":spinVariants[spinVariant].url,"model":"assets/spin-v6/spin.glb","price":spinVariants[spinVariant].price,"note":"SK DESIGN · выбранная комплектация"},"tableCard":{"id":"table-01-v4","name":"Рабочий стол EUREKA","url":"table-01-v4.html","model":"table-01-v4.glb","price":null,"note":"Точная модель продавца не установлена","link":"Модель ↗"},"stologramCard":{"id":"stologram-custom-v1","name":"Подъёмный стол Stologram","url":"https://stologram.ru/smart_table","model":"assets/stologram-custom/stologram-custom-v1.glb","price":null,"note":"Индивидуальная комплектация"},"oskarCard":{"id":"oskar-v1","name":"Рабочий стол Oskar","url":"https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/","model":"oskar-v1.glb","price":94600,"note":"Loft Concept · цена на 21.11.2026"},"neptunCard":{"id":"neptun-v2","name":"Столик Нептун","url":"https://ogogo.ru/goods/sa_zsnepg/","model":"neptun-v2.glb","price":49900,"note":"OGOGO · цена из карточки"},"fillisCard":{"id":"fillis-v4","name":"Столик Филлис Оливковый","url":"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive","model":"assets/fillis-v4/fillis-v4.glb","price":8040,"note":"Divan.ru · последняя найденная цена, Белгород; уточнить регион"},"rainCard":{"id":"rain-116","name":"Диван RAIN · Salon Tron","url":"https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085","model":"assets/rain-116/rain.glb","price":19039,"note":"Яндекс Маркет · выдача 01.12.2026"},"libraryCard":{"id":"library-v6","name":"Библиотека V6 · 6 фасадов","url":"assets/library-v6/K06_V6_EGGER_WEB.glb","model":"assets/library-v6/K06_V6_EGGER_WEB.glb","price":null,"note":"По чертежу № 44 · индивидуальный заказ","link":"Файл модели ↗","custom":true},"storyzCard":{"id":"storyz-bs3","name":"Комод STORYZ BS3 · The Studio","url":"https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso","model":"assets/storyz-bs3/storyz-bs3.glb","price":33990,"note":"STORYZ · производитель · 01.12.2026"},"smegCard":{"id":"smeg-fab5lor6-v15","name":"Минибар SMEG FAB5LOR6","url":"https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/","model":"assets/smeg-v14/smeg-fab5lor6-v15.glb","price":133390,"note":"SMG Kitchen · цена из карточки · 01.12.2026"}};}
+function catalogFurnitureMeta(){return {"workspaceCard":{"id":"workspace-v4","name":"Стеллаж A1 HOME WorkSpace","url":"https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm","model":"assets/workspace-v4/A1_1150.glb","price":null,"note":"1150 мм — серийная модель; 1500 мм — проектная адаптация"},"ferrisCard":{"id":"ferris-v2","name":"Кресло Ferris · TopChairs","url":"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/","model":"assets/ferris-v2/ferris.glb","price":55000,"note":"ZAMM Pro · цена из карточки"},"spinCard":{"id":"spin-v6","name":"Кресло SPIN · SK DESIGN","url":spinVariants[spinVariant].url,"model":"assets/spin-v6/spin.glb","price":spinVariants[spinVariant].price,"note":"SK DESIGN · выбранная комплектация"},"tableCard":{"id":"table-01-v4","name":"Рабочий стол EUREKA","url":"table-01-v4.html","model":"table-01-v4.glb","price":null,"note":"Точная модель продавца не установлена","link":"Модель ↗"},"stologramCard":{"id":"stologram-custom-v1","name":"Подъёмный стол Stologram","url":"https://stologram.ru/smart_table","model":stologramAsset(),"price":null,"note":"Размер столешницы по конфигуратору производителя; цена уточняется"},"oskarCard":{"id":"oskar-v1","name":"Рабочий стол Oskar","url":"https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/","model":"oskar-v1.glb","price":94600,"note":"Loft Concept · цена на 21.11.2026"},"neptunCard":{"id":"neptun-v2","name":"Столик Нептун","url":"https://ogogo.ru/goods/sa_zsnepg/","model":"neptun-v2.glb","price":49900,"note":"OGOGO · цена из карточки"},"fillisCard":{"id":"fillis-v4","name":"Столик Филлис Оливковый","url":"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive","model":"assets/fillis-v4/fillis-v4.glb","price":8040,"note":"Divan.ru · последняя найденная цена, Белгород; уточнить регион"},"rainCard":{"id":"rain-116","name":"Диван RAIN · Salon Tron","url":"https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085","model":"assets/rain-116/rain.glb","price":19039,"note":"Яндекс Маркет · выдача 01.12.2026"},"libraryCard":{"id":"library-v6","name":"Библиотека V6 · 6 фасадов","url":"assets/library-v6/K06_V6_EGGER_WEB.glb","model":"assets/library-v6/K06_V6_EGGER_WEB.glb","price":null,"note":"По чертежу № 44 · индивидуальный заказ","link":"Файл модели ↗","custom":true},"storyzCard":{"id":"storyz-bs3","name":"Комод STORYZ BS3 · The Studio","url":"https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso","model":"assets/storyz-bs3/storyz-bs3.glb","price":33990,"note":"STORYZ · производитель · 01.12.2026"},"smegCard":{"id":"smeg-fab5lor6-v15","name":"Минибар SMEG FAB5LOR6","url":"https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/","model":"assets/smeg-v14/smeg-fab5lor6-v15.glb","price":133390,"note":"SMG Kitchen · цена из карточки · 01.12.2026"}};}
 const catalogPreviewCache=new Map(),catalogPreviewQueue=new Map();
 let catalogPreviewBusy=false;
 function scheduleCatalogPreview(img,path){
@@ -3295,7 +3324,7 @@ function enrichCatalogCart(items){
 function cartItemsSelected(){
  const chosen=rugEnabled?[{id:'rug-'+rugKind,qty:1,category:'Ковёр',...rugVariants[rugKind]}]:[];
  if(tableEnabled)chosen.push({id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
- if(stologramEnabled)chosen.push({id:'stologram-custom-v1',qty:1,category:'Стол',title:'Stologram · '+stologramFinishes[stologramFinish].label,sku:'Индивидуальный эскиз 1555 × 800 мм',amount:null,url:'https://stologram.ru/smart_table'});
+ if(stologramEnabled)chosen.push({id:'stologram-custom-v1',qty:1,category:'Стол',title:'Stologram '+stologramSize+' мм · '+stologramFinishes[stologramFinish].label,sku:stologramSize+' × 700 × 40 мм',amount:null,url:'https://stologram.ru/smart_table'});
  if(workspaceReady)chosen.push({id:'workspace-v4',qty:1,category:'Надстройка',title:'A1 HOME WorkSpace · '+workspaceWidth+' мм',sku:'V4 · без аксессуаров',amount:null,photo:'assets/workspace-v4/preview.jpg',url:'https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm'});
 
  if(oskarEnabled)chosen.push({id:'oskar-v1',qty:1,category:'Стол',title:'Oskar · Loft Concept V1',sku:'16.023-2 · шпон ореха',amount:94600,photo:'oskar-original.jpg',url:'https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/'});
@@ -3432,7 +3461,7 @@ loadRoom().then(gltf=>{
  scene.add(room);createCeiling();refreshRoomPalette();setView((libraryParams.get('library')==='1')?'window':'entrance',true);
  if(workspaceParams.get('workspace')==='1'||libraryParams.get('library')==='1'||deskParams.get('desk')==='stologram')document.getElementById('tabFurniture').click();
  if(rugEnabled)void loadRug();
- if(workspaceParams.get('workspace')==='1'){if(workspaceTarget==='stologram')stologramEnabled=true;else tableEnabled=true;}
+ if(workspaceParams.get('workspace')==='1'&&workspaceParams.get('desk')!=='stologram'){tableEnabled=true;}
  if(tableEnabled)void loadTable();
  if(stologramEnabled)void Promise.resolve(tableLoading).then(()=>{if(stologramEnabled)void loadStologram();});
 
@@ -3552,12 +3581,12 @@ document.addEventListener('change',e=>{
 },true);
 
 
-function workspaceSave(){try{localStorage.setItem(workspaceKey,JSON.stringify({enabled:workspaceEnabled,target:workspaceTarget,width:workspaceWidth}));}catch(e){}}
+function workspaceSave(){try{localStorage.setItem(workspaceKey,JSON.stringify({enabled:workspaceEnabled,target:'eureka',width:workspaceWidth}));}catch(e){}}
 function workspaceStatus(msg){const el=document.getElementById('workspaceMessage');if(el.textContent!==msg)el.textContent=msg;}
-function workspaceControls(){document.getElementById('workspaceVisible').checked=workspaceEnabled;document.getElementById('workspaceTarget').value=workspaceTarget;document.getElementById('workspaceWidth').value=workspaceWidth;}
-function workspaceDesk(){return workspaceTarget==='stologram'?stologram:table;}
+function workspaceControls(){document.getElementById('workspaceVisible').checked=workspaceEnabled;document.getElementById('workspaceWidth').value=workspaceWidth;}
+function workspaceDesk(){return table;}
 function workspaceReset(){workspaceMount=null;workspaceLastHost=null;workspaceLastWidth='';workspaceError='';}
-function workspaceSetEnabled(yes,enableDesk=false){workspaceEnabled=Boolean(yes);workspaceReset();workspaceControls();workspaceSave();if(yes&&enableDesk){if(workspaceTarget==='stologram'&&!stologramEnabled)setStologramEnabled(true);if(workspaceTarget==='eureka'&&!tableEnabled)setTableEnabled(true);}workspaceTick();renderCart();}
+function workspaceSetEnabled(yes,enableDesk=false){workspaceEnabled=Boolean(yes);workspaceReset();workspaceControls();workspaceSave();if(yes&&enableDesk&&!tableEnabled)setTableEnabled(true);workspaceTick();renderCart();}
 async function workspaceLoad(w){
  if(workspaceModels.has(w)||workspacePending.has(w))return;
  const job=(async()=>{try{
@@ -3575,9 +3604,9 @@ async function workspaceLoad(w){
 function workspaceFindMount(host,w){
  host.updateWorldMatrix(true,true);
  const scale=host.getWorldScale(new THREE.Vector3()),width=workspaceSpecs[w].w;
- const hw=workspaceTarget==='stologram'?stologramHalfWidth:tableHalfWidth,hd=workspaceTarget==='stologram'?stologramHalfDepth:tableHalfDepth;
+ const hw=tableHalfWidth,hd=tableHalfDepth;
  if(hw*2<width-.001||hd*2<.2)return null;
- const pattern=workspaceTarget==='stologram'?/STOLOGRAM.*tabletop/i:/Rustic Aged PBR|Rustic Edge Brown/i;
+ const pattern=/Rustic Aged PBR|Rustic Edge Brown/i;
  const meshes=[];host.traverse(o=>{if(o.isMesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m&&pattern.test(m.name)))meshes.push(o);});
  if(!meshes.length)return null;
  const top=new THREE.Box3().setFromObject(host).max.y;
@@ -3611,7 +3640,7 @@ function workspaceTick(){
  for(const g of workspaceModels.values())g.visible=false;
  let msg='Надстройка выключена.',ready=false;
  if(workspaceEnabled){
-  if(!host?.visible){msg='Включи выбранный рабочий стол.';workspaceMount=null;workspaceLastHost=null;}
+  if(!host?.visible){msg='Включи рабочий стол EUREKA.';workspaceMount=null;workspaceLastHost=null;}
   else if(workspaceError)msg='Не удалось загрузить: '+workspaceError;
   else if(!group){msg='Загрузка 3D-модели…';void workspaceLoad(workspaceWidth);}
   else{
@@ -3619,13 +3648,12 @@ function workspaceTick(){
     workspaceLastHost=host;workspaceLastWidth=workspaceWidth;workspaceMount=workspaceFindMount(host,workspaceWidth);
    }
    if(workspaceMount){host.updateWorldMatrix(true,false);group.position.copy(host.localToWorld(workspaceMount.clone()));host.getWorldQuaternion(group.quaternion);group.visible=true;ready=true;msg='На столешнице · '+workspaceWidth+' мм';}
-   else msg='Нет ровной опоры для всех ножек. Выбери другой размер или стол.';
+   else msg='Нет ровной опоры для всех ножек. Выбери другой размер.';
   }
  }
  workspaceStatus(msg);if(ready!==workspaceReady){workspaceReady=ready;renderCart();}
 }
 document.getElementById('workspaceVisible').addEventListener('change',e=>workspaceSetEnabled(e.target.checked,true));
-document.getElementById('workspaceTarget').addEventListener('change',e=>{workspaceTarget=e.target.value;workspaceSetEnabled(workspaceEnabled,true);});
 document.getElementById('workspaceWidth').addEventListener('change',e=>{if(Object.hasOwn(workspaceSpecs,e.target.value)){workspaceWidth=e.target.value;workspaceSetEnabled(workspaceEnabled,false);}});
 workspaceControls();
 

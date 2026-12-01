@@ -340,15 +340,31 @@ def build() -> None:
     print(f"SHA256: {EXPECTED_SHA256}")
     print(f"Verified Sanderson rug GLB: {len(rug):,} bytes")
     print(f"Verified TKANO rug GLB: {len(tkano):,} bytes | SHA256: {TKANO_SHA256}")
-    # Custom Stologram planning draft; official finish names, estimated visual tints.
-    desk_src = ROOT / "assets" / "stologram-custom" / "stologram-custom-v1.glb"
-    desk_bytes = desk_src.read_bytes()
-    if len(desk_bytes) != 243052 or hashlib.sha256(desk_bytes).hexdigest() != "be2233fe5876652768f3ca4d12e1c77c6ac8804d9451ee57bf32f78cf50a6e26" or desk_bytes[:4] != b"glTF":
-        raise ValueError("Stologram custom preview GLB mismatch")
-    desk_dest = OUT / desk_src.relative_to(ROOT)
-    desk_dest.parent.mkdir(parents=True, exist_ok=True)
-    desk_dest.write_bytes(desk_bytes)
-    print(f"Published Stologram custom preview: {len(desk_bytes)} bytes")
+    # Stologram manufacturer size variants from the existing material-preserving mesh.
+    desk_root = ROOT / "assets" / "stologram-custom"
+    desk_dest = OUT / "assets" / "stologram-custom"
+    desk_dest.mkdir(parents=True, exist_ok=True)
+    for width, expected_bytes in [(1200, 243056), (1400, 243052)]:
+        name = f"stologram-{width}x700x40.glb"
+        raw = (desk_root / name).read_bytes()
+        if len(raw) != expected_bytes or raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)):
+            raise ValueError("Stologram size GLB invalid: " + name)
+        jl, jt = struct.unpack_from("<I4s", raw, 12)
+        doc = json.loads(raw[20:20+jl])
+        if jt != b"JSON" or len(doc["meshes"]) != 15 or len(doc["images"]) != 2:
+            raise ValueError("Stologram geometry or textures invalid: " + name)
+        top = next(n for n in doc["nodes"] if n["name"].startswith("STOLOGRAM tabletop"))
+        acc = doc["accessors"][doc["meshes"][top["mesh"]]["primitives"][0]["attributes"]["POSITION"]]
+        bv = doc["bufferViews"][acc["bufferView"]]
+        offset = 28 + jl + bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        points = [struct.unpack_from("<fff", raw, offset+i*12) for i in range(acc["count"])]
+        dimensions = [max(p[i] for p in points)-min(p[i] for p in points) for i in range(3)]
+        if any(abs(a-b)>0.0001 for a,b in zip(dimensions,[width/1000,0.04,0.7])):
+            raise ValueError("Stologram tabletop size mismatch: " + name)
+        if not any(abs(p[0]-0.225)<0.0001 and abs(p[2]-0.35)<0.0001 for p in points) or not any(abs(p[0]-0.165)<0.0001 and abs(p[2]-0.25)<0.0001 for p in points):
+            raise ValueError("Stologram ergonomic cut mismatch: " + name)
+        (desk_dest / name).write_bytes(raw)
+        print(f"Published Stologram {width}x700x40: {len(raw)} bytes; SHA256 {hashlib.sha256(raw).hexdigest()}")
     # Publish existing RAIN asset and consolidated Fillis GLB for the actual catalog thumbnail renderer.
     rain_src = ROOT / "assets" / "rain-116" / "rain.glb"
     rain_bytes = rain_src.read_bytes()
