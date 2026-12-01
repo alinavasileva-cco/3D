@@ -1,0 +1,47 @@
+{
+  "product_id": "IMR-1329172",
+  "brand": "iModern",
+  "sku": "3240",
+  "name": "Стол письменный Preppy, орех",
+  "source_url": "https://www.inmyroom.ru/products/1329172-stol-pismennyj-preppy-korichnevogo-cveta",
+  "approved_variant": "V9 color match",
+  "approval_date": "2026-12-01",
+  "dimensions_m": {
+    "width": 1.2,
+    "depth": 0.62,
+    "height": 0.76
+  },
+  "meshes": 32,
+  "glb_size_bytes": 3840652,
+  "glb_sha256": "5918888f4331ec3ff1c88ee5020ac1e7dd48fb99753a3c594203559577a55030",
+  "parts": [
+    {
+      "path": "part00.bin",
+      "bytes": 720000
+    },
+    {
+      "path": "part01.bin",
+      "bytes": 720000
+    },
+    {
+      "path": "part02.bin",
+      "bytes": 720000
+    },
+    {
+      "path": "part03.bin",
+      "bytes": 720000
+    },
+    {
+      "path": "part04.bin",
+      "bytes": 720000
+    },
+    {
+      "path": "part05.bin",
+      "bytes": 240652
+    }
+  ],
+  "original_photo": "original.png",
+  "model_preview": "preview.png",
+  "walnut_visible_color_reference": "#97725E",
+  "notes": "V9 approved by user. Color reference is approximate, not manufacturer certified. GLB is the exact approved artifact."
+}
