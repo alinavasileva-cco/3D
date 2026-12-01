@@ -393,8 +393,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
 <div class="section">
 <div class="section"><div class="label">Освещение</div><div class="buttons"><button id="dayMode" class="active" aria-pressed="true">☀ День</button><button id="nightMode" aria-pressed="false">☾ Ночь</button></div></div>
-<div class="section"><div class="label">Прозрачность стен и двери</div><div class="wall-range"><input id="wallOpacity" type="range" min="0" max="100" value="0" step="5" aria-label="Прозрачность стен"><output id="wallOpacityValue">0%</output></div><p class="note">0% — стены и дверь видны; 100% — стены и дверь скрыты. Пол и окно не затрагиваются.</p>
-<div class="ceiling-row"><span>Потолок<small>Автоматически скрывается в виде сверху</small></span><button id="ceilingToggle" type="button" aria-pressed="true">Скрыть</button></div></div>
+<div class="section"><div class="label">Прозрачность стен и двери</div><div class="wall-range"><input id="wallOpacity" type="range" min="0" max="100" value="50" step="5" aria-label="Прозрачность стен"><output id="wallOpacityValue">50%</output></div><p class="note">0% — стены и дверь видны; 100% — стены и дверь скрыты. Пол и окно не затрагиваются.</p>
+<div class="ceiling-row"><span>Потолок<small>Автоматически скрывается в виде сверху</small></span><button id="ceilingToggle" type="button" aria-pressed="false">Показать</button></div></div>
 </div>
 </div>
 <div id="status" style="display:none" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Загрузка 3D-модели…</span></div>
@@ -670,7 +670,7 @@ const hemi=new THREE.HemisphereLight(0xf8f4e9,0x6f716d,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff6e9,1.95);sun.position.set(-1.2,3.4,-4.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-4.1;sun.shadow.camera.right=4.1;sun.shadow.camera.top=3.5;sun.shadow.camera.bottom=-3.5;sun.shadow.camera.near=.2;sun.shadow.camera.far=22;sun.shadow.bias=-.000045;sun.shadow.normalBias=.0035;sun.target.position.set(1.6,.8,2.3);sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(0xd7ebff,.95);fill.position.set(3,4,6);scene.add(fill);
 const clock=new THREE.Clock(),pressed=new Set(),meshes=[],floors=[];
-let ceiling=null,ceilingRequestedVisible=true;
+let ceiling=null,ceilingRequestedVisible=false;
 const wallMeshes=[];
 const lamp1=new THREE.PointLight(0xffddb1,0,6.5,1.8),lamp2=new THREE.PointLight(0xffdfbc,0,5,1.8);
 lamp1.position.set(1.3,2.4,1.7);lamp2.position.set(2.75,2.2,3.6);scene.add(lamp1,lamp2);
@@ -3462,7 +3462,9 @@ loadRoom().then(gltf=>{
  if(new URLSearchParams(location.search).get('window')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="window"]').click();setView('center',true);}
  const qs=new URLSearchParams(location.search);
  setLightMode(qs.get('night')==='1'?'night':'day');
- const transparency=Math.max(0,Math.min(100,Number(qs.get('walls'))||0));
+ const wallsParam=qs.get('walls');
+ const requestedTransparency=wallsParam===null||wallsParam.trim()===''?50:Number(wallsParam);
+ const transparency=Number.isFinite(requestedTransparency)?Math.max(0,Math.min(100,requestedTransparency)):50;
  document.getElementById('wallOpacity').value=String(transparency);
  setWallsTransparency(transparency);
  status('Модель загружена · '+meshes.length+' объектов',true);
