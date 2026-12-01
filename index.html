@@ -1133,11 +1133,7 @@ const ferrisPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ferrisPoint=new TH
 function ferrisMessage(s){document.getElementById('ferrisMessage').textContent=s}
 function saveFerris(){try{localStorage.setItem(ferrisStorage,JSON.stringify({enabled:ferrisEnabled,...ferrisPlacement}))}catch(e){}}
 function ferrisFits(x,z,a){
- const co=Math.cos(a),si=Math.sin(a);
- for(const dx of [-ferrisHalfWidth,ferrisHalfWidth])for(const dz of [-ferrisHalfDepth,ferrisHalfDepth]){
-  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,ferrisHalfWidth,ferrisHalfDepth))return false;
  const other=[
   [table,tableHalfWidth,tableHalfDepth],
   [preppy,preppyHalfWidth,preppyHalfDepth],
@@ -1255,8 +1251,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=ferrisRay.ray.intersectPlane(ferrisPlane,ferrisPoint);
   if(!hit)return;
   const x=hit.x+ferrisDragging.dx,z=hit.z+ferrisDragging.dz,a=ferris.rotation.y;
-  if(!placeFerris(x,z,a,false))
-   if(!placeFerris(x,ferris.position.z,a,false))placeFerris(ferris.position.x,z,a,false);
+  dragToContact(ferris,ferrisFits,placeFerris,x,z,a);
   return;
  }
 },true);
@@ -1312,11 +1307,7 @@ const storyzPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),storyzPoint=new TH
 function storyzMessage(s){document.getElementById('storyzMessage').textContent=s}
 function saveStoryz(){try{localStorage.setItem(storyzStorage,JSON.stringify({enabled:storyzEnabled,...storyzPlacement}))}catch(e){}}
 function storyzFits(x,z,a){
- const co=Math.cos(a),si=Math.sin(a);
- for(const dx of [-storyzHalfWidth,storyzHalfWidth])for(const dz of [-storyzHalfDepth,storyzHalfDepth]){
-  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,storyzHalfWidth,storyzHalfDepth))return false;
  const other=[
   [ferris,ferrisHalfWidth,ferrisHalfDepth],
   [table,tableHalfWidth,tableHalfDepth],
@@ -1433,8 +1424,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=storyzRay.ray.intersectPlane(storyzPlane,storyzPoint);
   if(!hit)return;
   const x=hit.x+storyzDragging.dx,z=hit.z+storyzDragging.dz,a=storyz.rotation.y;
-  if(!placeStoryz(x,z,a,false))
-   if(!placeStoryz(x,storyz.position.z,a,false))placeStoryz(storyz.position.x,z,a,false);
+  dragToContact(storyz,storyzFits,placeStoryz,x,z,a);
   return;
  }
 },true);
@@ -1492,11 +1482,7 @@ const rainPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),rainPoint=new THREE.
 function rainMessage(s){document.getElementById('rainMessage').textContent=s}
 function saveRain(){try{localStorage.setItem(rainStorage,JSON.stringify({enabled:rainEnabled,variant:rainVariant,...rainPlacement}))}catch(e){}}
 function rainFits(x,z,a){
- const co=Math.cos(a),si=Math.sin(a);
- for(const dx of [-rainHalfWidth,rainHalfWidth])for(const dz of [-rainHalfDepth,rainHalfDepth]){
-  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,rainHalfWidth,rainHalfDepth))return false;
  const other=[
   [ferris,ferrisHalfWidth,ferrisHalfDepth],
   [table,tableHalfWidth,tableHalfDepth],
@@ -1622,8 +1608,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=rainRay.ray.intersectPlane(rainPlane,rainPoint);
   if(!hit)return;
   const x=hit.x+rainDragging.dx,z=hit.z+rainDragging.dz,a=rain.rotation.y;
-  if(!placeRain(x,z,a,false))
-   if(!placeRain(x,rain.position.z,a,false))placeRain(rain.position.x,z,a,false);
+  dragToContact(rain,rainFits,placeRain,x,z,a);
   return;
  }
 },true);
@@ -1701,11 +1686,7 @@ const spinPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),spinPoint=new THREE.
 function spinMessage(s){document.getElementById('spinMessage').textContent=s}
 function saveSpin(){try{localStorage.setItem(spinStorage,JSON.stringify({enabled:spinEnabled,variant:spinVariant,...spinPlacement}))}catch(e){}}
 function spinFits(x,z,a){
- const co=Math.cos(a),si=Math.sin(a);
- for(const dx of [-spinHalfWidth,spinHalfWidth])for(const dz of [-spinHalfDepth,spinHalfDepth]){
-  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,spinHalfWidth,spinHalfDepth))return false;
  const other=[
   [ferris,ferrisHalfWidth,ferrisHalfDepth],
   [table,tableHalfWidth,tableHalfDepth],
@@ -1831,8 +1812,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=spinRay.ray.intersectPlane(spinPlane,spinPoint);
   if(!hit)return;
   const x=hit.x+spinDragging.dx,z=hit.z+spinDragging.dz,a=spin.rotation.y;
-  if(!placeSpin(x,z,a,false))
-   if(!placeSpin(x,spin.position.z,a,false))placeSpin(spin.position.x,z,a,false);
+  dragToContact(spin,spinFits,placeSpin,x,z,a);
   return;
  }
 },true);
@@ -1915,11 +1895,7 @@ const smegPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),smegPoint=new THREE.
 function smegMessage(s){document.getElementById('smegMessage').textContent=s}
 function saveSmeg(){try{localStorage.setItem(smegStorage,JSON.stringify({enabled:smegEnabled,...smegPlacement}))}catch(e){}}
 function smegFits(x,z,a){
- const co=Math.cos(a),si=Math.sin(a);
- for(const dx of [-smegHalfWidth,smegHalfWidth])for(const dz of [-smegHalfDepth,smegHalfDepth]){
-  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,smegHalfWidth,smegHalfDepth))return false;
  const other=[
   [ferris,ferrisHalfWidth,ferrisHalfDepth],
   [table,tableHalfWidth,tableHalfDepth],
@@ -2031,8 +2007,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=smegRay.ray.intersectPlane(smegPlane,smegPoint);
   if(!hit)return;
   const x=hit.x+smegDragging.dx,z=hit.z+smegDragging.dz,a=smeg.rotation.y;
-  if(!placeSmeg(x,z,a,false))
-   if(!placeSmeg(x,smeg.position.z,a,false))placeSmeg(smeg.position.x,z,a,false);
+  dragToContact(smeg,smegFits,placeSmeg,x,z,a);
   return;
  }
 },true);
@@ -2090,6 +2065,36 @@ function saveTable(){
  try{localStorage.setItem(tableKey,JSON.stringify({enabled:tableEnabled,x:tablePlacement.x,z:tablePlacement.z,a:tablePlacement.a}))}catch(e){}
 }
 
+/* Exact interior outline: contact is allowed, penetration is not. */
+function roomFootprintFits(x,z,a,w,d){
+ const eps=1e-8,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+ const hx=w*c+d*s,hz=w*s+d*c;
+ if(x-hx<-eps||x+hx>3.365+eps||z-hz<-eps||z+hz>4.685+eps)return false;
+ // The missing southwest rectangle is outside the L-shaped floor.
+ return !desksOverlap({x,z,a,w,d},{x:.295,z:3.7975,a:0,w:.295,d:.8875});
+}
+/* Reach the contact point instead of rejecting an entire pointer step. */
+function dragToContact(item,fits,place,x,z,a){
+ if(fits(x,z,a)){place(x,z,a,false);return;}
+ const startX=item.position.x,startZ=item.position.z;
+ if(!fits(startX,startZ,a))return;
+ function furthest(x0,z0,x1,z1){
+  if(fits(x1,z1,a))return [x1,z1];
+  let lo=0,hi=1;
+  for(let i=0;i<24;i++){
+   const t=(lo+hi)/2;
+   if(fits(x0+(x1-x0)*t,z0+(z1-z0)*t,a))lo=t;else hi=t;
+  }
+  return [x0+(x1-x0)*lo,z0+(z1-z0)*lo];
+ }
+ const p=furthest(startX,startZ,x,z);
+ const u=furthest(p[0],p[1],x,p[1]);
+ const v=furthest(p[0],p[1],p[0],z);
+ const dist=q=>(q[0]-x)**2+(q[1]-z)**2;
+ const q=dist(u)<=dist(v)?u:v;
+ place(q[0],q[1],a,false);
+}
+
 /* Flat rotated rectangles (SAT) prevent desks overlapping each other on the floor. */
 function desksOverlap(first,second){
  const axes=(rect)=>{
@@ -2102,19 +2107,15 @@ function desksOverlap(first,second){
   const dot=({x,z})=>x*ax.x+z*ax.z;
   const center=Math.abs(dot(diff));
   const radius=first.w*Math.abs(dot(a[0]))+first.d*Math.abs(dot(a[1]))
-   +second.w*Math.abs(dot(b[0]))+second.d*Math.abs(dot(b[1]))+.04;
-  if(center>radius)return false;
+   +second.w*Math.abs(dot(b[0]))+second.d*Math.abs(dot(b[1]));
+  if(center>=radius-1e-8)return false;
  }
  return true;
 }
 
 function tableFits(x,z,a){
  if(stologram?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:stologram.position.x,z:stologram.position.z,a:stologram.rotation.y,w:stologramHalfWidth,d:stologramHalfDepth}))return false;
- const c=Math.cos(a),s=Math.sin(a);
- for(const dx of [-tableHalfWidth,tableHalfWidth])for(const dz of [-tableHalfDepth,tableHalfDepth]){
-  const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,tableHalfWidth,tableHalfDepth))return false;
  if(oskar?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
  if(preppy?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(neptun?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
@@ -2162,8 +2163,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=tableRay.ray.intersectPlane(tablePlane,tablePoint);
   if(!hit)return;
   const x=hit.x+tableDragging.dx,z=hit.z+tableDragging.dz,a=table.rotation.y;
-  if(!placeTable(x,z,a,false))
-   if(!placeTable(x,table.position.z,a,false))placeTable(table.position.x,z,a,false);
+  dragToContact(table,tableFits,placeTable,x,z,a);
   return;
  }
  if(table?.visible){
@@ -2306,11 +2306,7 @@ function saveStologram(){
 }
 
 function stologramFits(x,z,a){
- const c=Math.cos(a),s=Math.sin(a);
- for(const dx of [-stologramHalfWidth,stologramHalfWidth])for(const dz of [-stologramHalfDepth,stologramHalfDepth]){
-  const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,stologramHalfWidth,stologramHalfDepth))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
  if(libraryEnabled&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:1.97,z:4.446,a:0,w:1.365,d:.225}))return false;
  if(oskar?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
@@ -2360,8 +2356,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=stologramRay.ray.intersectPlane(stologramPlane,stologramPoint);
   if(!hit)return;
   const x=hit.x+stologramDragging.dx,z=hit.z+stologramDragging.dz,a=stologram.rotation.y;
-  if(!placeStologram(x,z,a,false))
-   if(!placeStologram(x,stologram.position.z,a,false))placeStologram(stologram.position.x,z,a,false);
+  dragToContact(stologram,stologramFits,placeStologram,x,z,a);
   return;
  }
  if(stologram?.visible){
@@ -2538,11 +2533,7 @@ function saveOskar(){
  try{localStorage.setItem(oskarStorage,JSON.stringify({enabled:oskarEnabled,x:oskarPlacement.x,z:oskarPlacement.z,a:oskarPlacement.a}))}catch(e){}
 }
 function oskarFits(x,z,a){
- const c=Math.cos(a),s=Math.sin(a);
- for(const dx of [-oskarHalfWidth,oskarHalfWidth])for(const dz of [-oskarHalfDepth,oskarHalfDepth]){
-  const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,oskarHalfWidth,oskarHalfDepth))return false;
  if(preppy?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
  if(stologram?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:stologram.position.x,z:stologram.position.z,a:stologram.rotation.y,w:stologramHalfWidth,d:stologramHalfDepth}))return false;
@@ -2651,8 +2642,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=oskarRay.ray.intersectPlane(oskarPlane,oskarPoint);
   if(!hit)return;
   const x=hit.x+oskarDragging.dx,z=hit.z+oskarDragging.dz,a=oskar.rotation.y;
-  if(!placeOskar(x,z,a,false))
-   if(!placeOskar(x,oskar.position.z,a,false))placeOskar(oskar.position.x,z,a,false);
+  dragToContact(oskar,oskarFits,placeOskar,x,z,a);
   return;
  }
  if(oskar?.visible){pointerOskar(e);if(oskarRay.intersectObject(oskar,true).length)canvas.style.cursor='grab'}
@@ -2722,11 +2712,7 @@ function saveNeptun(){
  try{localStorage.setItem(neptunStorage,JSON.stringify({enabled:neptunEnabled,x:neptunPlacement.x,z:neptunPlacement.z,a:neptunPlacement.a}))}catch(e){}
 }
 function neptunFits(x,z,a){
- const c=Math.cos(a),s=Math.sin(a);
- for(const dx of [-neptunHalfWidth,neptunHalfWidth])for(const dz of [-neptunHalfDepth,neptunHalfDepth]){
-  const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,neptunHalfWidth,neptunHalfDepth))return false;
  if(preppy?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(oskar?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
@@ -2835,8 +2821,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=neptunRay.ray.intersectPlane(neptunPlane,neptunPoint);
   if(!hit)return;
   const x=hit.x+neptunDragging.dx,z=hit.z+neptunDragging.dz,a=neptun.rotation.y;
-  if(!placeNeptun(x,z,a,false))
-   if(!placeNeptun(x,neptun.position.z,a,false))placeNeptun(neptun.position.x,z,a,false);
+  dragToContact(neptun,neptunFits,placeNeptun,x,z,a);
   return;
  }
  if(neptun?.visible){pointerNeptun(e);if(neptunRay.intersectObject(neptun,true).length)canvas.style.cursor='grab'}
@@ -2906,11 +2891,7 @@ function saveFillis(){
  try{localStorage.setItem(fillisStorage,JSON.stringify({enabled:fillisEnabled,x:fillisPlacement.x,z:fillisPlacement.z,a:fillisPlacement.a}))}catch(e){}
 }
 function fillisFits(x,z,a){
- const c=Math.cos(a),s=Math.sin(a);
- for(const dx of [-fillisHalfWidth,fillisHalfWidth])for(const dz of [-fillisHalfDepth,fillisHalfDepth]){
-  const px=x+dx*c+dz*s,pz=z-dx*s+dz*c;
-  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
- }
+ if(!roomFootprintFits(x,z,a,fillisHalfWidth,fillisHalfDepth))return false;
  if(preppy?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:preppy.position.x,z:preppy.position.z,a:preppy.rotation.y,w:preppyHalfWidth,d:preppyHalfDepth}))return false;
  if(oskar?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:oskar.position.x,z:oskar.position.z,a:oskar.rotation.y,w:oskarHalfWidth,d:oskarHalfDepth}))return false;
  if(table?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:table.position.x,z:table.position.z,a:table.rotation.y,w:tableHalfWidth,d:tableHalfDepth}))return false;
@@ -3021,8 +3002,7 @@ canvas.addEventListener('pointermove',e=>{
   const hit=fillisRay.ray.intersectPlane(fillisPlane,fillisPoint);
   if(!hit)return;
   const x=hit.x+fillisDragging.dx,z=hit.z+fillisDragging.dz,a=fillis.rotation.y;
-  if(!placeFillis(x,z,a,false))
-   if(!placeFillis(x,fillis.position.z,a,false))placeFillis(fillis.position.x,z,a,false);
+  dragToContact(fillis,fillisFits,placeFillis,x,z,a);
   return;
  }
  if(fillis?.visible){pointerFillis(e);if(fillisRay.intersectObject(fillis,true).length)canvas.style.cursor='grab'}
@@ -3084,11 +3064,7 @@ const rugRay=new THREE.Raycaster(),rugMouse=new THREE.Vector2(),rugPlane=new THR
 let rug=null,dragRug=null,rugFloorY=0,rugLoadVersion=0,rugKind='sanderson',rugHalfWidth=.7,rugHalfDepth=1,rugEnabled=true;
 function rugMessage(s){document.getElementById('rugMessage').textContent=s}
 function rugFits(x,z,a){
- const c=Math.cos(a),s=Math.sin(a);
- for(const dx of [-rugHalfWidth,rugHalfWidth])for(const dz of [-rugHalfDepth,rugHalfDepth]){
-  const px=x+dx*c-dz*s,pz=z+dx*s+dz*c;
-  if(px<.09||px>3.27||pz<.09||pz>4.59||(pz>2.82&&px<.68))return false;
- }
+ if(!roomFootprintFits(x,z,a,rugHalfWidth,rugHalfDepth))return false;
  return true;
 }
 function rugSave(){if(rug)try{localStorage.setItem(rugStorage,JSON.stringify({x:rug.position.x,z:rug.position.z,a:rug.rotation.y}))}catch(e){}}
@@ -3117,7 +3093,7 @@ canvas.addEventListener('pointermove',e=>{
   e.preventDefault();e.stopImmediatePropagation();rugPointer(e);
   const hit=rugRay.ray.intersectPlane(rugPlane,rugPoint);if(!hit)return;
   const x=hit.x+dragRug.dx,z=hit.z+dragRug.dz,a=rug.rotation.y;
-  if(!placeRug(x,z,a,false))if(!placeRug(x,rug.position.z,a,false))placeRug(rug.position.x,z,a,false);
+  dragToContact(rug,rugFits,placeRug,x,z,a);
   return;
  }
  if(rug&&!dragRug){rugPointer(e);canvas.style.cursor=rugRay.intersectObject(rug,true).length?'grab':''}
