@@ -425,8 +425,14 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   <div class="table-mini"><a href="https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen" target="_blank" rel="noopener noreferrer"><img src="assets/decoo-858/original.webp" alt="Оригинал DECOO 858 — клён" loading="lazy"></a><div><strong>DECOO · Клён V4</strong><span class="table-price-missing">Цена по размеру не подтверждена</span><small>Арт. 858 · деревянные ламели 50 мм · тесьма</small></div></div>
   <label class="rug-check"><input id="blindVisible" type="checkbox" checked><span>Показать жалюзи в окне</span></label>
   <div class="table-controls"><button type="button" id="blindView">Посмотреть окно</button></div>
+  <div class="caption" style="margin-top:10px">Положение жалюзи днём</div>
+  <div class="buttons" id="blindPoseButtons" role="group" aria-label="Положение жалюзи днём">
+   <button type="button" data-blind-mode="raised" class="active" aria-pressed="true">Подняты</button>
+   <button type="button" data-blind-mode="open" aria-pressed="false">Опущены · открыты</button>
+  </div>
+  <p class="note" id="blindLightNote">Ночью жалюзи автоматически подняты. Полосатые солнечные тени видны днём при опущенных открытых ламелях.</p>
   <div id="blindMessage" role="status" aria-live="polite">Загрузка жалюзи…</div>
-  <details class="catalog-details"><summary>О модели</summary><p>Согласованная отделка V4, адаптированная к проёму кабинета. Ширина ламели 50 мм сохранена. Габарит монтажа по сцене, не замер для заказа.</p>
+  <details class="catalog-details"><summary>О модели</summary><p>Согласованная отделка V4, адаптированная к проёму кабинета. Ширина ламели 50 мм сохранена. Габарит монтажа по сцене, не замер для заказа. Поднятое положение — компактный пакет ламелей под карнизом, без растягивания самих ламелей.</p>
    <div class="furniture-view"><span>Сравнение с оригиналом</span><a href="reviews/decoo-858-v4.html" target="_blank" rel="noopener">Открыть 3D</a></div>
    <div class="furniture-view"><span>DECOO · 858</span><a href="https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen" target="_blank" rel="noopener noreferrer">К товару</a></div>
   </details>
@@ -512,7 +518,7 @@ const controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.085;
 controls.maxPolarAngle=Math.PI-.05;controls.minDistance=.18;controls.maxDistance=14;controls.enablePan=true;
 const hemi=new THREE.HemisphereLight(0xf8f4e9,0x6f716d,2.1);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff6e9,1.95);sun.position.set(-1,7,-3.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=10;sun.shadow.camera.bottom=-10;sun.shadow.camera.near=.3;sun.shadow.camera.far=30;sun.shadow.bias=-.00008;sun.shadow.normalBias=.018;sun.target.position.set(1.6,0,2.3);scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xfff6e9,1.95);sun.position.set(-1.2,3.4,-4.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-4.1;sun.shadow.camera.right=4.1;sun.shadow.camera.top=3.5;sun.shadow.camera.bottom=-3.5;sun.shadow.camera.near=.2;sun.shadow.camera.far=22;sun.shadow.bias=-.000045;sun.shadow.normalBias=.0035;sun.target.position.set(1.6,.8,2.3);sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(0xd7ebff,.95);fill.position.set(3,4,6);scene.add(fill);
 const clock=new THREE.Clock(),pressed=new Set(),meshes=[],floors=[];
 let ceiling=null,ceilingRequestedVisible=true;
@@ -555,7 +561,7 @@ function createCeiling(){
  ceiling=new THREE.Mesh(geometry,material);
  ceiling.name='КАБИНЕТ 1.0 | ПОТОЛОК';
  ceiling.position.y=2.647; // 3mm below top of the measured walls (2.650m)
- ceiling.castShadow=false; // preserve approved interior lighting
+ ceiling.castShadow=true; // block overhead daylight so the actual window admits sunlight
  ceiling.receiveShadow=true;
  scene.add(ceiling);
 }
@@ -596,9 +602,10 @@ function setLightMode(mode){
  document.getElementById('nightMode').setAttribute('aria-pressed',String(night));
  scene.background=night?new THREE.Color(0x121a2a):forest;
  scene.environment=forest;scene.environmentIntensity=night?.12:1;
- hemi.intensity=night?.34:2.1;sun.intensity=night?.025:1.95;fill.intensity=night?.12:.95;
+ hemi.intensity=night?.34:1.75;sun.intensity=night?0:2.4;sun.castShadow=!night;fill.intensity=night?.12:.75;
  lamp1.intensity=night?24:0;lamp2.intensity=night?17:0;
  renderer.toneMappingExposure=night?.95:1.22;
+ blindNight=night;syncBlindPose();
 }
 function setWallsTransparency(percent){
  const factor=1-Number(percent)/100;
@@ -760,9 +767,11 @@ const blindStorage='cabinet1_decoo_858_v4_window_enabled';
 const blindSource='https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen';
 const blindPhoto='assets/decoo-858/original.webp';
 let blind=null,blindLoading=null,blindEnabled=true;
+let blindNight=false,blindDayMode='raised';
+const blindPoseParts=new WeakMap();
 try{const saved=localStorage.getItem(blindStorage);if(saved!==null)blindEnabled=saved==='true';}catch(e){}
 function blindMessage(s){document.getElementById('blindMessage').textContent=s;}
-function syncBlind(){document.getElementById('blindVisible').checked=blindEnabled;}
+function syncBlind(){document.getElementById('blindVisible').checked=blindEnabled;syncBlindPose();}
 function saveBlind(){try{localStorage.setItem(blindStorage,String(blindEnabled));}catch(e){}}
 function windowAperture(){
  const frame=new THREE.Box3();let count=0;
@@ -784,15 +793,16 @@ function adaptBlind(gltf,frame){
  const rungs=Array.from({length:4},(_,i)=>parts.filter(o=>new RegExp('^Ladder rung '+(i+1)+'-\\d+','i').test(originalName(o))).sort((a,b)=>b.position.y-a.position.y));
  if(slats.length!==22||rungs.some(a=>a.length!==22))throw Error('Структура ламелей V4 изменилась');
  for(const o of [...slats,...rungs.flat()])root.remove(o);
+ const poseSlats=[],poseRungs=[],poseTapes=[];let bottomRail=null;
  for(let k=0;k<n;k++){
-  const slat=slats[k%slats.length].clone(true);slat.name='DECOO lamella '+(k+1);slat.position.y=first-k*pitch;slat.scale.x*=ratio;root.add(slat);
-  for(const list of rungs){const o=list[k%list.length].clone(true);o.name='DECOO ladder rung '+(k+1);o.position.x*=ratio;o.position.y=first-k*pitch-.023;root.add(o);}
+  const slat=slats[k%slats.length].clone(true);slat.name='DECOO lamella '+(k+1);slat.position.y=first-k*pitch;slat.scale.x*=ratio;root.add(slat);poseSlats.push(slat);
+  for(const list of rungs){const o=list[k%list.length].clone(true);o.name='DECOO ladder rung '+(k+1);o.position.x*=ratio;o.position.y=first-k*pitch-.023;root.add(o);poseRungs.push({object:o,index:k});}
  }
  for(const o of parts){
   if(!o.parent)continue;
   const name=originalName(o);
-  if(/^(Wood valance|Headrail concealed|Bottom wood rail)/.test(name)){o.scale.x*=ratio;if(!/^Bottom/.test(name))o.position.y+=delta;}
-  else if(/^Tape\s/.test(name)){o.position.x*=ratio;o.position.y=(h-.04)/2;o.scale.y*=(h-.04)/1.06;}
+  if(/^(Wood valance|Headrail concealed|Bottom wood rail)/.test(name)){o.scale.x*=ratio;if(!/^Bottom/.test(name))o.position.y+=delta;else bottomRail=o;}
+  else if(/^Tape\s/.test(name)){o.position.x*=ratio;o.position.y=(h-.04)/2;o.scale.y*=(h-.04)/1.06;poseTapes.push({object:o,originalScale:o.scale.y,side:Math.sign(o.position.z)||1});}
   else if(/^Cord pull/.test(name)){o.position.x+=Math.sign(o.position.x)*(w-1.2)/2;o.position.y+=delta;}
   else if(/^Lift cord/.test(name)){const cb=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());o.position.x+=Math.sign(cb.x)*(w-1.2)/2;o.position.y+=delta;}
  }
@@ -803,8 +813,45 @@ function adaptBlind(gltf,frame){
  group.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3());
  if(Math.abs(size.x-w)>.012||Math.abs(size.y-h)>.012||bounds.min.y<frame.min.y-.01||bounds.max.y>frame.max.y+.01)throw Error('Жалюзи выходят за границы окна');
+ if(!bottomRail||poseTapes.length!==8||poseRungs.length!==4*n)throw Error('Неполная механика жалюзи V4');
+ blindPoseParts.set(group,{slats:poseSlats,rungs:poseRungs,tapes:poseTapes,rail:bottomRail,first,pitch,h,n});
+ applyBlindPose(group,blindNight?'raised':blindDayMode);
  return group;
 }
+// The model keeps each 50 mm lamella; lifting changes spacing, not scale.
+function applyBlindPose(group,mode){
+ const p=blindPoseParts.get(group);if(!p)return;
+ const raised=mode==='raised';
+ const gap=raised?.0038:p.pitch;
+ const angle=raised?0:Math.PI/12;
+ const first=p.first;
+ const last=first-(p.n-1)*gap;
+ const railY=raised?last-.017:.012;
+ for(let k=0;k<p.slats.length;k++){const o=p.slats[k];o.position.y=first-k*gap;o.rotation.set(angle,0,0);}
+ for(const r of p.rungs){const o=r.object;o.position.y=first-r.index*gap-.002;o.rotation.set(angle,0,0);o.scale.z=1.88;}
+ p.rail.position.y=railY;
+ // Approximate the folded ladder tapes as compact strips around the raised slat stack.
+ const top=p.h-.04,bottom=raised?railY-.012:0;
+ for(const t of p.tapes){const o=t.object;o.position.y=(top+bottom)/2;o.scale.y=t.originalScale*(top-bottom)/(p.h-.04);o.position.z=t.side*.026;}
+ group.userData.pose=mode;group.userData.stackHeight=raised?p.h-(railY-.012):p.h;
+ group.updateMatrixWorld(true);
+}
+function syncBlindPose(){
+ const mode=blindNight?'raised':blindDayMode;
+ for(const button of document.querySelectorAll('[data-blind-mode]')){
+  const active=button.dataset.blindMode===mode;
+  button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.disabled=blindNight||!blindEnabled;
+ }
+ const note=document.getElementById('blindLightNote');
+ if(note)note.textContent=blindNight?'Ночь: жалюзи подняты, окно открыто, прямого солнечного света нет.':mode==='raised'?'День: ламели собраны наверху; тени от рамы и пакета ламелей.':'День: жалюзи опущены, ламели открыты; солнечные тени от реальной геометрии.';
+ if(blind){applyBlindPose(blind,mode);blind.visible=blindEnabled;
+  blindMessage(blindEnabled?(mode==='raised'?'Подняты · пакет '+Math.round(blind.userData.stackHeight*100)+' см':'Опущены · ламели открыты на 15° к горизонтали'):'Жалюзи скрыты');}
+ renderer.shadowMap.needsUpdate=true;
+}
+for(const button of document.querySelectorAll('[data-blind-mode]'))button.addEventListener('click',()=>{
+ if(blindNight||!blindEnabled)return;
+ blindDayMode=button.dataset.blindMode;syncBlindPose();
+});
 async function loadBlind(){
  if(blind){blind.visible=blindEnabled;return;}
  if(blindLoading)return blindLoading;
@@ -817,7 +864,6 @@ async function loadBlind(){
    if(bytes.byteLength!==2315536||new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw Error('Неверный GLB V4');
    const gltf=await loader.parseAsync(bytes,'');
    blind=adaptBlind(gltf,windowAperture());scene.add(blind);blind.visible=blindEnabled;
-   blindMessage(blindEnabled?'Установлены в оконный проём · '+Math.round(blind.userData.width*100)+' × '+Math.round(blind.userData.height*100)+' см':'Жалюзи скрыты');
    syncBlind();renderCart();
   }catch(error){console.error('DECOO 858 load failed',error);blindEnabled=false;syncBlind();saveBlind();renderCart();blindMessage('Не удалось загрузить жалюзи: '+error.message);}
  })().finally(()=>blindLoading=null);
@@ -825,7 +871,7 @@ async function loadBlind(){
 }
 function setBlindEnabled(yes){
  blindEnabled=Boolean(yes);syncBlind();saveBlind();
- if(blind){blind.visible=blindEnabled;blindMessage(blindEnabled?'Жалюзи установлены в окне':'Жалюзи скрыты');}
+ if(blind){blind.visible=blindEnabled;syncBlindPose();}
  else if(blindEnabled&&room)void loadBlind();
  else blindMessage(blindEnabled?'Жалюзи появятся после загрузки комнаты':'Жалюзи скрыты');
  renderCart();
@@ -2420,6 +2466,7 @@ loadRoom().then(gltf=>{
   void Promise.allSettled(pending).then(()=>{if(storyzEnabled)void loadStoryz();});
  }
  if(new URLSearchParams(location.search).get('storyz')==='1')document.getElementById('tabFurniture').click();
+ if(new URLSearchParams(location.search).get('window')==='1'){document.getElementById('tabWindow').click();setView('center',true);}
  const qs=new URLSearchParams(location.search);
  setLightMode(qs.get('night')==='1'?'night':'day');
  const transparency=Math.max(0,Math.min(100,Number(qs.get('walls'))||0));
