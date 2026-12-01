@@ -272,6 +272,38 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 @media(max-width:850px){#windowCategory .table-mini img,#blindSwatch{height:152px}}
 @media(max-width:500px){#windowCategory .table-mini img,#blindSwatch{height:132px}}
 
+
+/* Compact, extensible catalog. Product settings are collapsed by default. */
+#furnitureCategory:not([hidden]){display:block!important}
+#furnitureCategory [hidden]{display:none!important}
+.catalog-subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.catalog-subtabs button{font:inherit;font-size:11px;padding:6px 8px;border-radius:6px;border:1px solid #ffffff40;background:#ffffff0d;color:#dce9e1;cursor:pointer}
+.catalog-subtabs button[aria-pressed="true"]{background:#d0e6d7;color:#173928;border-color:#d0e6d7;font-weight:700}
+.catalog-group{margin-bottom:12px}.catalog-group h3{font-size:12px;font-weight:650;margin:0 0 6px;color:#dce9e1}.catalog-group h3 small{color:#9cb4a6;font-size:10px;margin-left:4px}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
+.catalog-empty{grid-column:1/-1;margin:0;font-size:11px;color:#b6c6bd}
+#furnitureCategory .table-card{padding:6px!important;min-width:0;grid-column:auto!important}
+#furnitureCategory .table-mini img,#furnitureCategory .catalog-model-preview{width:100%!important;height:100px!important;max-height:100px!important;object-fit:contain!important;background:#fff;border-radius:5px!important;display:block!important}
+#furnitureCategory .table-mini strong{display:block!important;font-size:11px!important;line-height:1.25;min-height:0!important;margin:5px 0 3px;font-weight:650;overflow-wrap:anywhere}
+#furnitureCategory .table-mini small{display:none!important}
+#furnitureCategory .table-price-missing{display:block;font-size:11px!important;line-height:1.3;min-height:0!important;margin:0!important}
+#furnitureCategory .rug-check{top:8px!important;right:8px!important;padding:3px!important}
+#furnitureCategory .rug-check input{width:18px!important;height:18px!important}
+.catalog-card-links{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:4px 0 0;font-size:10px;line-height:1.2}
+.catalog-card-links a{color:#cce8d6;text-decoration:underline;text-underline-offset:2px}.catalog-price-date{color:#afc2b6;font-size:9px}
+#furnitureCategory .catalog-details,#furnitureCategory .table-card:has(.rug-check input:checked) .catalog-details{display:block!important;margin:5px 0 0}
+#furnitureCategory .catalog-details>summary{display:block!important;cursor:pointer;font-size:10px;color:#cce8d6;padding:4px 0}
+#furnitureCategory .catalog-details>summary::before{content:'▸ ';}#furnitureCategory .catalog-details[open]>summary::before{content:'▾ ';}
+#furnitureCategory .catalog-details:not([open])>:not(summary){display:none!important}
+#furnitureCategory .catalog-details[open]>[id$="Message"]{display:block!important;font-size:10px;margin-top:5px;overflow-wrap:anywhere}
+#furnitureCategory .catalog-details label,#furnitureCategory .catalog-details select{font-size:10px!important;padding:4px!important;max-width:100%}
+#furnitureCategory .table-controls{gap:3px!important;margin-top:5px!important}
+#furnitureCategory .table-controls button{font-size:10px!important;min-height:25px!important;padding:4px 2px!important;white-space:normal;overflow-wrap:anywhere}
+#furnitureCategory .catalog-model-preview:not([src]){background:#e5eae5!important}
+#objectShopName{font-weight:650;font-size:13px;margin-top:7px}
+@media(max-width:850px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){#furnitureCategory .table-mini img,#furnitureCategory .catalog-model-preview{height:90px!important;max-height:90px!important}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}</script>
 </head>
@@ -328,62 +360,11 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <a id="rugComparison" href="tkano-tea.html" target="_blank" rel="noopener">Сравнить TKANO с оригиналом в 3D</a><div class="actions"><button id="rugRotateLeft45" disabled aria-label="Ковёр: 45° против часовой стрелки">↶ 45°</button><button id="rugRotateRight45" disabled aria-label="Ковёр: 45° по часовой стрелке">↷ 45°</button><button id="rugRotateLeft90" disabled aria-label="Ковёр: 90° против часовой стрелки">↶ 90°</button><button id="rugRotateRight90" disabled aria-label="Ковёр: 90° по часовой стрелке">↷ 90°</button><button id="rugTop" disabled>Вид сверху</button><button id="rugReset" disabled aria-label="Сбросить положение ковра" title="Сбросить">↺</button></div>
 <div id="rugMessage" role="status">Загрузка 3D-ковра…</div><div class="caption">Включённый ковёр можно двигать и поворачивать, не меняя остальную комнату.</div></div>
 </div>
-<div id="furnitureCategory" role="tabpanel" aria-labelledby="tabFurniture" hidden>
-<div class="furniture-preview table-card" id="storyzCard" aria-label="Комод STORYZ BS3 The Studio, орех">
- <div class="table-mini"><a href="https://market.yandex.ru/cc/BhAzmU" target="_blank" rel="noopener noreferrer"><img src="assets/storyz-bs3/original.webp" alt="Оригинал STORYZ BS3 The Studio, корпус орех" loading="lazy"></a><div><strong>STORYZ BS3 · The Studio</strong><span class="table-price-missing">Цена не подтверждена</span><small>Орех · Ш94 × Г48 × В96 см</small></div></div>
- <label class="rug-check"><input id="storyzVisible" type="checkbox" aria-label="Поставить комод STORYZ в комнату"><span>Поставить комод STORYZ в кабинет</span></label>
- <details class="catalog-details" open><summary>Настройки комода</summary>
- <p>Согласованная модель. Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
- <div class="table-controls"><button id="storyzRotateLeft45" type="button" disabled>↶45°</button><button id="storyzRotateRight45" type="button" disabled>↷45°</button><button id="storyzRotateLeft90" type="button" disabled>↶90°</button><button id="storyzRotateRight90" type="button" disabled>↷90°</button><button id="storyzTop" type="button" disabled>Вид сверху</button><button id="storyzReset" type="button" disabled>Сбросить положение</button></div>
- <div id="storyzMessage" role="status" aria-live="polite">Комод выключен. Включи галочку, чтобы поставить его в комнату.</div>
- <div class="furniture-view"><span>STORYZ BS3 · The Studio</span><a href="https://market.yandex.ru/cc/BhAzmU" target="_blank" rel="noopener noreferrer">К товару</a></div>
- </details>
-</div>
-
-<div class="furniture-preview table-card" id="rainCard" aria-label="Диван RAIN, 116 см">
- <div class="table-mini"><a href="https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085" target="_blank" rel="noopener noreferrer"><img id="rainOriginal" src="https://avatars.mds.yandex.net/get-mpic/11910286/2a000001922e2ad54a2b415595e79931d086/orig" alt="Оригинал RAIN" loading="lazy"></a><div><strong>RAIN · Salon Tron</strong><span class="table-price-missing">Пробная версия · цена не подтверждена</span><small>Ш116 × Г54 × В82 см</small></div></div>
- <label class="rug-check"><input id="rainVisible" type="checkbox" aria-label="Поставить диван RAIN в комнату"><span>Поставить диван RAIN в кабинет</span></label>
- <details class="catalog-details" open><summary>Настройки дивана</summary>
- <label for="rainColor" style="display:block;font-size:12px;padding:8px 0 4px">Обивка · 15 найденных вариантов</label>
- <select id="rainColor" style="width:100%;padding:9px;background:#252b2d;color:#fff;border:1px solid #ffffff47;border-radius:8px;font:inherit"><option value="0">Горчичный · велюр</option><option value="1">Белый · велюр</option><option value="2">Изумрудный · велюр</option><option value="3">Коричневый · велюр</option><option value="4">Красный · велюр</option><option value="5">Пыльная роза · велюр</option><option value="6">Салатовый · велюр</option><option value="7">Серый · велюр</option><option value="8">Синий · велюр</option><option value="9">Сиреневый · велюр</option><option value="10">Фиолетовый · велюр</option><option value="11">Чёрный · велюр</option><option value="12">Экокожа белая</option><option value="13">Экокожа серая</option><option value="14">Экокожа красная</option></select>
- <div class="table-controls"><button id="rainRotateLeft45" type="button" disabled>↶45°</button><button id="rainRotateRight45" type="button" disabled>↷45°</button><button id="rainRotateLeft90" type="button" disabled>↶90°</button><button id="rainRotateRight90" type="button" disabled>↷90°</button><button id="rainTop" type="button" disabled>Вид сверху</button><button id="rainReset" type="button" disabled>Сбросить положение</button></div>
- <div id="rainMessage" role="status" aria-live="polite">Диван выключен. Цвета приблизительно восстановлены по фотографиям.</div>
- </details>
-</div>
-<div class="furniture-preview table-card" id="libraryCard" aria-label="Библиотека по чертежу № 44">
- <div class="table-mini"><div class="table-mini-placeholder">3D</div><div><strong>Библиотека · V6</strong><span class="table-price-missing">Индивидуальный заказ · цена не подтверждена</span><small>6 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
- <label class="rug-check"><input id="libraryVisible" type="checkbox"><span>Поставить библиотеку в кабинет</span></label>
- <details class="catalog-details" open><summary>Отделка дерева</summary>
- <div class="table-controls" id="libraryFinishes">
- <button type="button" data-library-finish="dark" aria-pressed="false" style="border-left:9px solid #513423">Тёмный орех</button>
- <button type="button" data-library-finish="amber" aria-pressed="true" style="border-left:9px solid #b58a59">Янтарный дуб</button>
- <button type="button" data-library-finish="light" aria-pressed="false" style="border-left:9px solid #d9b88b">Светлый дуб</button>
- <button type="button" data-library-finish="table" aria-pressed="false" style="border-left:9px solid #a56d3e">Под стол EUREKA</button>
- </div>
- <div class="table-controls"><button id="libraryTop" type="button">Вид сверху</button><button id="libraryView" type="button">Вид на библиотеку</button></div>
- <div id="libraryMessage" role="status" aria-live="polite">Библиотека не установлена.</div>
- <p>Три оттенка EGGER H1180 ST37 и четвёртая отделка из PBR-текстур основного стола EUREKA. Чёрный металл не меняется.</p>
- </details>
-</div>
-<div class="furniture-preview table-card" id="library5Card" aria-label="Библиотека по чертежу № 44">
- <div class="table-mini"><div class="table-mini-placeholder">3D</div><div><strong>Библиотека · V5</strong><span class="table-price-missing">Индивидуальный заказ · цена не подтверждена</span><small>Шкаф 2275 мм · 5 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
- <label class="rug-check"><input id="library5Visible" type="checkbox"><span>Поставить укороченную библиотеку в кабинет</span></label>
- <details class="catalog-details" open><summary>Отделка дерева</summary>
- <div class="table-controls" id="library5Finishes">
- <button type="button" data-library5-finish="dark" aria-pressed="true" style="border-left:9px solid #513423">Тёмный орех</button>
- <button type="button" data-library5-finish="amber" aria-pressed="false" style="border-left:9px solid #b58a59">Янтарный дуб</button>
- <button type="button" data-library5-finish="light" aria-pressed="false" style="border-left:9px solid #d9b88b">Светлый дуб</button>
- <button type="button" data-library5-finish="table" aria-pressed="false" style="border-left:9px solid #a56d3e">Под стол EUREKA</button>
- </div>
- <div class="table-controls"><button id="library5Top" type="button">Вид сверху</button><button id="library5View" type="button">Вид на библиотеку</button></div>
- <div id="library5Message" role="status" aria-live="polite">Библиотека не установлена.</div>
- <p>Три оттенка EGGER H1180 ST37 и четвёртая отделка из PBR-текстур основного стола EUREKA. Чёрный металл не меняется.</p>
- </details>
-</div>
- <div class="furniture-preview table-card" id="tableCard" aria-label="Главный стол V4 — размещение в комнате">
-  <div class="table-mini"><a href="table-01-v4.html" target="_blank" rel="noopener"><img src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong id="mainDeskTitle">Главный стол · EUREKA V4</strong><span class="table-price-missing">Цена не подтверждена</span></div></div>
-  <label class="rug-check"><input id="tableVisible" type="checkbox" aria-label="Поставить главный стол в комнату"><span>Поставить стол в кабинет</span></label>
-<details class="catalog-details" open><summary>Настройки</summary>
+<div id="furnitureCategory" role="tabpanel" aria-labelledby="tabFurniture" hidden><div class="catalog-subtabs" role="group" aria-label="Тип мебели"><button type="button" data-furniture-group="all" aria-pressed="true">Вся мебель</button><button type="button" data-furniture-group="desk" aria-pressed="false">Рабочие столы</button><button type="button" data-furniture-group="coffee" aria-pressed="false">Журнальные столики</button><button type="button" data-furniture-group="soft" aria-pressed="false">Диваны и кресла</button><button type="button" data-furniture-group="shelves" aria-pressed="false">Полки и системы хранения</button><button type="button" data-furniture-group="posters" aria-pressed="false">Постеры</button><button type="button" data-furniture-group="accessories" aria-pressed="false">Аксессуары</button></div><section class="catalog-group" data-group="desk"><h3>Рабочие столы <small>3</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="tableCard" aria-label="Главный стол V4 — размещение в комнате">
+  <div class="table-mini"><a href="table-01-v4.html" target="_blank" rel="noopener"><img src="table-v8/reference.jpg" alt="Оригинальное фото EUREKA" loading="lazy"></a><div><strong id="mainDeskTitle">Рабочий стол EUREKA</strong><span class="table-price-missing" title="Точная модель продавца не установлена">Цена уточняется</span></div></div>
+  <div class="catalog-card-links"><a class="catalog-product-link" href="table-01-v4.html" target="_blank" rel="noopener noreferrer">Модель ↗</a></div>
+<label class="rug-check"><input id="tableVisible" type="checkbox" aria-label="Поставить главный стол в комнату"><span>Поставить стол в кабинет</span></label>
+<details class="catalog-details"><summary>Настройки</summary>
   <p>Перемещай стол мышью или пальцем. ↶ / ↷ — поворот на 45° или 90°. Если угол не помещается, стол немного сдвинется к ближайшему свободному месту. Положение сохраняется в браузере.</p>
   <div class="table-controls">
    <button id="tableRotateLeft45" type="button" disabled aria-label="Повернуть главный стол на 45 градусов против часовой стрелки">↶ 45°</button>
@@ -398,19 +379,22 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   <p>Цена исходного товара не подтверждена: стол отображается в корзине без стоимости.</p>
  </details>
 </div>
- <div class="furniture-preview table-card" id="stologramCard" aria-label="Стол Stologram">
- <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><div class="table-mini-placeholder">3D</div></a><div><strong>Stologram</strong><small>Подъёмный стол на заказ · 155,5 × 80 см</small><span class="table-price-missing">Цена по расчёту</span></div></div>
- <label class="rug-check"><input id="stologramVisible" type="checkbox"><span>Поставить Stologram в кабинет</span></label>
- <label for="stologramFinish">Цвет столешницы</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select>
+<div class="furniture-preview table-card" id="stologramCard" aria-label="Стол Stologram">
+ <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><img class="catalog-model-preview" alt="Рендер Подъёмный стол Stologram" data-model="assets/stologram-custom/stologram-custom-v1.glb" decoding="async"></a><div><strong>Подъёмный стол Stologram</strong><small>Подъёмный стол на заказ · 155,5 × 80 см</small><span class="table-price-missing" title="Индивидуальная комплектация">По расчёту</span></div></div>
+ <div class="catalog-card-links"><a class="catalog-product-link" href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
+<label class="rug-check"><input id="stologramVisible" type="checkbox"><span>Поставить Stologram в кабинет</span></label>
+ <details class="catalog-details"><summary>Настройки</summary><label for="stologramFinish">Цвет столешницы</label><select id="stologramFinish" style="width:100%;margin:6px 0;padding:9px;border-radius:8px;font:inherit"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select>
  <small>Цвета каталога · оттенки в 3D приблизительные</small>
  <div class="table-controls"><button id="stologramRotateLeft45" type="button" disabled>↶ 45°</button><button id="stologramRotateRight45" type="button" disabled>↷ 45°</button><button id="stologramRotateLeft90" type="button" disabled>↶ 90°</button><button id="stologramRotateRight90" type="button" disabled>↷ 90°</button><button id="stologramTop" type="button" disabled>Вид сверху</button><button id="stologramReset" type="button" disabled>Сбросить положение</button></div>
  <div id="stologramMessage" role="status" aria-live="polite">Стол не установлен.</div>
  <a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer">Каталог производителя ↗</a>
+</details>
 </div>
- <div class="furniture-preview table-card" id="oskarCard" aria-label="Стол Oskar Loft Concept">
-  <div class="table-mini"><a href="https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/" target="_blank" rel="noopener noreferrer"><img src="oskar-original.jpg" alt="Оригинал Oskar" loading="lazy"></a><div><strong>Oskar · Loft Concept V1</strong><span class="table-price-missing">94 600 ₽</span><small>16.023-2 · 150 × 40 × 80 см</small></div></div>
-  <label class="rug-check"><input id="oskarVisible" type="checkbox" aria-label="Поставить Oskar в комнату"><span>Поставить Oskar в кабинет</span></label>
-<details class="catalog-details" open><summary>Настройки</summary>
+<div class="furniture-preview table-card" id="oskarCard" aria-label="Стол Oskar Loft Concept">
+  <div class="table-mini"><a href="https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/" target="_blank" rel="noopener noreferrer"><img src="oskar-original.jpg" alt="Оригинал Oskar" loading="lazy"></a><div><strong>Рабочий стол Oskar</strong><span class="table-price-missing" title="Loft Concept · цена на 21.11.2026">94 600 ₽</span><small>16.023-2 · 150 × 40 × 80 см</small></div></div>
+  <div class="catalog-card-links"><a class="catalog-product-link" href="https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/" target="_blank" rel="noopener noreferrer">К товару ↗</a><span class="catalog-price-date" title="Loft Concept · цена на 21.11.2026">Цена из источника</span></div>
+<label class="rug-check"><input id="oskarVisible" type="checkbox" aria-label="Поставить Oskar в комнату"><span>Поставить Oskar в кабинет</span></label>
+<details class="catalog-details"><summary>Настройки</summary>
   <p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
   <div class="table-controls">
    <button id="oskarRotateLeft45" disabled>↶ 45°</button><button id="oskarRotateRight45" disabled>↷ 45°</button>
@@ -421,11 +405,11 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   <div class="furniture-view"><span>Оригинал и модель V1</span><a href="oskar-v1-review.html" target="_blank" rel="noopener">Открыть 3D</a></div>
   <div class="furniture-view"><span>Loft Concept</span><a href="https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/" target="_blank" rel="noopener noreferrer">К товару</a></div>
   </details>
-</div>
-  <div class="furniture-preview table-card" id="neptunCard" aria-label="Стол Нептун OGOGO">
-  <div class="table-mini"><a href="https://ogogo.ru/goods/sa_zsnepg/" target="_blank" rel="noopener noreferrer"><img src="neptun-original.webp" alt="Оригинал Нептун" loading="lazy"></a><div><strong>Нептун · OGOGO V2</strong><span class="table-price-missing">49 900 ₽</span><small>1001723 · 54 × 47 × 50 см</small></div></div>
-  <label class="rug-check"><input id="neptunVisible" type="checkbox" aria-label="Поставить Нептун в комнату"><span>Поставить Нептун в кабинет</span></label>
-<details class="catalog-details" open><summary>Настройки</summary>
+</div></div></section><section class="catalog-group" data-group="coffee"><h3>Журнальные столики <small>2</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="neptunCard" aria-label="Стол Нептун OGOGO">
+  <div class="table-mini"><a href="https://ogogo.ru/goods/sa_zsnepg/" target="_blank" rel="noopener noreferrer"><img src="neptun-original.webp" alt="Оригинал Нептун" loading="lazy"></a><div><strong>Столик Нептун</strong><span class="table-price-missing" title="OGOGO · цена из карточки">49 900 ₽</span><small>1001723 · 54 × 47 × 50 см</small></div></div>
+  <div class="catalog-card-links"><a class="catalog-product-link" href="https://ogogo.ru/goods/sa_zsnepg/" target="_blank" rel="noopener noreferrer">К товару ↗</a><span class="catalog-price-date" title="OGOGO · цена из карточки">Цена из источника</span></div>
+<label class="rug-check"><input id="neptunVisible" type="checkbox" aria-label="Поставить Нептун в комнату"><span>Поставить Нептун в кабинет</span></label>
+<details class="catalog-details"><summary>Настройки</summary>
   <p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
   <div class="table-controls">
    <button id="neptunRotateLeft45" disabled>↶ 45°</button><button id="neptunRotateRight45" disabled>↷ 45°</button>
@@ -438,19 +422,71 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
   </details>
 </div>
 <div class="furniture-preview table-card" id="fillisCard" aria-label="Журнальный стол Филлис Оливковый Divan.ru">
-<div class="table-mini"><a href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer"><img src="https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg" alt="Оригинал Филлис Оливковый" loading="lazy"></a><div><strong>Fillis Olive · Divan.ru V4</strong><span class="table-price-missing">Цена не подтверждена</span><small>301131 · 80 × 45 × 45 см</small></div></div>
+<div class="table-mini"><a href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer"><img src="https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg" alt="Оригинал Филлис Оливковый" loading="lazy"></a><div><strong>Столик Филлис Оливковый</strong><span class="table-price-missing" title="Divan.ru · последняя найденная цена, Белгород; уточнить регион">8 040 ₽</span><small>301131 · 80 × 45 × 45 см</small></div></div>
+<div class="catalog-card-links"><a class="catalog-product-link" href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer">К товару ↗</a><span class="catalog-price-date" title="Divan.ru · последняя найденная цена, Белгород; уточнить регион">Цена из источника</span></div>
 <label class="rug-check"><input id="fillisVisible" type="checkbox" aria-label="Поставить Fillis в комнату"><span>Поставить Fillis в кабинет</span></label>
-<details class="catalog-details" open><summary>Настройки</summary><p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется. Матовое покрытие BlenderKit, согласованная модель V4.</p>
+<details class="catalog-details"><summary>Настройки</summary><p>Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется. Матовое покрытие BlenderKit, согласованная модель V4.</p>
 <div class="table-controls"><button id="fillisRotateLeft45" disabled>↶ 45°</button><button id="fillisRotateRight45" disabled>↷ 45°</button><button id="fillisRotateLeft90" disabled>↶ 90°</button><button id="fillisRotateRight90" disabled>↷ 90°</button><button id="fillisTop" disabled>Вид сверху</button><button id="fillisReset" disabled>Сбросить положение</button></div>
-<div id="fillisMessage" role="status" aria-live="polite">Fillis пока не установлен.</div><div class="furniture-view"><span>Divan.ru</span><a href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer">К товару</a></div><p>Актуальная цена и наличие не подтверждены; в общую сумму не включается.</p></details></div>
-
-<div class="furniture-preview table-card" id="smegCard" aria-label="Минибар SMEG FAB5LOR6, оранжевый">
+<div id="fillisMessage" role="status" aria-live="polite">Fillis пока не установлен.</div><div class="furniture-view"><span>Divan.ru</span><a href="https://www.divan.ru/product/jurnalnyj-stol-fillis-olive" target="_blank" rel="noopener noreferrer">К товару</a></div><p>Актуальная цена и наличие не подтверждены; в общую сумму не включается.</p></details></div></div></section><section class="catalog-group" data-group="soft"><h3>Диваны и кресла <small>1</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="rainCard" aria-label="Диван RAIN, 116 см">
+ <div class="table-mini"><a href="https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085" target="_blank" rel="noopener noreferrer"><img id="rainOriginal" src="https://avatars.mds.yandex.net/get-mpic/11910286/2a000001922e2ad54a2b415595e79931d086/orig" alt="Оригинал RAIN" loading="lazy"></a><div><strong>Диван RAIN · Salon Tron</strong><span class="table-price-missing" title="Цена выбранной обивки недоступна">Цена уточняется</span><small>Ш116 × Г54 × В82 см</small></div></div>
+ <div class="catalog-card-links"><a class="catalog-product-link" href="https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
+<label class="rug-check"><input id="rainVisible" type="checkbox" aria-label="Поставить диван RAIN в комнату"><span>Поставить диван RAIN в кабинет</span></label>
+ <details class="catalog-details"><summary>Настройки дивана</summary>
+ <label for="rainColor" style="display:block;font-size:12px;padding:8px 0 4px">Обивка · 15 найденных вариантов</label>
+ <select id="rainColor" style="width:100%;padding:9px;background:#252b2d;color:#fff;border:1px solid #ffffff47;border-radius:8px;font:inherit"><option value="0">Горчичный · велюр</option><option value="1">Белый · велюр</option><option value="2">Изумрудный · велюр</option><option value="3">Коричневый · велюр</option><option value="4">Красный · велюр</option><option value="5">Пыльная роза · велюр</option><option value="6">Салатовый · велюр</option><option value="7">Серый · велюр</option><option value="8">Синий · велюр</option><option value="9">Сиреневый · велюр</option><option value="10">Фиолетовый · велюр</option><option value="11">Чёрный · велюр</option><option value="12">Экокожа белая</option><option value="13">Экокожа серая</option><option value="14">Экокожа красная</option></select>
+ <div class="table-controls"><button id="rainRotateLeft45" type="button" disabled>↶45°</button><button id="rainRotateRight45" type="button" disabled>↷45°</button><button id="rainRotateLeft90" type="button" disabled>↶90°</button><button id="rainRotateRight90" type="button" disabled>↷90°</button><button id="rainTop" type="button" disabled>Вид сверху</button><button id="rainReset" type="button" disabled>Сбросить положение</button></div>
+ <div id="rainMessage" role="status" aria-live="polite">Диван выключен. Цвета приблизительно восстановлены по фотографиям.</div>
+ </details>
+</div></div></section><section class="catalog-group" data-group="shelves"><h3>Полки и системы хранения <small>3</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="libraryCard" aria-label="Библиотека по чертежу № 44">
+ <div class="table-mini"><img class="catalog-model-preview" alt="Рендер Библиотека V6 · 6 фасадов" data-model="assets/library-v6/K06_V6_EGGER_WEB.glb" decoding="async"><div><strong>Библиотека V6 · 6 фасадов</strong><span class="table-price-missing" title="По чертежу № 44 · индивидуальный заказ">По расчёту</span><small>6 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
+ <div class="catalog-card-links"><a class="catalog-product-link" href="assets/library-v6/K06_V6_EGGER_WEB.glb" target="_blank" rel="noopener noreferrer">Файл модели ↗</a></div>
+<label class="rug-check"><input id="libraryVisible" type="checkbox"><span>Поставить библиотеку в кабинет</span></label>
+ <details class="catalog-details"><summary>Отделка дерева</summary>
+ <div class="table-controls" id="libraryFinishes">
+ <button type="button" data-library-finish="dark" aria-pressed="false" style="border-left:9px solid #513423">Тёмный орех</button>
+ <button type="button" data-library-finish="amber" aria-pressed="true" style="border-left:9px solid #b58a59">Янтарный дуб</button>
+ <button type="button" data-library-finish="light" aria-pressed="false" style="border-left:9px solid #d9b88b">Светлый дуб</button>
+ <button type="button" data-library-finish="table" aria-pressed="false" style="border-left:9px solid #a56d3e">Под стол EUREKA</button>
+ </div>
+ <div class="table-controls"><button id="libraryTop" type="button" hidden>Вид сверху</button><button id="libraryView" type="button" hidden>Вид на библиотеку</button></div>
+ <div id="libraryMessage" role="status" aria-live="polite">Библиотека не установлена.</div>
+ <p>Три оттенка EGGER H1180 ST37 и четвёртая отделка из PBR-текстур основного стола EUREKA. Чёрный металл не меняется.</p>
+ </details>
+</div>
+<div class="furniture-preview table-card" id="library5Card" aria-label="Библиотека по чертежу № 44">
+ <div class="table-mini"><img class="catalog-model-preview" alt="Рендер Библиотека V5 · 5 фасадов" data-model="assets/library-v5/K06_V5_EGGER_WEB.glb" decoding="async"><div><strong>Библиотека V5 · 5 фасадов</strong><span class="table-price-missing" title="По чертежу № 44 · индивидуальный заказ">По расчёту</span><small>Шкаф 2275 мм · 5 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
+ <div class="catalog-card-links"><a class="catalog-product-link" href="assets/library-v5/K06_V5_EGGER_WEB.glb" target="_blank" rel="noopener noreferrer">Файл модели ↗</a></div>
+<label class="rug-check"><input id="library5Visible" type="checkbox"><span>Поставить укороченную библиотеку в кабинет</span></label>
+ <details class="catalog-details"><summary>Отделка дерева</summary>
+ <div class="table-controls" id="library5Finishes">
+ <button type="button" data-library5-finish="dark" aria-pressed="true" style="border-left:9px solid #513423">Тёмный орех</button>
+ <button type="button" data-library5-finish="amber" aria-pressed="false" style="border-left:9px solid #b58a59">Янтарный дуб</button>
+ <button type="button" data-library5-finish="light" aria-pressed="false" style="border-left:9px solid #d9b88b">Светлый дуб</button>
+ <button type="button" data-library5-finish="table" aria-pressed="false" style="border-left:9px solid #a56d3e">Под стол EUREKA</button>
+ </div>
+ <div class="table-controls"><button id="library5Top" type="button" hidden>Вид сверху</button><button id="library5View" type="button" hidden>Вид на библиотеку</button></div>
+ <div id="library5Message" role="status" aria-live="polite">Библиотека не установлена.</div>
+ <p>Три оттенка EGGER H1180 ST37 и четвёртая отделка из PBR-текстур основного стола EUREKA. Чёрный металл не меняется.</p>
+ </details>
+</div>
+<div class="furniture-preview table-card" id="storyzCard" aria-label="Комод STORYZ BS3 The Studio, орех">
+ <div class="table-mini"><a href="https://market.yandex.ru/cc/BhAzmU" target="_blank" rel="noopener noreferrer"><img src="assets/storyz-bs3/original.webp" alt="Оригинал STORYZ BS3 The Studio, корпус орех" loading="lazy"></a><div><strong>Комод STORYZ BS3 · The Studio</strong><span class="table-price-missing" title="Точная цена выбранного фасада не подтверждена">Цена уточняется</span><small>Орех · Ш94 × Г48 × В96 см</small></div></div>
+ <div class="catalog-card-links"><a class="catalog-product-link" href="https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&amp;attribute_pa_facade_color=the-studio-by-pablo-picasso" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
+<label class="rug-check"><input id="storyzVisible" type="checkbox" aria-label="Поставить комод STORYZ в комнату"><span>Поставить комод STORYZ в кабинет</span></label>
+ <details class="catalog-details"><summary>Настройки комода</summary>
+ <p>Согласованная модель. Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
+ <div class="table-controls"><button id="storyzRotateLeft45" type="button" disabled>↶45°</button><button id="storyzRotateRight45" type="button" disabled>↷45°</button><button id="storyzRotateLeft90" type="button" disabled>↶90°</button><button id="storyzRotateRight90" type="button" disabled>↷90°</button><button id="storyzTop" type="button" disabled>Вид сверху</button><button id="storyzReset" type="button" disabled>Сбросить положение</button></div>
+ <div id="storyzMessage" role="status" aria-live="polite">Комод выключен. Включи галочку, чтобы поставить его в комнату.</div>
+ <div class="furniture-view"><span>STORYZ BS3 · The Studio</span><a href="https://market.yandex.ru/cc/BhAzmU" target="_blank" rel="noopener noreferrer">К товару</a></div>
+ </details>
+</div></div></section><section class="catalog-group" data-group="posters"><h3>Постеры <small>0</small></h3><div class="catalog-grid"><p class="catalog-empty">Пока нет добавленных моделей</p></div></section><section class="catalog-group" data-group="accessories"><h3>Аксессуары <small>1</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="smegCard" aria-label="Минибар SMEG FAB5LOR6, оранжевый">
   <div class="table-mini">
     <a href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer"><img src="assets/smeg-v14/original.jpg" alt="Оригинальное фото оранжевого минибара SMEG FAB5LOR6" loading="lazy"></a>
-    <div><strong>SMEG FAB5LOR6 · минибар</strong><span class="table-price-missing">Цена не подтверждена</span><small>Оранжевый · 40,4 × 50 × 72,5 см</small></div>
+    <div><strong>Минибар SMEG FAB5LOR6</strong><span class="table-price-missing" title="SMG Kitchen · последняя найденная цена, товар ожидается">128 090 ₽</span><small>Оранжевый · 40,4 × 50 × 72,5 см</small></div>
   </div>
-  <label class="rug-check"><input id="smegVisible" type="checkbox" aria-label="Поставить SMEG в комнату"><span>Поставить SMEG в кабинет</span></label>
-  <details class="catalog-details" open>
+  <div class="catalog-card-links"><a class="catalog-product-link" href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer">К товару ↗</a><span class="catalog-price-date" title="SMG Kitchen · последняя найденная цена, товар ожидается">Цена из источника</span></div>
+<label class="rug-check"><input id="smegVisible" type="checkbox" aria-label="Поставить SMEG в комнату"><span>Поставить SMEG в кабинет</span></label>
+  <details class="catalog-details">
     <summary>Настройки минибара</summary>
     <p>Передвигай минибар мышью или пальцем, поворачивай на 45° и 90°. Галочка убирает модель из комнаты. Положение сохраняется.</p>
     <div class="table-controls">
@@ -466,9 +502,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
     <div class="furniture-view"><span>SMG Kitchen · FAB5LOR6</span><a href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer">К товару</a></div>
     <p>3D V15 — оранжевый цвет, проба, ещё не утверждена. Заводской RAL/HEX и цена не подтверждены. В стоимость кабинета не включается.</p>
   </details>
-</div>
-
-</div>
+</div></div></section></div>
 <div id="windowCategory" role="tabpanel" aria-labelledby="tabWindow" hidden>
  <div class="furniture-preview table-card" id="blindCard">
   <div class="table-mini"><a id="blindShopPhoto" href="https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen" target="_blank" rel="noopener noreferrer"><img id="blindOriginalPhoto" src="assets/decoo-858/original.webp" alt="DECOO 858 — клён" loading="lazy"><div id="blindSwatch" hidden aria-label="Предварительный образец цвета"></div></a><div><span class="table-price-missing" style="font-size:11px!important">Цена по размеру</span></div></div>
@@ -550,7 +584,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <aside id="objectShopCard" hidden role="group" aria-label="Карточка предмета в 3D-комнате">
  <button type="button" id="objectShopClose" aria-label="Закрыть карточку">×</button>
  <img id="objectShopPhoto" alt="">
- <div id="objectShopPrice"></div>
+ <div id="objectShopName"></div><div id="objectShopPrice"></div>
  <a id="objectShopLink" href="#" target="_blank" rel="noopener noreferrer">К товару ↗</a>
 </aside>
 
@@ -1303,6 +1337,8 @@ function syncRain(){
  document.getElementById('rainVisible').checked=rainEnabled;
  document.getElementById('rainColor').value=String(rainVariant);
  document.getElementById('rainOriginal').src=rainVariants[rainVariant].photo;
+ const rainLink=document.querySelector('#rainCard .catalog-product-link');if(rainLink)rainLink.href='https://market.yandex.ru/card/'+rainVariants[rainVariant].sku;
+ const rainPhotoLink=document.querySelector('#rainCard .table-mini>a');if(rainPhotoLink)rainPhotoLink.href='https://market.yandex.ru/card/'+rainVariants[rainVariant].sku;
 }
 function findRainPlace(){
  const variants=[rainPlacement,rainDefault,{x:2.94,z:1.45,a:-Math.PI/2},{x:2.94,z:2.70,a:-Math.PI/2},{x:1.65,z:.43,a:0}];
@@ -2721,6 +2757,79 @@ function setRugEnabled(yes){
  }
  persistRugChoice();syncRugCard();
 }
+
+/* Catalog metadata: keep existing GLB geometry; use a separate, temporary WebGL context for real mesh thumbnails. */
+function catalogFurnitureMeta(){return {"tableCard":{"id":"table-01-v4","name":"Рабочий стол EUREKA","url":"table-01-v4.html","model":"table-01-v4.glb","price":null,"note":"Точная модель продавца не установлена","link":"Модель ↗"},"stologramCard":{"id":"stologram-custom-v1","name":"Подъёмный стол Stologram","url":"https://stologram.ru/smart_table","model":"assets/stologram-custom/stologram-custom-v1.glb","price":null,"note":"Индивидуальная комплектация"},"oskarCard":{"id":"oskar-v1","name":"Рабочий стол Oskar","url":"https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/","model":"oskar-v1.glb","price":94600,"note":"Loft Concept · цена на 21.11.2026"},"neptunCard":{"id":"neptun-v2","name":"Столик Нептун","url":"https://ogogo.ru/goods/sa_zsnepg/","model":"neptun-v2.glb","price":49900,"note":"OGOGO · цена из карточки"},"fillisCard":{"id":"fillis-v4","name":"Столик Филлис Оливковый","url":"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive","model":"assets/fillis-v4/fillis-v4.glb","price":8040,"note":"Divan.ru · последняя найденная цена, Белгород; уточнить регион"},"rainCard":{"id":"rain-116","name":"Диван RAIN · Salon Tron","url":"https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085","model":"assets/rain-116/rain.glb","price":null,"note":"Цена выбранной обивки недоступна"},"libraryCard":{"id":"library-v6","name":"Библиотека V6 · 6 фасадов","url":"assets/library-v6/K06_V6_EGGER_WEB.glb","model":"assets/library-v6/K06_V6_EGGER_WEB.glb","price":null,"note":"По чертежу № 44 · индивидуальный заказ","link":"Файл модели ↗","custom":true},"library5Card":{"id":"library-v5","name":"Библиотека V5 · 5 фасадов","url":"assets/library-v5/K06_V5_EGGER_WEB.glb","model":"assets/library-v5/K06_V5_EGGER_WEB.glb","price":null,"note":"По чертежу № 44 · индивидуальный заказ","link":"Файл модели ↗","custom":true},"storyzCard":{"id":"storyz-bs3","name":"Комод STORYZ BS3 · The Studio","url":"https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso","model":"assets/storyz-bs3/storyz-bs3.glb","price":null,"note":"Точная цена выбранного фасада не подтверждена"},"smegCard":{"id":"smeg-fab5lor6-v15","name":"Минибар SMEG FAB5LOR6","url":"https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/","model":"assets/smeg-v14/smeg-fab5lor6-v15.glb","price":128090,"note":"SMG Kitchen · последняя найденная цена, товар ожидается"}};}
+const catalogPreviewCache=new Map(),catalogPreviewQueue=new Map();
+let catalogPreviewBusy=false;
+function scheduleCatalogPreview(img,path){
+ if(!img||!path)return;
+ if(catalogPreviewCache.has(path)){img.src=catalogPreviewCache.get(path);return;}
+ if(!catalogPreviewQueue.has(path))catalogPreviewQueue.set(path,new Set());
+ catalogPreviewQueue.get(path).add(img);void runCatalogPreviewQueue();
+}
+async function runCatalogPreviewQueue(){
+ if(catalogPreviewBusy)return;catalogPreviewBusy=true;let r=null;
+ try{
+  r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+  r.setSize(300,240,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
+  while(catalogPreviewQueue.size){
+   const [path,images]=catalogPreviewQueue.entries().next().value;
+   let model=null;
+   try{
+    const res=await fetch(path);if(!res.ok)throw Error('HTTP '+res.status);
+    const gltf=await loader.parseAsync(await res.arrayBuffer(),'');model=gltf.scene;
+    const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+    if(box.isEmpty()||!size.toArray().every(Number.isFinite))throw Error('Invalid preview geometry');
+    model.position.sub(center);model.updateMatrixWorld(true);
+    const previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0xf7f7f4);previewScene.add(model);
+    previewScene.add(new THREE.HemisphereLight(0xffffff,0x998d7e,2.7));
+    const key=new THREE.DirectionalLight(0xfff6e8,3.1);key.position.set(4,6,-6);previewScene.add(key);
+    const fillLight=new THREE.DirectionalLight(0xe6efff,1.4);fillLight.position.set(-4,4,5);previewScene.add(fillLight);
+    const m=Math.max(size.x,size.y,size.z),cam=new THREE.OrthographicCamera(-m,m,m*.8,-m*.8,.01,m*20);
+    const direction=path.includes('library-')?new THREE.Vector3(-.7,.48,-1):new THREE.Vector3(1,.65,1);
+    cam.position.copy(direction.normalize().multiplyScalar(m*3));cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
+    const local=new THREE.Box3();for(const x of [-size.x/2,size.x/2])for(const y of [-size.y/2,size.y/2])for(const z of [-size.z/2,size.z/2])local.expandByPoint(new THREE.Vector3(x,y,z).applyMatrix4(cam.matrixWorldInverse));
+    const projected=local.getSize(new THREE.Vector3());const hh=Math.max(projected.y/2,projected.x/2/1.25)*1.16;
+    cam.left=-hh*1.25;cam.right=hh*1.25;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix();
+    r.render(previewScene,cam);const uri=r.domElement.toDataURL('image/png');catalogPreviewCache.set(path,uri);
+    for(const im of images){im.src=uri;im.title='Рендер фактической 3D-модели';}
+    if(typeof renderCart==='function')renderCart();
+   }catch(e){console.error('Catalog preview:',path,e);for(const im of images){im.alt='Не удалось загрузить фото или модель';im.title=String(e.message||e);}}
+   finally{
+    catalogPreviewQueue.delete(path);
+    if(model){const textures=new Set(),materials=new Set(),geometries=new Set();model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat){materials.add(mat);for(const v of Object.values(mat))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
+   }
+  }
+ }catch(e){console.error('Thumbnail renderer',e);catalogPreviewQueue.clear();}
+ finally{r?.dispose();r?.forceContextLoss();catalogPreviewBusy=false;}
+}
+function initFurnitureCatalog(){
+ const meta=catalogFurnitureMeta();
+ for(const [cardId,data] of Object.entries(meta)){
+  const card=document.getElementById(cardId),img=card.querySelector('.table-mini img');
+  if(!img)continue;
+  img.addEventListener('error',()=>{if(!img.dataset.fallback){img.dataset.fallback='true';scheduleCatalogPreview(img,data.model);}});
+  if(img.classList.contains('catalog-model-preview'))scheduleCatalogPreview(img,data.model);
+  else if(img.complete&&!img.naturalWidth)scheduleCatalogPreview(img,data.model);
+ }
+ for(const button of document.querySelectorAll('[data-furniture-group]'))button.addEventListener('click',()=>{
+  const group=button.dataset.furnitureGroup;
+  for(const b of document.querySelectorAll('[data-furniture-group]'))b.setAttribute('aria-pressed',String(b===button));
+  for(const section of document.querySelectorAll('.catalog-group'))section.hidden=group!=='all'&&section.dataset.group!==group;
+ });
+}
+function enrichCatalogCart(items){
+ const meta=Object.values(catalogFurnitureMeta());
+ return items.map(item=>{
+  const m=meta.find(m=>m.id===item.id);if(!m)return item;
+  const cardId=Object.keys(catalogFurnitureMeta()).find(k=>catalogFurnitureMeta()[k].id===item.id);
+  const img=document.getElementById(cardId)?.querySelector('.table-mini img');
+  const photo=img?.getAttribute('src')||catalogPreviewCache.get(m.model)||item.photo;
+  return {...item,photo,url:item.id==='rain-116'?'https://market.yandex.ru/card/'+rainVariants[rainVariant].sku:m.url,amount:m.price,priceNote:m.note};
+ });
+}
+
 function cartItemsSelected(){
  const chosen=rugEnabled?[{id:'rug-'+rugKind,qty:1,category:'Ковёр',...rugVariants[rugKind]}]:[];
  if(tableEnabled)chosen.push({id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
@@ -2735,7 +2844,7 @@ function cartItemsSelected(){
  if(blindEnabled){const v=blindVariants[blindVariant];chosen.push({id:'decoo-858-v4',qty:1,category:'Окно',title:v.name+' · жалюзи 50 мм',sku:v.sku+(v.tone?' · проба цвета':' · по проёму'),amount:null,photo:v.photo||null,url:v.url});}
  if(libraryEnabled)chosen.push({id:'library-v6',qty:1,category:'Библиотека',title:'Библиотека V6 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
  if(library5Enabled)chosen.push({id:'library-v5',qty:1,category:'Библиотека',title:'Библиотека V5 · '+library5Finishes[library5Finish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
- return chosen;
+ return enrichCatalogCart(chosen);
 }
 function renderCart(){
  const items=cartItemsSelected();
@@ -2757,7 +2866,7 @@ function renderCart(){
   const body=document.createElement('div');row.appendChild(body);
   const name=document.createElement('strong');name.textContent=item.title;body.appendChild(name);
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
-  const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';body.appendChild(price);
+  const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена уточняется';if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
   const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v5'?setLibrary5Enabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
@@ -2907,7 +3016,7 @@ function hitObjectShop(clientX,clientY){
  const selected=new Map(cartItemsSelected().map(item=>[item.id,item]));
  const candidates=[
   ['table-01-v4',table],['stologram-custom-v1',stologram],['oskar-v1',oskar],
-  ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],
+  ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],['rain-116',rain],['library-v6',library],['library-v5',library5],['decoo-858-v4',blind],
   ['rug-'+rugKind,rug]
  ];
  let nearest=null;
@@ -2925,6 +3034,7 @@ function showObjectShop(result,x,y){
  if(objectShopCurrentId!==id){
   objectShopPhoto.src=item.photo;
   objectShopPhoto.alt=item.title||item.category||'Предмет';
+  document.getElementById('objectShopName').textContent=item.title||item.category||'Предмет';
   objectShopPrice.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';
   const external=/^https?:\/\//i.test(item.url);
   objectShopLink.href=item.url;
@@ -2976,5 +3086,6 @@ function animate(){
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
  updateMovement(dt);controls.update();renderer.render(scene,camera);
 }
+initFurnitureCatalog();
 animate();
 </script></body></html>

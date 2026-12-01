@@ -326,6 +326,17 @@ def build() -> None:
     desk_dest.parent.mkdir(parents=True, exist_ok=True)
     desk_dest.write_bytes(desk_bytes)
     print(f"Published Stologram custom preview: {len(desk_bytes)} bytes")
+    # Publish existing RAIN asset and consolidated Fillis GLB for the actual catalog thumbnail renderer.
+    rain_src = ROOT / "assets" / "rain-116" / "rain.glb"
+    rain_bytes = rain_src.read_bytes()
+    if rain_bytes[:4] != b"glTF" or struct.unpack_from("<II", rain_bytes, 4) != (2, len(rain_bytes)):
+        raise ValueError("RAIN GLB header invalid")
+    rain_dest = OUT / "assets" / "rain-116"
+    rain_dest.mkdir(parents=True, exist_ok=True)
+    (rain_dest / "rain.glb").write_bytes(rain_bytes)
+    shutil.copyfile(rain_src.parent / "product.json", rain_dest / "product.json")
+    (OUT / "assets" / "fillis-v4" / "fillis-v4.glb").write_bytes(fillis)
+    print(f"Published RAIN GLB: {len(rain_bytes)} bytes; SHA256 {hashlib.sha256(rain_bytes).hexdigest()}")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
