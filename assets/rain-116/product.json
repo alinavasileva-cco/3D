@@ -1,0 +1,282 @@
+{
+  "product_id": "4473845085",
+  "dimensions_m": [
+    1.16,
+    0.54,
+    0.82
+  ],
+  "status": "prototype; photo-derived upholstery, final photographic QA incomplete",
+  "source_url": "https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085",
+  "variants": [
+    {
+      "name": "Горчичный",
+      "sku": "4473845085",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/11910286/2a000001922e2ad54a2b415595e79931d086/orig",
+      "sample_rgb": [
+        0.65882,
+        0.58039,
+        0.2
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.24,
+        0.174,
+        0.003
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Белый",
+      "sku": "4473854728",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/4561793/2a000001922e2aafbc5c73635db0037ef83c/orig",
+      "sample_rgb": [
+        0.80784,
+        0.79608,
+        0.76863
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.419697,
+        0.406099,
+        0.375371
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Изумрудный",
+      "sku": "4473858735",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/4291905/2a000001922e2aeec17427fa6c1f8f128163/orig",
+      "sample_rgb": [
+        0.12941,
+        0.22353,
+        0.17255
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.010342,
+        0.027822,
+        0.017127
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Коричневый",
+      "sku": "4473854730",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/7452703/2a000001922e2ad549bfa639d02c2d45bb60/orig",
+      "sample_rgb": [
+        0.4902,
+        0.42353,
+        0.36863
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.139456,
+        0.101973,
+        0.076115
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Красный",
+      "sku": "4473870377",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/4453979/2a000001922e2aeec1b1f9b3154eea5cf045/orig",
+      "sample_rgb": [
+        0.59216,
+        0.14902,
+        0.17255
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.210441,
+        0.01318,
+        0.017127
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Пыльная роза",
+      "sku": "4473850864",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/7396071/2a000001922e2aafbd3caa0b351efc43360e/orig",
+      "sample_rgb": [
+        0.55294,
+        0.46667,
+        0.47843
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.181121,
+        0.125445,
+        0.132339
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Салатовый",
+      "sku": "4473908485",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/3912211/2a000001922e2ad69a7a52b9853c08d1f3c9/orig",
+      "sample_rgb": [
+        0.4902,
+        0.54902,
+        0.14902
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.139456,
+        0.178331,
+        0.01318
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Серый",
+      "sku": "4473879701",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/12279676/2a000001922e2ad5451e90976c014ecd0cdd/orig",
+      "sample_rgb": [
+        0.42745,
+        0.43137,
+        0.43137
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.103989,
+        0.106029,
+        0.106029
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Синий",
+      "sku": "4473880982",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/4936002/2a000001922e2aafb881b924c5b9548561d4/orig",
+      "sample_rgb": [
+        0.16471,
+        0.41961,
+        0.49804
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.015745,
+        0.09998,
+        0.144317
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Сиреневый",
+      "sku": "4473850865",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/5151028/2a000001922e2aafbeaf20dec9035fc537dc/orig",
+      "sample_rgb": [
+        0.59608,
+        0.46667,
+        0.58039
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.213514,
+        0.125445,
+        0.201372
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Фиолетовый",
+      "sku": "4473849729",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/6342941/2a000001922e2ad548191436a18d4f0d42eb/orig",
+      "sample_rgb": [
+        0.22353,
+        0.0902,
+        0.18039
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.027822,
+        0.005827,
+        0.018578
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Чёрный",
+      "sku": "103536716486",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/6237625/2a0000019228efb1616bfe5101b6dbdade2d/orig",
+      "sample_rgb": [
+        0.14902,
+        0.14902,
+        0.14118
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.01318,
+        0.01318,
+        0.011997
+      ],
+      "material": "velour",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Экокожа белая",
+      "sku": "4473862188",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/1526692/2a000001922e2ad54876b69597cc9c1a83c8/orig",
+      "sample_rgb": [
+        0.78431,
+        0.78039,
+        0.76078
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.392751,
+        0.388362,
+        0.366841
+      ],
+      "material": "eco-leather",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Экокожа серая",
+      "sku": "4473854727",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/1574389/2a000001922e2aafba9004e9601cca5a72ea/orig",
+      "sample_rgb": [
+        0.58824,
+        0.61176,
+        0.58824
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.207395,
+        0.226063,
+        0.207395
+      ],
+      "material": "eco-leather",
+      "color_status": "photo-derived approximation"
+    },
+    {
+      "name": "Экокожа красная",
+      "sku": "4473845086",
+      "photo": "https://avatars.mds.yandex.net/get-mpic/5221929/2a000001922e2aeec1eef1d2d88c22327325/orig",
+      "sample_rgb": [
+        0.65882,
+        0.19216,
+        0.19216
+      ],
+      "sample_status": "photo pixel estimate, not calibrated",
+      "linear_base_color": [
+        0.266266,
+        0.020886,
+        0.020886
+      ],
+      "material": "eco-leather",
+      "color_status": "photo-derived approximation"
+    }
+  ]
+}

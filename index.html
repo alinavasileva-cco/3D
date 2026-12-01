@@ -340,6 +340,16 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  </details>
 </div>
 
+<div class="furniture-preview table-card" id="rainCard" aria-label="Диван RAIN, 116 см">
+ <div class="table-mini"><a href="https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085" target="_blank" rel="noopener noreferrer"><img id="rainOriginal" src="https://avatars.mds.yandex.net/get-mpic/11910286/2a000001922e2ad54a2b415595e79931d086/orig" alt="Оригинал RAIN" loading="lazy"></a><div><strong>RAIN · Salon Tron</strong><span class="table-price-missing">Пробная версия · цена не подтверждена</span><small>Ш116 × Г54 × В82 см</small></div></div>
+ <label class="rug-check"><input id="rainVisible" type="checkbox" aria-label="Поставить диван RAIN в комнату"><span>Поставить диван RAIN в кабинет</span></label>
+ <details class="catalog-details" open><summary>Настройки дивана</summary>
+ <label for="rainColor" style="display:block;font-size:12px;padding:8px 0 4px">Обивка · 15 найденных вариантов</label>
+ <select id="rainColor" style="width:100%;padding:9px;background:#252b2d;color:#fff;border:1px solid #ffffff47;border-radius:8px;font:inherit"><option value="0">Горчичный · велюр</option><option value="1">Белый · велюр</option><option value="2">Изумрудный · велюр</option><option value="3">Коричневый · велюр</option><option value="4">Красный · велюр</option><option value="5">Пыльная роза · велюр</option><option value="6">Салатовый · велюр</option><option value="7">Серый · велюр</option><option value="8">Синий · велюр</option><option value="9">Сиреневый · велюр</option><option value="10">Фиолетовый · велюр</option><option value="11">Чёрный · велюр</option><option value="12">Экокожа белая</option><option value="13">Экокожа серая</option><option value="14">Экокожа красная</option></select>
+ <div class="table-controls"><button id="rainRotateLeft45" type="button" disabled>↶45°</button><button id="rainRotateRight45" type="button" disabled>↷45°</button><button id="rainRotateLeft90" type="button" disabled>↶90°</button><button id="rainRotateRight90" type="button" disabled>↷90°</button><button id="rainTop" type="button" disabled>Вид сверху</button><button id="rainReset" type="button" disabled>Сбросить положение</button></div>
+ <div id="rainMessage" role="status" aria-live="polite">Диван выключен. Цвета приблизительно восстановлены по фотографиям.</div>
+ </details>
+</div>
 <div class="furniture-preview table-card" id="libraryCard" aria-label="Библиотека по чертежу № 44">
  <div class="table-mini"><div class="table-mini-placeholder">3D</div><div><strong>Библиотека · V6</strong><span class="table-price-missing">Индивидуальный заказ · цена не подтверждена</span><small>6 фасадов · 4 непрерывные полки · отгиб 442,5 мм</small></div></div>
  <label class="rug-check"><input id="libraryVisible" type="checkbox"><span>Поставить библиотеку в кабинет</span></label>
@@ -1088,7 +1098,8 @@ function storyzFits(x,z,a){
   [oskar,oskarHalfWidth,oskarHalfDepth],
   [neptun,neptunHalfWidth,neptunHalfDepth],
   [fillis,fillisHalfWidth,fillisHalfDepth],
-  [smeg,smegHalfWidth,smegHalfDepth]
+  [smeg,smegHalfWidth,smegHalfDepth],
+  [rain,rainHalfWidth,rainHalfDepth]
  ];
  for(const [item,hw,hd] of other){
   if(item?.visible&&desksOverlap({x,z,a,w:storyzHalfWidth,d:storyzHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
@@ -1241,6 +1252,208 @@ document.getElementById('storyzReset').addEventListener('click',()=>{
 
 
 
+/* RAIN prototype; independent model, dimensions verified; color photo-derived. */
+const rainStorage='cabinet1_rain_placement_v1';
+const rainDefault={x:2.87,z:2.10,a:-Math.PI/2};
+let rain=null,rainEnabled=false,rainLoading=null,rainDragging=null;
+let rainHalfWidth=.58,rainHalfDepth=.27,rainFloorY=0;
+let rainPlacement={...rainDefault};
+let rainVariant=0;
+const rainVariants=[{"name":"Горчичный","sku":"4473845085","photo":"https://avatars.mds.yandex.net/get-mpic/11910286/2a000001922e2ad54a2b415595e79931d086/orig","color":[0.24,0.174,0.003],"leather":false},{"name":"Белый","sku":"4473854728","photo":"https://avatars.mds.yandex.net/get-mpic/4561793/2a000001922e2aafbc5c73635db0037ef83c/orig","color":[0.419697,0.406099,0.375371],"leather":false},{"name":"Изумрудный","sku":"4473858735","photo":"https://avatars.mds.yandex.net/get-mpic/4291905/2a000001922e2aeec17427fa6c1f8f128163/orig","color":[0.010342,0.027822,0.017127],"leather":false},{"name":"Коричневый","sku":"4473854730","photo":"https://avatars.mds.yandex.net/get-mpic/7452703/2a000001922e2ad549bfa639d02c2d45bb60/orig","color":[0.139456,0.101973,0.076115],"leather":false},{"name":"Красный","sku":"4473870377","photo":"https://avatars.mds.yandex.net/get-mpic/4453979/2a000001922e2aeec1b1f9b3154eea5cf045/orig","color":[0.210441,0.01318,0.017127],"leather":false},{"name":"Пыльная роза","sku":"4473850864","photo":"https://avatars.mds.yandex.net/get-mpic/7396071/2a000001922e2aafbd3caa0b351efc43360e/orig","color":[0.181121,0.125445,0.132339],"leather":false},{"name":"Салатовый","sku":"4473908485","photo":"https://avatars.mds.yandex.net/get-mpic/3912211/2a000001922e2ad69a7a52b9853c08d1f3c9/orig","color":[0.139456,0.178331,0.01318],"leather":false},{"name":"Серый","sku":"4473879701","photo":"https://avatars.mds.yandex.net/get-mpic/12279676/2a000001922e2ad5451e90976c014ecd0cdd/orig","color":[0.103989,0.106029,0.106029],"leather":false},{"name":"Синий","sku":"4473880982","photo":"https://avatars.mds.yandex.net/get-mpic/4936002/2a000001922e2aafb881b924c5b9548561d4/orig","color":[0.015745,0.09998,0.144317],"leather":false},{"name":"Сиреневый","sku":"4473850865","photo":"https://avatars.mds.yandex.net/get-mpic/5151028/2a000001922e2aafbeaf20dec9035fc537dc/orig","color":[0.213514,0.125445,0.201372],"leather":false},{"name":"Фиолетовый","sku":"4473849729","photo":"https://avatars.mds.yandex.net/get-mpic/6342941/2a000001922e2ad548191436a18d4f0d42eb/orig","color":[0.027822,0.005827,0.018578],"leather":false},{"name":"Чёрный","sku":"103536716486","photo":"https://avatars.mds.yandex.net/get-mpic/6237625/2a0000019228efb1616bfe5101b6dbdade2d/orig","color":[0.01318,0.01318,0.011997],"leather":false},{"name":"Экокожа белая","sku":"4473862188","photo":"https://avatars.mds.yandex.net/get-mpic/1526692/2a000001922e2ad54876b69597cc9c1a83c8/orig","color":[0.392751,0.388362,0.366841],"leather":true},{"name":"Экокожа серая","sku":"4473854727","photo":"https://avatars.mds.yandex.net/get-mpic/1574389/2a000001922e2aafba9004e9601cca5a72ea/orig","color":[0.207395,0.226063,0.207395],"leather":true},{"name":"Экокожа красная","sku":"4473845086","photo":"https://avatars.mds.yandex.net/get-mpic/5221929/2a000001922e2aeec1eef1d2d88c22327325/orig","color":[0.266266,0.020886,0.020886],"leather":true}];
+const rainRay=new THREE.Raycaster(),rainMouse=new THREE.Vector2();
+const rainPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),rainPoint=new THREE.Vector3();
+function rainMessage(s){document.getElementById('rainMessage').textContent=s}
+function saveRain(){try{localStorage.setItem(rainStorage,JSON.stringify({enabled:rainEnabled,variant:rainVariant,...rainPlacement}))}catch(e){}}
+function rainFits(x,z,a){
+ const co=Math.cos(a),si=Math.sin(a);
+ for(const dx of [-rainHalfWidth,rainHalfWidth])for(const dz of [-rainHalfDepth,rainHalfDepth]){
+  const px=x+dx*co+dz*si,pz=z-dx*si+dz*co;
+  if(px<.10||px>3.25||pz<.12||pz>4.55||(pz>2.91&&px<.69))return false;
+ }
+ const other=[
+  [table,tableHalfWidth,tableHalfDepth],
+  [preppy,preppyHalfWidth,preppyHalfDepth],
+  [oskar,oskarHalfWidth,oskarHalfDepth],
+  [neptun,neptunHalfWidth,neptunHalfDepth],
+  [fillis,fillisHalfWidth,fillisHalfDepth],
+  [smeg,smegHalfWidth,smegHalfDepth],
+  [storyz,storyzHalfWidth,storyzHalfDepth],
+  [stologram,stologramHalfWidth,stologramHalfDepth]
+ ];
+ for(const [item,hw,hd] of other){
+  if(item?.visible&&desksOverlap({x,z,a,w:rainHalfWidth,d:rainHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
+ }
+ if(library?.visible||library5?.visible){
+  const b=new THREE.Box3().setFromObject(library?.visible?library:library5),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
+  if(desksOverlap({x,z,a,w:rainHalfWidth,d:rainHalfDepth},{x:c.x,z:c.z,a:0,w:z0.x/2,d:z0.z/2}))return false;
+ }
+ return true;
+}
+function placeRain(x,z,a,persist=true){
+ if(!rain||!rainFits(x,z,a))return false;
+ rain.position.set(x,rainFloorY+.005,z);rain.rotation.y=a;
+ rainPlacement={x,z,a};
+ rainMessage('RAIN · X: '+x.toFixed(2)+' м · Z: '+z.toFixed(2)+' м · угол: '+Math.round(THREE.MathUtils.radToDeg(a))+'°');
+ if(persist)saveRain();
+ return true;
+}
+function syncRain(){
+ const ready=Boolean(rain&&rainEnabled&&rain.visible);
+ for(const id of ['rainRotateLeft45','rainRotateRight45','rainRotateLeft90','rainRotateRight90','rainTop','rainReset'])document.getElementById(id).disabled=!ready;
+ document.getElementById('rainVisible').checked=rainEnabled;
+ document.getElementById('rainColor').value=String(rainVariant);
+ document.getElementById('rainOriginal').src=rainVariants[rainVariant].photo;
+}
+function findRainPlace(){
+ const variants=[rainPlacement,rainDefault,{x:2.94,z:1.45,a:-Math.PI/2},{x:2.94,z:2.70,a:-Math.PI/2},{x:1.65,z:.43,a:0}];
+ for(const p of variants){if(placeRain(p.x,p.z,p.a,false))return true;}
+ for(const a of [-Math.PI/2,0,Math.PI/2,Math.PI])for(let z=3.8;z>=.7;z-=.24)for(let x=2.9;x>=.9;x-=.23)if(placeRain(x,z,a,false))return true;
+ return false;
+}
+async function loadRain(){
+ if(rain){rain.visible=rainEnabled;syncRain();return}
+ if(rainLoading)return rainLoading;
+ rainMessage('Загрузка 3D-модели RAIN Salon Tron…');
+ rainLoading=(async()=>{
+  try{
+   const res=await fetch('assets/rain-116/rain.glb');
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const bytes=await res.arrayBuffer();
+   if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
+   const gltf=await loader.parseAsync(bytes,'');
+   const box=new THREE.Box3().setFromObject(gltf.scene);
+   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+   if(box.isEmpty()||![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>0))throw new Error('Некорректная геометрия RAIN');
+   if(Math.abs(size.x-1.16)>.001||Math.abs(size.y-.82)>.001||Math.abs(size.z-.54)>.001)throw new Error('Размеры STORYZ отличаются от согласованной модели');
+   const group=new THREE.Group();group.name='RAIN | Salon Tron';
+   gltf.scene.position.set(-center.x,-box.min.y,-center.z);
+   gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   group.add(gltf.scene);
+   rainHalfWidth=size.x/2;rainHalfDepth=size.z/2;
+   rain=group;
+   applyRainVariant();
+   const floorHits=new THREE.Raycaster(new THREE.Vector3(rainPlacement.x,6,rainPlacement.z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);
+   rainFloorY=floorHits[0]?.point.y??0;
+   scene.add(rain);
+   rain.visible=rainEnabled;
+   if(!findRainPlace())throw new Error('В комнате нет свободного места для дивана. Убери или передвинь соседнюю мебель.');
+   rain.visible=rainEnabled;
+   syncRain();saveRain();
+   if(!rainEnabled)rainMessage('RAIN выключен. Положение сохранено.');
+  }catch(error){
+   console.error('RAIN load failed',error);
+   if(rain){scene.remove(rain);rain=null}
+   rainEnabled=false;syncRain();saveRain();renderCart();
+   rainMessage('Не удалось установить диван: '+String(error.message||error));
+  }
+ })().finally(()=>{rainLoading=null;});
+ return rainLoading;
+}
+function setRainEnabled(yes){
+ rainEnabled=Boolean(yes);
+ if(!rainEnabled&&rainDragging){rainDragging=null;controls.enabled=true;canvas.style.cursor=''}
+ if(rain)rain.visible=rainEnabled;
+ if(rainEnabled){
+  if(rain){
+   if(!findRainPlace()){rainEnabled=false;rain.visible=false;rainMessage('Свободного места нет. Перемести другую мебель.')}
+  }else if(room)void loadRain();
+  else rainMessage('Диван появится после загрузки комнаты.');
+ }else rainMessage('Диван убран из комнаты. Положение сохранено.');
+ syncRain();saveRain();renderCart();
+}
+function rainPointer(e){
+ const bounds=canvas.getBoundingClientRect();
+ rainMouse.set((e.clientX-bounds.left)/bounds.width*2-1,1-(e.clientY-bounds.top)/bounds.height*2);
+ rainRay.setFromCamera(rainMouse,camera);
+}
+function endRainDrag(e){
+ if(!rainDragging||rainDragging.pointerId!==e.pointerId)return;
+ e.stopImmediatePropagation();rainDragging=null;controls.enabled=true;canvas.style.cursor='';saveRain();
+ try{canvas.releasePointerCapture(e.pointerId)}catch(error){}
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!rain?.visible||e.button!==0)return;
+ rainPointer(e);
+ if(!rainRay.intersectObject(rain,true).length)return;
+ e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;
+ rainPlane.constant=-(rainFloorY+.005);
+ const hit=rainRay.ray.intersectPlane(rainPlane,rainPoint);
+ rainDragging={pointerId:e.pointerId,dx:hit?rain.position.x-hit.x:0,dz:hit?rain.position.z-hit.z:0};
+ canvas.style.cursor='grabbing';
+ try{canvas.setPointerCapture(e.pointerId)}catch(error){}
+},true);
+canvas.addEventListener('pointermove',e=>{
+ if(rainDragging&&rainDragging.pointerId===e.pointerId){
+  e.preventDefault();e.stopImmediatePropagation();rainPointer(e);
+  const hit=rainRay.ray.intersectPlane(rainPlane,rainPoint);
+  if(!hit)return;
+  const x=hit.x+rainDragging.dx,z=hit.z+rainDragging.dz,a=rain.rotation.y;
+  if(!placeRain(x,z,a,false))
+   if(!placeRain(x,rain.position.z,a,false))placeRain(rain.position.x,z,a,false);
+  return;
+ }
+},true);
+canvas.addEventListener('pointerup',endRainDrag,true);
+canvas.addEventListener('pointercancel',endRainDrag,true);
+try{
+ const saved=JSON.parse(localStorage.getItem(rainStorage));
+ if(saved&&typeof saved==='object'){
+  rainEnabled=saved.enabled===true;
+  if(Number.isInteger(saved.variant)&&rainVariants[saved.variant])rainVariant=saved.variant;
+  if([saved.x,saved.z,saved.a].every(Number.isFinite))rainPlacement={x:saved.x,z:saved.z,a:saved.a};
+ }
+}catch(e){}
+if(new URLSearchParams(location.search).get('rain')==='1')rainEnabled=true;
+function applyRainVariant(){
+ const v=rainVariants[rainVariant];if(!v)return;
+ const done=new Set();
+ rain?.traverse(o=>{if(!o.isMesh)return;
+  for(const m of (Array.isArray(o.material)?o.material:[o.material])){
+   if(!m||done.has(m)||!/RAIN.*(?:Velour|seam shadow)/i.test(m.name))continue;done.add(m);
+   const seam=/seam/i.test(m.name),factor=seam ? .62 : 1;
+   m.color.setRGB(...v.color.map(c=>c*factor));
+   if(!('rainNormal' in m.userData))m.userData.rainNormal=m.normalMap;
+   m.normalMap=v.leather?null:m.userData.rainNormal;
+   m.roughness=v.leather ? .48 : .79;
+   if('sheen' in m){m.sheen=v.leather ? 0 : .06;if(m.sheenColor)m.sheenColor.setRGB(...v.color);}
+   m.needsUpdate=true;
+  }
+ });
+ document.getElementById('rainColor').value=String(rainVariant);
+ document.getElementById('rainOriginal').src=v.photo;
+}
+syncRain();
+document.getElementById('rainColor').addEventListener('change',e=>{const n=Number(e.target.value);if(rainVariants[n]){rainVariant=n;applyRainVariant();saveRain();renderCart();}});
+document.getElementById('rainVisible').addEventListener('change',e=>setRainEnabled(e.target.checked));
+document.getElementById('rainTop').addEventListener('click',()=>setView('top'));
+function rotateRain(degrees){
+ if(!rain?.visible)return;
+ const a=THREE.MathUtils.euclideanModulo(rain.rotation.y+THREE.MathUtils.degToRad(degrees),Math.PI*2);
+ const x=rain.position.x,z=rain.position.z;
+ if(placeRain(x,z,a))return;
+ for(let radius=.05;radius<=1.3;radius+=.05){
+  const count=Math.max(16,Math.ceil(2*Math.PI*radius/.07));
+  for(let i=0;i<count;i++){
+   const x1=x+radius*Math.cos(2*Math.PI*i/count),z1=z+radius*Math.sin(2*Math.PI*i/count);
+   if(placeRain(x1,z1,a)){
+    rainMessage('Повернут на '+Math.abs(degrees)+'° и сдвинут для сохранения прохода.');
+    return;
+   }
+  }
+ }
+ rainMessage('Недостаточно свободного места для поворота. Передвинь другую мебель.');
+}
+document.getElementById('rainRotateLeft45').addEventListener('click',()=>rotateRain(-45));
+document.getElementById('rainRotateRight45').addEventListener('click',()=>rotateRain(45));
+document.getElementById('rainRotateLeft90').addEventListener('click',()=>rotateRain(-90));
+document.getElementById('rainRotateRight90').addEventListener('click',()=>rotateRain(90));
+document.getElementById('rainReset').addEventListener('click',()=>{
+ if(!rain)return;
+ if(!placeRain(rainDefault.x,rainDefault.z,rainDefault.a))rainMessage('Место занято. Убери соседнюю мебель.');
+});
+
+
+
 /* SMEG FAB5LOR6 V15 | independent catalog item, no changes to the approved room GLB. */
 const smegStorage='cabinet1_smeg_fab5lor6_v14_placement_v1';
 const smegDefault={x:2.84,z:3.88,a:0};
@@ -1268,6 +1481,7 @@ function smegFits(x,z,a){
   if(item?.visible&&desksOverlap({x,z,a,w:smegHalfWidth,d:smegHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
  }
  if(storyz?.visible&&desksOverlap({x,z,a,w:smegHalfWidth,d:smegHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ if(rain?.visible&&desksOverlap({x,z,a,w:smegHalfWidth,d:smegHalfDepth},{x:rain.position.x,z:rain.position.z,a:rain.rotation.y,w:rainHalfWidth,d:rainHalfDepth}))return false;
  return true;
 }
 function placeSmeg(x,z,a,persist=true){
@@ -1454,6 +1668,7 @@ function tableFits(x,z,a){
  if(fillis?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ if(rain?.visible&&desksOverlap({x,z,a,w:tableHalfWidth,d:tableHalfDepth},{x:rain.position.x,z:rain.position.z,a:rain.rotation.y,w:rainHalfWidth,d:rainHalfDepth}))return false;
  return true;
 }
 function placeTable(x,z,a,persist=true){
@@ -1647,6 +1862,7 @@ function stologramFits(x,z,a){
  if(fillis?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ if(rain?.visible&&desksOverlap({x,z,a,w:stologramHalfWidth,d:stologramHalfDepth},{x:rain.position.x,z:rain.position.z,a:rain.rotation.y,w:rainHalfWidth,d:rainHalfDepth}))return false;
  return true;
 }
 function placeStologram(x,z,a,persist=true){
@@ -1848,6 +2064,7 @@ function oskarFits(x,z,a){
  if(fillis?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ if(rain?.visible&&desksOverlap({x,z,a,w:oskarHalfWidth,d:oskarHalfDepth},{x:rain.position.x,z:rain.position.z,a:rain.rotation.y,w:rainHalfWidth,d:rainHalfDepth}))return false;
  return true;
 }
 function placeOskar(x,z,a,store=true){
@@ -2029,6 +2246,7 @@ function neptunFits(x,z,a){
  if(fillis?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:fillis.position.x,z:fillis.position.z,a:fillis.rotation.y,w:fillisHalfWidth,d:fillisHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ if(rain?.visible&&desksOverlap({x,z,a,w:neptunHalfWidth,d:neptunHalfDepth},{x:rain.position.x,z:rain.position.z,a:rain.rotation.y,w:rainHalfWidth,d:rainHalfDepth}))return false;
  return true;
 }
 function placeNeptun(x,z,a,store=true){
@@ -2210,6 +2428,7 @@ function fillisFits(x,z,a){
  if(neptun?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:neptun.position.x,z:neptun.position.z,a:neptun.rotation.y,w:neptunHalfWidth,d:neptunHalfDepth}))return false;
  if(smeg?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:smeg.position.x,z:smeg.position.z,a:smeg.rotation.y,w:smegHalfWidth,d:smegHalfDepth}))return false;
  if(storyz?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:storyz.position.x,z:storyz.position.z,a:storyz.rotation.y,w:storyzHalfWidth,d:storyzHalfDepth}))return false;
+ if(rain?.visible&&desksOverlap({x,z,a,w:fillisHalfWidth,d:fillisHalfDepth},{x:rain.position.x,z:rain.position.z,a:rain.rotation.y,w:rainHalfWidth,d:rainHalfDepth}))return false;
  return true;
 }
 function placeFillis(x,z,a,store=true){
@@ -2511,6 +2730,7 @@ function cartItemsSelected(){
  if(neptunEnabled)chosen.push({id:'neptun-v2',qty:1,category:'Стол',title:'Нептун · OGOGO V2',sku:'1001723 · 54 × 47 × 50 см',amount:49900,photo:'neptun-original.webp',url:'https://ogogo.ru/goods/sa_zsnepg/'});
   if(fillisEnabled)chosen.push({id:'fillis-v4',qty:1,category:'Стол',title:'Fillis Olive · Divan.ru V4',sku:'301131 · 80 × 45 × 45 см',amount:null,photo:"https://cdn0.divan.ru/img/v1/rCMYPCJdj1_JOLB1NwjU7LvGftbiqv-EMzvuQS_2t_Y/t%3A0%3A%3A0%3A0/pd%3A123%3A160%3A123%3A160/rs%3Afit%3A948%3A594%3A0%3A1%3Ace%3A0%3A0/g%3Ace%3A0%3A0/bg%3Af5f3f1/q%3A85/czM6Ly9kaXZhbi9wcm9kdWN0LzU4OTc4ODMucG5n.jpg",url:"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive"});
  if(storyzEnabled)chosen.push({id:'storyz-bs3',qty:1,category:'Комод',title:'STORYZ BS3 · The Studio · орех',sku:'BS3 · Ш94 × Г48 × В96 см',amount:null,photo:'assets/storyz-bs3/original.webp',url:'https://market.yandex.ru/cc/BhAzmU'});
+ if(rainEnabled)chosen.push({id:'rain-116',qty:1,category:'Диван',title:'RAIN · '+rainVariants[rainVariant].name,sku:rainVariants[rainVariant].sku+' · Ш116 × Г54 × В82 см',amount:null,photo:rainVariants[rainVariant].photo,url:'https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085'});
  if(smegEnabled)chosen.push({id:'smeg-fab5lor6-v15',qty:1,category:'Минибар',title:'SMEG FAB5LOR6 · оранжевый минибар',sku:'FAB5LOR6 · 40,4 × 50 × 72,5 см · тест V15',amount:null,photo:'assets/smeg-v14/original.jpg',url:'https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/'});
  if(blindEnabled){const v=blindVariants[blindVariant];chosen.push({id:'decoo-858-v4',qty:1,category:'Окно',title:v.name+' · жалюзи 50 мм',sku:v.sku+(v.tone?' · проба цвета':' · по проёму'),amount:null,photo:v.photo||null,url:v.url});}
  if(libraryEnabled)chosen.push({id:'library-v6',qty:1,category:'Библиотека',title:'Библиотека V6 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
@@ -2539,7 +2759,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v5'?setLibrary5Enabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id==='library-v5'?setLibrary5Enabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;
@@ -2554,7 +2774,7 @@ document.getElementById('openCart').addEventListener('click',openCart);
 document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
-document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setBlindEnabled(false);setLibraryEnabled(false);setLibrary5Enabled(false)});
+document.getElementById('clearCart').addEventListener('click',()=>{setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setRainEnabled(false);setBlindEnabled(false);setLibraryEnabled(false);setLibrary5Enabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
 for(const tab of document.querySelectorAll('[data-catalog-tab]')){
@@ -2652,6 +2872,8 @@ loadRoom().then(gltf=>{
   const pending=[tableLoading,oskarLoading,neptunLoading,fillisLoading,smegLoading,libraryLoading,library5Loading].filter(Boolean);
   void Promise.allSettled(pending).then(()=>{if(storyzEnabled)void loadStoryz();});
  }
+ if(rainEnabled){const pending=[tableLoading,oskarLoading,neptunLoading,fillisLoading,smegLoading,libraryLoading,library5Loading,storyzLoading].filter(Boolean);void Promise.allSettled(pending).then(()=>{if(rainEnabled)void loadRain();});}
+ if(new URLSearchParams(location.search).get('rain')==='1')document.getElementById('tabFurniture').click();
  if(new URLSearchParams(location.search).get('storyz')==='1')document.getElementById('tabFurniture').click();
  if(new URLSearchParams(location.search).get('window')==='1'){document.getElementById('tabWindow').click();setView('center',true);}
  const qs=new URLSearchParams(location.search);
@@ -2715,7 +2937,7 @@ function showObjectShop(result,x,y){
  objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
 }
 function anyFurnitureDragging(){
- return Boolean(stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||dragRug);
+ return Boolean(stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||rainDragging||dragRug);
 }
 document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;
