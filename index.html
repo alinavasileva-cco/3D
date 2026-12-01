@@ -455,11 +455,10 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  <button type="button" data-library-finish="dark" aria-pressed="false" style="border-left:9px solid #513423">Тёмный орех</button>
  <button type="button" data-library-finish="amber" aria-pressed="true" style="border-left:9px solid #b58a59">Янтарный дуб</button>
  <button type="button" data-library-finish="light" aria-pressed="false" style="border-left:9px solid #d9b88b">Светлый дуб</button>
- <button type="button" data-library-finish="table" aria-pressed="false" style="border-left:9px solid #a56d3e">Под стол EUREKA</button>
  </div>
  <div class="table-controls"><button id="libraryTop" type="button" hidden>Вид сверху</button></div>
  <div id="libraryMessage" role="status" aria-live="polite">Библиотека не установлена.</div>
- <p>Три оттенка EGGER H1180 ST37 и четвёртая отделка из PBR-текстур основного стола EUREKA. Чёрный металл не меняется.</p>
+ <p>Три оттенка EGGER H1180 ST37. Чёрный металл не меняется.</p>
  </div><div class="catalog-settings-content" data-settings-panel="storyzCard" hidden>
  <p>Согласованная модель. Перемещай мышью или пальцем. Поворот на 45° и 90°. Положение сохраняется.</p>
  <div class="table-controls"><button id="storyzRotateLeft45" type="button" disabled>↶45°</button><button id="storyzRotateRight45" type="button" disabled>↷45°</button><button id="storyzRotateLeft90" type="button" disabled>↶90°</button><button id="storyzRotateRight90" type="button" disabled>↷90°</button><button id="storyzTop" type="button" disabled>Вид сверху</button><button id="storyzReset" type="button" disabled>Сбросить положение</button></div>
@@ -854,9 +853,8 @@ setView('entrance',true);
 const loader=new GLTFLoader();
 /* Library V6: original GLB geometry, embedded EGGER decor; web normal maps optimized. */
 const libraryStorage='cabinet1_library_v4_finish_v1'; // retain existing saved finish and visibility
-const libraryFinishes={dark:{label:'Тёмный орех',rgb:[.40,.27,.19]},amber:{label:'Янтарный дуб',rgb:[1.03,.90,.72]},light:{label:'Светлый дуб',rgb:[1.35,1.31,1.22]},table:{label:'Под стол EUREKA',rgb:[1,1,1]}};
-let library=null,libraryLoading=null,libraryEnabled=false,libraryFinish='amber',libraryWood=[],libraryTableMaps=null;
-const libraryOriginalMaps=new Map();
+const libraryFinishes={dark:{label:'Тёмный орех',rgb:[.40,.27,.19]},amber:{label:'Янтарный дуб',rgb:[1.03,.90,.72]},light:{label:'Светлый дуб',rgb:[1.35,1.31,1.22]}};
+let library=null,libraryLoading=null,libraryEnabled=false,libraryFinish='amber',libraryWood=[];
 try{const saved=JSON.parse(localStorage.getItem(libraryStorage));if(saved){libraryEnabled=saved.enabled===true;if(Object.hasOwn(libraryFinishes,saved.finish))libraryFinish=saved.finish;}}catch(e){}
 const libraryParams=new URLSearchParams(location.search);
 if(libraryParams.get('library')==='1'||libraryParams.get('layout')==='B')libraryEnabled=true;
@@ -868,8 +866,6 @@ function syncLibrary(){
   const active=b.dataset.libraryFinish===libraryFinish;b.setAttribute('aria-pressed',String(active));b.style.outline=active?'2px solid #a9d5bd':'none';
  }
  for(const m of libraryWood){
-  const old=libraryOriginalMaps.get(m),match=libraryFinish==='table'&&libraryTableMaps;
-  if(old){m.map=match?libraryTableMaps[0]:old.map;m.normalMap=match?libraryTableMaps[1]:old.normalMap;m.roughnessMap=match?libraryTableMaps[2]:old.roughnessMap;m.roughness=match?1:old.roughness;m.normalScale.copy(match?new THREE.Vector2(.28,.28):old.normalScale);m.needsUpdate=true;}
   m.color.setRGB(...libraryFinishes[libraryFinish].rgb);
  }
 }
@@ -891,9 +887,7 @@ async function loadLibrary(){
    const floorHits=new THREE.Raycaster(new THREE.Vector3(1.85,6,4.40),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);
    group.position.set(.605,(floorHits[0]?.point.y??0)-box.min.y,4.671);
    group.name='Библиотека V6 | фиксированная у стены';group.visible=libraryEnabled;
-   const texLoader=new THREE.TextureLoader();
-   libraryTableMaps=await Promise.all(['color','normal','roughness'].map(async(kind,i)=>{const tex=await texLoader.loadAsync('assets/library-v6/table-wood-'+kind+'.jpg');tex.flipY=false;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=i===0?THREE.SRGBColorSpace:THREE.NoColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.needsUpdate=true;return tex;}));
-   libraryWood=[...wood];for(const m of libraryWood)libraryOriginalMaps.set(m,{map:m.map,normalMap:m.normalMap,roughnessMap:m.roughnessMap,roughness:m.roughness,normalScale:m.normalScale.clone()});
+   libraryWood=[...wood];
    library=group;group.visible=libraryEnabled;scene.add(group);syncLibrary();saveLibrary();
    libraryMessage(libraryEnabled?'Установлена · '+libraryFinishes[libraryFinish].label:'Библиотека выключена.');
   }catch(error){console.error('Library V6:',error);libraryEnabled=false;syncLibrary();saveLibrary();renderCart();libraryMessage('Не удалось загрузить библиотеку: '+error.message);}
