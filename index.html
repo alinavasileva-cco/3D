@@ -2536,6 +2536,21 @@ document.getElementById('stologramReset').addEventListener('click',()=>{
 
 
 
+// PREPPY_WALNUT_TONE_20261202: color-only correction; preserve validated V9 GLB geometry and UVs.
+function tunePreppyWalnutV9(root) {
+  const seen = new Set();
+  root.traverse(node => {
+    if (!node.isMesh) return;
+    for (const mat of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (!mat || seen.has(mat)) continue;
+      seen.add(mat);
+      const n = String(mat.name || '').toUpperCase();
+      const f = n.startsWith('PREPPY_V9_WALNUT_VENEER_') ? 0.77
+              : n.startsWith('PREPPY_V9_BEECH_WALNUT_') ? 0.55 : null;
+      if (f !== null && mat.color) { mat.color.multiplyScalar(f); mat.needsUpdate = true; }
+    }
+  });
+}
 /* Preppy iModern 3240 — approved V9 walnut, exact GLB byte sequence from color approval. */
 const preppyStorage = 'cabinet1_preppy_v9_placement_v1';
 const preppyFiles = [
@@ -2617,6 +2632,7 @@ async function loadPreppy() {
       for(const part of parts){combined.set(part,offset);offset+=part.byteLength;}
       if(String.fromCharCode(...combined.subarray(0,4))!=='glTF') throw Error('GLB V9 повреждён');
       const gltf=await loader.parseAsync(combined.buffer,'');
+      tunePreppyWalnutV9(gltf.scene);
       const box=new THREE.Box3().setFromObject(gltf.scene);
       const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
       if(box.isEmpty()||Math.abs(size.x-1.2)>.003||Math.abs(size.y-.76)>.003||Math.abs(size.z-.62)>.003) throw Error('Габариты Preppy V9 не совпали с 120 × 62 × 76 см');
