@@ -412,12 +412,13 @@ def build() -> None:
     (OUT / "assets" / "fillis-v4" / "fillis-v4.glb").write_bytes(fillis)
     print(f"Published RAIN GLB: {len(rain_bytes)} bytes; SHA256 {hashlib.sha256(rain_bytes).hexdigest()}")
     # Dimension corrections from the product-card audit, 2026-12-02.
-    audited_assets = {'ferris.glb': 'b49eff401ba6a1d060c9ba887291d192cc1f70106d5cbf15b36ff3e9aafa50da', 'neptun.glb': '60d84e4e25fec34683bfd35f3e29b0b4c2898b6e3263559bfde440f4c74c9bc8', 'smeg.glb': 'f05d54dc8ff74f297f1a6e2d408c7f43968c7b459737319e75e599aaf7ebfd67'}
+    audited_assets = {'ferris.glb': {'sha256': 'b49eff401ba6a1d060c9ba887291d192cc1f70106d5cbf15b36ff3e9aafa50da', 'parts': ['ferris.part01.bin', 'ferris.part02.bin', 'ferris.part03.bin', 'ferris.part04.bin', 'ferris.part05.bin', 'ferris.part06.bin', 'ferris.part07.bin']}, 'neptun.glb': {'sha256': '60d84e4e25fec34683bfd35f3e29b0b4c2898b6e3263559bfde440f4c74c9bc8', 'parts': ['neptun.part01.bin', 'neptun.part02.bin', 'neptun.part03.bin', 'neptun.part04.bin', 'neptun.part05.bin']}, 'smeg.glb': {'sha256': 'f05d54dc8ff74f297f1a6e2d408c7f43968c7b459737319e75e599aaf7ebfd67', 'parts': ['smeg.part01.bin', 'smeg.part02.bin', 'smeg.part03.bin', 'smeg.part04.bin']}}
     audited_dest = OUT / "assets" / "dimension-audit-20261202"
     audited_dest.mkdir(parents=True, exist_ok=True)
-    for name, expected_hash in audited_assets.items():
-        source = ROOT / "assets" / "dimension-audit-20261202" / name
-        raw = source.read_bytes()
+    for name, spec in audited_assets.items():
+        source = ROOT / "assets" / "dimension-audit-20261202"
+        raw = b"".join((source / part).read_bytes() for part in spec["parts"])
+        expected_hash = spec["sha256"]
         if raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)) or hashlib.sha256(raw).hexdigest() != expected_hash:
             raise ValueError("Dimension-audited GLB invalid: " + name)
         (audited_dest / name).write_bytes(raw)
