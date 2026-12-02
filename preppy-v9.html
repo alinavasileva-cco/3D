@@ -11,6 +11,21 @@ const container=document.getElementById('modelBox'),status=document.getElementBy
 let renderer,camera,controls,center=new THREE.Vector3(0,.38,0),radius=2.3;
 function look(v){if(!camera||!controls)return;let d={front:[0,.13,1],three:[-1,.60,1.25],side:[-1,.22,0],back:[0,.20,-1],top:[0,1.1,.005]}[v]||[-1,.6,1.25];camera.position.copy(center.clone().add(new THREE.Vector3(...d).normalize().multiplyScalar(radius)));controls.target.copy(center);controls.update();}
 for(const el of document.querySelectorAll('[data-view]'))el.addEventListener('click',()=>look(el.dataset.view));document.getElementById('reset').addEventListener('click',()=>look('three'));
+// PREPPY_WALNUT_TONE_20261202: color-only correction; GLB mesh, UVs and textures untouched.
+function tunePreppyWalnutV9(root) {
+  const seen = new Set();
+  root.traverse(node => {
+    if (!node.isMesh) return;
+    for (const mat of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (!mat || seen.has(mat)) continue;
+      seen.add(mat);
+      const n = String(mat.name || '').toUpperCase();
+      const f = n.startsWith('PREPPY_V9_WALNUT_VENEER_') ? 0.77
+              : n.startsWith('PREPPY_V9_BEECH_WALNUT_') ? 0.55 : null;
+      if (f !== null && mat.color) { mat.color.multiplyScalar(f); mat.needsUpdate = true; }
+    }
+  });
+}
 try{
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
  renderer.setSize(container.clientWidth,container.clientHeight);container.appendChild(renderer.domElement);
@@ -19,7 +34,7 @@ try{
  const fill=new THREE.DirectionalLight(0xe5edff,1.4);fill.position.set(3,2,-2);scene.add(fill);
  camera=new THREE.PerspectiveCamera(42,container.clientWidth/container.clientHeight,.01,50);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=.5;controls.maxDistance=8;controls.maxPolarAngle=Math.PI-.01;
  const chunks=await Promise.all(paths.map(async p=>{const r=await fetch(p);if(!r.ok)throw Error(p+': HTTP '+r.status);return new Uint8Array(await r.arrayBuffer());}));let len=chunks.reduce((s,x)=>s+x.length,0);if(len!==3840652)throw Error('Размер GLB не совпал с утверждённым V9');let bytes=new Uint8Array(len),at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}
- if(String.fromCharCode(...bytes.slice(0,4))!=='glTF')throw Error('Некорректный GLB');const model=(await new GLTFLoader().parseAsync(bytes.buffer,'')).scene;scene.add(model);
+ if(String.fromCharCode(...bytes.slice(0,4))!=='glTF')throw Error('Некорректный GLB');const model=(await new GLTFLoader().parseAsync(bytes.buffer,'')).scene;tunePreppyWalnutV9(model);scene.add(model);
  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());if(Math.abs(size.x-1.2)>.003||Math.abs(size.y-.76)>.003||Math.abs(size.z-.62)>.003)throw Error('Размеры не соответствуют 120 × 62 × 76 см');center=box.getCenter(new THREE.Vector3());radius=2.2;
  fallback.style.display='none';status.textContent='Вращай модель мышью или пальцем';setTimeout(()=>{if(status)status.style.display='none'},3000);look('three');
  function resize(){const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(container);
