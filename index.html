@@ -1201,7 +1201,7 @@ async function loadFerris(){
  ferrisMessage('Загрузка 3D-модели Ferris V2…');
  ferrisLoading=(async()=>{
   try{
-   let res=await fetch('assets/dimension-audit-20261202/ferris.glb');if(!res.ok)res=await fetch('https://raw.githubusercontent.com/alinavasileva-cco/3D/main/assets/dimension-audit-20261202/ferris.glb');
+   const res=await fetch('assets/dimension-audit-20261202/ferris.glb');
    if(!res.ok)throw new Error('HTTP '+res.status);
    const bytes=await res.arrayBuffer();
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
