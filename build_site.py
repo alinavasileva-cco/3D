@@ -411,6 +411,17 @@ def build() -> None:
     shutil.copyfile(rain_src.parent / "product.json", rain_dest / "product.json")
     (OUT / "assets" / "fillis-v4" / "fillis-v4.glb").write_bytes(fillis)
     print(f"Published RAIN GLB: {len(rain_bytes)} bytes; SHA256 {hashlib.sha256(rain_bytes).hexdigest()}")
+    # Dimension corrections from the product-card audit, 2026-12-02.
+    audited_assets = {'ferris.glb': 'b49eff401ba6a1d060c9ba887291d192cc1f70106d5cbf15b36ff3e9aafa50da', 'neptun.glb': '60d84e4e25fec34683bfd35f3e29b0b4c2898b6e3263559bfde440f4c74c9bc8', 'smeg.glb': 'f05d54dc8ff74f297f1a6e2d408c7f43968c7b459737319e75e599aaf7ebfd67'}
+    audited_dest = OUT / "assets" / "dimension-audit-20261202"
+    audited_dest.mkdir(parents=True, exist_ok=True)
+    for name, expected_hash in audited_assets.items():
+        source = ROOT / "assets" / "dimension-audit-20261202" / name
+        raw = source.read_bytes()
+        if raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)) or hashlib.sha256(raw).hexdigest() != expected_hash:
+            raise ValueError("Dimension-audited GLB invalid: " + name)
+        (audited_dest / name).write_bytes(raw)
+        print("Published dimension-audited " + name)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
@@ -420,3 +431,4 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"BUILD FAILED: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
+

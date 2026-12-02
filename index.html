@@ -518,7 +518,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  <div class="catalog-card-links"><a class="catalog-product-link" href="https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
  <label class="rug-check"><input id="workspaceVisible" type="checkbox"><span>Поставить на EUREKA</span></label>
  <div class="table-controls" style="grid-template-columns:1fr">
- <label for="workspaceWidth" style="font-size:10px">Ширина</label><select id="workspaceWidth" style="width:100%;min-width:0;font-size:11px"><option value="1500">1500 мм · адаптация</option><option value="1150">1150 мм · оригинал</option></select></div>
+ <label for="workspaceWidth" style="font-size:10px">Ширина</label><select id="workspaceWidth" style="width:100%;min-width:0;font-size:11px"><option value="1150">1150 мм · оригинал</option></select></div>
  <div id="workspaceMessage" role="status" style="font-size:10px;line-height:1.3;overflow-wrap:anywhere">Надстройка выключена.</div>
 </div>
 <div class="furniture-preview table-card" id="stologramCard" aria-label="Стол Stologram">
@@ -572,7 +572,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div></div></section><section class="catalog-group" data-group="posters"><h3>Постеры <small>0</small></h3><div class="catalog-grid"><p class="catalog-empty">Пока нет добавленных моделей</p></div></section><section class="catalog-group" data-group="accessories"><h3>Аксессуары <small>1</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="smegCard" aria-label="Минибар SMEG FAB5LOR6, оранжевый">
   <div class="table-mini">
     <a href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer"><img src="assets/smeg-v14/original.jpg" alt="Оригинальное фото оранжевого минибара SMEG FAB5LOR6" loading="lazy"></a>
-    <div><strong>Минибар SMEG FAB5LOR6</strong><span class="table-price-missing" title="SMG Kitchen · цена из карточки, проверено 01.12.2026">133 390 ₽</span><small>Оранжевый · 40,4 × 50 × 72,5 см</small></div>
+    <div><strong>Минибар SMEG FAB5LOR6</strong><span class="table-price-missing" title="SMG Kitchen · цена из карточки, проверено 01.12.2026">133 390 ₽</span><small>Оранжевый · 40,4 × 57 × 72,5 см с ручкой</small></div>
   </div>
   <div class="catalog-card-links"><a class="catalog-product-link" href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer">К товару ↗</a><span class="catalog-price-date" title="SMG Kitchen · последняя найденная цена, товар ожидается">Цена из источника</span></div>
 <label class="rug-check"><input id="smegVisible" type="checkbox" aria-label="Поставить SMEG в комнату"><span>Поставить SMEG в кабинет</span></label>
@@ -662,8 +662,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // Approved A1 HOME V4 empty shelf: desk-mounted only, independent of desk geometry.
 const workspaceKey='cabinet1_workspace_v4_v1';
 const workspaceParams=new URLSearchParams(location.search);
-const workspaceSpecs={'1150':{file:'assets/workspace-v4/A1_1150.glb',bytes:1613972,w:1.15},'1500':{file:'assets/workspace-v4/A1_1500.glb',bytes:1857396,w:1.50}};
-let workspaceEnabled=false,workspaceWidth='1500',workspaceReady=false,workspaceMount=null,workspaceLastHost=null,workspaceLastWidth='',workspaceError='';
+const workspaceSpecs={'1150':{file:'assets/workspace-v4/A1_1150.glb',bytes:1613972,w:1.15}};
+let workspaceEnabled=false,workspaceWidth='1150',workspaceReady=false,workspaceMount=null,workspaceLastHost=null,workspaceLastWidth='',workspaceError='';
 const workspaceModels=new Map(),workspacePending=new Map();
 try{const saved=JSON.parse(localStorage.getItem(workspaceKey));if(saved){workspaceEnabled=saved.enabled===true&&saved.target!=='stologram';if(Object.hasOwn(workspaceSpecs,saved.width))workspaceWidth=saved.width;}}catch(e){}
 if(workspaceParams.get('workspace')==='1'&&workspaceParams.get('desk')!=='stologram'){workspaceEnabled=true;if(Object.hasOwn(workspaceSpecs,workspaceParams.get('shelfWidth')))workspaceWidth=workspaceParams.get('shelfWidth');}
@@ -1142,7 +1142,7 @@ document.getElementById('blindView').addEventListener('click',()=>setView('cente
 const ferrisStorage='cabinet1_ferris_bs3_placement_v1';
 const ferrisDefault={x:1.75,z:2.35,a:0};
 let ferris=null,ferrisEnabled=false,ferrisLoading=null,ferrisDragging=null;
-let ferrisHalfWidth=.31584355,ferrisHalfDepth=.33990538,ferrisFloorY=0;
+let ferrisHalfWidth=.315,ferrisHalfDepth=.34,ferrisFloorY=0;
 let ferrisPlacement={...ferrisDefault},ferrisHasPlacement=false;
 const ferrisRay=new THREE.Raycaster(),ferrisMouse=new THREE.Vector2();
 const ferrisPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ferrisPoint=new THREE.Vector3();
@@ -1201,7 +1201,7 @@ async function loadFerris(){
  ferrisMessage('Загрузка 3D-модели Ferris V2…');
  ferrisLoading=(async()=>{
   try{
-   let res=await fetch('assets/ferris-v2/ferris.glb');if(!res.ok)res=await fetch('https://raw.githubusercontent.com/alinavasileva-cco/3D/main/assets/ferris-v2/ferris.glb');
+   let res=await fetch('assets/dimension-audit-20261202/ferris.glb');if(!res.ok)res=await fetch('https://raw.githubusercontent.com/alinavasileva-cco/3D/main/assets/dimension-audit-20261202/ferris.glb');
    if(!res.ok)throw new Error('HTTP '+res.status);
    const bytes=await res.arrayBuffer();
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
@@ -1209,7 +1209,7 @@ async function loadFerris(){
    const box=new THREE.Box3().setFromObject(gltf.scene);
    const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
    if(box.isEmpty()||![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>0))throw new Error('Некорректная геометрия Ferris');
-   if(Math.abs(size.x-.6316871)>.002||Math.abs(size.y-1.22)>.002||Math.abs(size.z-.67981076)>.002)throw new Error('Размеры Ferris V2 отличаются от согласованной модели');
+   if(Math.abs(size.x-.630)>.0001||Math.abs(size.y-1.22)>.0001||Math.abs(size.z-.680)>.0001)throw new Error('Размеры Ferris отличаются от проверенных 630 × 680 × 1220 мм');
    const group=new THREE.Group();group.name='Ferris | TopChairs | V2';
    gltf.scene.position.set(-center.x,-box.min.y,-center.z);
    gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
@@ -1912,7 +1912,7 @@ document.getElementById('spinReset').addEventListener('click',()=>{
 const smegStorage='cabinet1_smeg_fab5lor6_v14_placement_v1';
 const smegDefault={x:2.84,z:3.88,a:0};
 let smeg=null,smegEnabled=false,smegLoading=null,smegDragging=null;
-let smegHalfWidth=.202,smegHalfDepth=.286,smegFloorY=0;
+let smegHalfWidth=.202,smegHalfDepth=.285,smegFloorY=0;
 let smegPlacement={...smegDefault};
 const smegRay=new THREE.Raycaster(),smegMouse=new THREE.Vector2();
 const smegPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),smegPoint=new THREE.Vector3();
@@ -1962,7 +1962,7 @@ async function loadSmeg(){
  smegMessage('Загрузка 3D-модели SMEG FAB5LOR6…');
  smegLoading=(async()=>{
   try{
-   const res=await fetch('assets/smeg-v14/smeg-fab5lor6-v15.glb');
+   const res=await fetch('assets/dimension-audit-20261202/smeg.glb');
    if(!res.ok)throw new Error('HTTP '+res.status);
    const bytes=await res.arrayBuffer();
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
@@ -1970,7 +1970,7 @@ async function loadSmeg(){
    const box=new THREE.Box3().setFromObject(gltf.scene);
    const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
    if(box.isEmpty()||![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>0))throw new Error('Некорректная геометрия SMEG');
-   if(Math.abs(size.x-.404)>.03||Math.abs(size.y-.725)>.03||Math.abs(size.z-.57)>.04)throw new Error('Размеры SMEG отличаются от заводской спецификации');
+   if(Math.abs(size.x-.404)>.0001||Math.abs(size.y-.725)>.0001||Math.abs(size.z-.57)>.0001)throw new Error('Размеры SMEG отличаются от заводской спецификации');
    const group=new THREE.Group();group.name='SMEG FAB5LOR6 | V14 | orange miniature refrigerator';
    gltf.scene.position.set(-center.x,-box.min.y,-center.z);
    gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
@@ -2936,7 +2936,7 @@ async function loadNeptun(){
  neptunMessage('Загрузка модели Нептун V2…');
  neptunLoading=(async()=>{
   try{
-   const response=await fetch('neptun-v2.glb');
+   const response=await fetch('assets/dimension-audit-20261202/neptun.glb');
    if(!response.ok)throw new Error('HTTP '+response.status);
    const glb=await response.arrayBuffer();
    if(new TextDecoder().decode(new Uint8Array(glb,0,4))!=='glTF')throw new Error('неверный GLB');
@@ -3384,7 +3384,7 @@ function setRugEnabled(yes){
 }
 
 /* Catalog metadata: keep existing GLB geometry; use a separate, temporary WebGL context for real mesh thumbnails. */
-function catalogFurnitureMeta(){return {"workspaceCard":{"id":"workspace-v4","name":"Стеллаж A1 HOME WorkSpace","url":"https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm","model":"assets/workspace-v4/A1_1150.glb","price":null,"note":"1150 мм — серийная модель; 1500 мм — проектная адаптация"},"ferrisCard":{"id":"ferris-v2","name":"Кресло Ferris · TopChairs","url":"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/","model":"assets/ferris-v2/ferris.glb","price":55000,"note":"ZAMM Pro · цена из карточки"},"spinCard":{"id":"spin-v6","name":"Кресло SPIN · SK DESIGN","url":spinVariants[spinVariant].url,"model":"assets/spin-v6/spin.glb","price":spinVariants[spinVariant].price,"note":"SK DESIGN · выбранная комплектация"},"tableCard":{"id":"table-01-v4","name":"Рабочий стол EUREKA","url":"table-01-v4.html","model":"table-01-v4.glb","price":null,"note":"Точная модель продавца не установлена","link":"Модель ↗"},"stologramCard":{"id":"stologram-custom-v1","name":"Подъёмный стол Stologram","url":"https://stologram.ru/smart_table","model":stologramAsset(),"price":null,"note":"Размер столешницы по конфигуратору производителя; цена уточняется"},"preppyCard":{"id":"preppy-v9","name":"Рабочий стол Preppy iModern","url":"https://www.inmyroom.ru/products/1329172-stol-pismennyj-preppy-korichnevogo-cveta","model":null,"price":null,"note":"Согласованная модель V9, цена не проверена"},"oskarCard":{"id":"oskar-v1","name":"Рабочий стол Oskar","url":"https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/","model":"oskar-v1.glb","price":94600,"note":"Loft Concept · цена на 21.11.2026"},"neptunCard":{"id":"neptun-v2","name":"Столик Нептун","url":"https://ogogo.ru/goods/sa_zsnepg/","model":"neptun-v2.glb","price":49900,"note":"OGOGO · цена из карточки"},"fillisCard":{"id":"fillis-v4","name":"Столик Филлис Оливковый","url":"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive","model":"assets/fillis-v4/fillis-v4.glb","price":8040,"note":"Divan.ru · последняя найденная цена, Белгород; уточнить регион"},"rainCard":{"id":"rain-116","name":"Диван RAIN · Salon Tron","url":"https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085","model":"assets/rain-116/rain.glb","price":19039,"note":"Яндекс Маркет · выдача 01.12.2026"},"libraryCard":{"id":"library-v6","name":"Библиотека V6 · 6 фасадов","url":"assets/library-v6/K06_V6_EGGER_WEB.glb","model":"assets/library-v6/K06_V6_EGGER_WEB.glb","price":null,"note":"По чертежу № 44 · индивидуальный заказ","link":"Файл модели ↗","custom":true},"storyzCard":{"id":"storyz-bs3","name":"Комод STORYZ BS3 · The Studio","url":"https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso","model":"assets/storyz-bs3/storyz-bs3.glb","price":33990,"note":"STORYZ · производитель · 01.12.2026"},"smegCard":{"id":"smeg-fab5lor6-v15","name":"Минибар SMEG FAB5LOR6","url":"https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/","model":"assets/smeg-v14/smeg-fab5lor6-v15.glb","price":133390,"note":"SMG Kitchen · цена из карточки · 01.12.2026"}};}
+function catalogFurnitureMeta(){return {"workspaceCard":{"id":"workspace-v4","name":"Стеллаж A1 HOME WorkSpace","url":"https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm","model":"assets/workspace-v4/A1_1150.glb","price":null,"note":"1150 × 200 × 950 мм — серийная модель A1 HOME"},"ferrisCard":{"id":"ferris-v2","name":"Кресло Ferris · TopChairs","url":"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/","model":"assets/dimension-audit-20261202/ferris.glb","price":55000,"note":"ZAMM Pro · цена из карточки"},"spinCard":{"id":"spin-v6","name":"Кресло SPIN · SK DESIGN","url":spinVariants[spinVariant].url,"model":"assets/spin-v6/spin.glb","price":spinVariants[spinVariant].price,"note":"SK DESIGN · выбранная комплектация"},"tableCard":{"id":"table-01-v4","name":"Рабочий стол EUREKA","url":"table-01-v4.html","model":"table-01-v4.glb","price":null,"note":"Точная модель продавца не установлена","link":"Модель ↗"},"stologramCard":{"id":"stologram-custom-v1","name":"Подъёмный стол Stologram","url":"https://stologram.ru/smart_table","model":stologramAsset(),"price":null,"note":"Размер столешницы по конфигуратору производителя; цена уточняется"},"preppyCard":{"id":"preppy-v9","name":"Рабочий стол Preppy iModern","url":"https://www.inmyroom.ru/products/1329172-stol-pismennyj-preppy-korichnevogo-cveta","model":null,"price":null,"note":"Согласованная модель V9, цена не проверена"},"oskarCard":{"id":"oskar-v1","name":"Рабочий стол Oskar","url":"https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/","model":"oskar-v1.glb","price":94600,"note":"Loft Concept · цена на 21.11.2026"},"neptunCard":{"id":"neptun-v2","name":"Столик Нептун","url":"https://ogogo.ru/goods/sa_zsnepg/","model":"assets/dimension-audit-20261202/neptun.glb","price":49900,"note":"OGOGO · цена из карточки"},"fillisCard":{"id":"fillis-v4","name":"Столик Филлис Оливковый","url":"https://www.divan.ru/product/jurnalnyj-stol-fillis-olive","model":"assets/fillis-v4/fillis-v4.glb","price":8040,"note":"Divan.ru · последняя найденная цена, Белгород; уточнить регион"},"rainCard":{"id":"rain-116","name":"Диван RAIN · Salon Tron","url":"https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085","model":"assets/rain-116/rain.glb","price":19039,"note":"Яндекс Маркет · выдача 01.12.2026"},"libraryCard":{"id":"library-v6","name":"Библиотека V6 · 6 фасадов","url":"assets/library-v6/K06_V6_EGGER_WEB.glb","model":"assets/library-v6/K06_V6_EGGER_WEB.glb","price":null,"note":"По чертежу № 44 · индивидуальный заказ","link":"Файл модели ↗","custom":true},"storyzCard":{"id":"storyz-bs3","name":"Комод STORYZ BS3 · The Studio","url":"https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso","model":"assets/storyz-bs3/storyz-bs3.glb","price":33990,"note":"STORYZ · производитель · 01.12.2026"},"smegCard":{"id":"smeg-fab5lor6-v15","name":"Минибар SMEG FAB5LOR6","url":"https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/","model":"assets/dimension-audit-20261202/smeg.glb","price":133390,"note":"SMG Kitchen · цена из карточки · 01.12.2026"}};}
 const catalogPreviewCache=new Map(),catalogPreviewQueue=new Map();
 let catalogPreviewBusy=false;
 function scheduleCatalogPreview(img,path){
@@ -3503,7 +3503,7 @@ function cartItemsSelected(){
  if(ferrisEnabled)chosen.push({id:'ferris-v2',qty:1,category:'Кресло',title:'Ferris · TopChairs · коричневое',sku:'УТ000039421 · Ш63 × Г68 × В122 см',amount:55000,photo:"https://cdn.insales-shop.ru/r/TqyKxQYUsT8/rs:fit:480:480:1/plain/images/products/1/5371/968439035/kreslo-rukovoditelya-topchairs-ferris-korichnevoe-white-2.jpg@jpg",url:"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/"});
  if(spinEnabled){const v=spinVariants[spinVariant];chosen.push({id:'spin-v6',qty:1,category:'Кресло',title:'SPIN · '+v.material+' '+v.code,sku:'SK-00033861 · Ш80 × Г82 × В73 см',amount:v.price,photo:v.photo,url:v.url});}
  if(rainEnabled)chosen.push({id:'rain-116',qty:1,category:'Диван',title:'RAIN · '+rainVariants[rainVariant].name,sku:rainVariants[rainVariant].sku+' · Ш116 × Г54 × В82 см',amount:null,photo:rainVariants[rainVariant].photo,url:'https://market.yandex.ru/card/divan-rain-na-kukhnyu-v-kholl-v-studiyu-116-sm-antivandalnyy-velyur-gorchichnyy/4473845085'});
- if(smegEnabled)chosen.push({id:'smeg-fab5lor6-v15',qty:1,category:'Минибар',title:'SMEG FAB5LOR6 · оранжевый минибар',sku:'FAB5LOR6 · 40,4 × 50 × 72,5 см · тест V15',amount:null,photo:'assets/smeg-v14/original.jpg',url:'https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/'});
+ if(smegEnabled)chosen.push({id:'smeg-fab5lor6-v15',qty:1,category:'Минибар',title:'SMEG FAB5LOR6 · оранжевый минибар',sku:'FAB5LOR6 · 40,4 × 57 × 72,5 см с ручкой',amount:null,photo:'assets/smeg-v14/original.jpg',url:'https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/'});
  if(blindEnabled){const v=blindVariants[blindVariant];chosen.push({id:'decoo-858-v4',qty:1,category:'Окно',title:v.name+' · жалюзи 50 мм',sku:v.sku+(v.tone?' · проба цвета':' · по проёму'),amount:null,photo:v.photo||null,url:v.url});}
  if(libraryEnabled)chosen.push({id:'library-v6',qty:1,category:'Библиотека',title:'Библиотека V6 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
 

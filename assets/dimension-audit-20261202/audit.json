@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-12-02",
+  "order": "width, depth including projecting parts, height",
+  "models": {
+    "ferris": {
+      "size_WDH_mm": [
+        630.0,
+        680.0,
+        1220.0
+      ],
+      "sha256": "b49eff401ba6a1d060c9ba887291d192cc1f70106d5cbf15b36ff3e9aafa50da",
+      "changed_components": [
+        "Sculpted high back and rear shell",
+        "Left integrated arm shell",
+        "Right integrated arm shell"
+      ]
+    },
+    "neptun": {
+      "size_WDH_mm": [
+        540.0,
+        470.0,
+        500.0
+      ],
+      "sha256": "60d84e4e25fec34683bfd35f3e29b0b4c2898b6e3263559bfde440f4c74c9bc8",
+      "changed_components": [
+        "NEPTUN solid faceted timber"
+      ]
+    },
+    "smeg": {
+      "size_WDH_mm": [
+        404.0,
+        570.0,
+        725.0
+      ],
+      "sha256": "f05d54dc8ff74f297f1a6e2d408c7f43968c7b459737319e75e599aaf7ebfd67",
+      "changed_components": [
+        "03 FAB5LOR6 thermomoulded seamless door V13",
+        "07 Solid chrome shoulder mounting at right",
+        "08 Chromed horizontal handle refined V13",
+        "09 grip engraved ridge 00",
+        "09 grip engraved ridge 01",
+        "09 grip engraved ridge 02",
+        "09 grip engraved ridge 03",
+        "09 grip engraved ridge 04",
+        "09 grip engraved ridge 05",
+        "09 grip engraved ridge 06",
+        "09 grip engraved ridge 07",
+        "09 grip engraved ridge 08",
+        "10 SMEG relief lettering"
+      ]
+    }
+  },
+  "workspace": "Ser01: retain original A1_1150.glb; remove 1500 adaptation from catalog; old width preference migrates to 1150.",
+  "unmodified": "STORYZ source conflict, unidentified EUREKA, all other models, room shell, finishes and placement preferences."
+}
