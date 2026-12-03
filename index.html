@@ -3923,7 +3923,7 @@ async function extraChairApply(q){
 function extraChairSet(id,yes){const q=extraChairSlots[id];if(!q)return;q.enabled=Boolean(yes);if(!yes&&extraChairDragging?.q===q){extraChairDragging=null;controls.enabled=true;canvas.style.cursor='';}void extraChairApply(q);}
 function extraChairItems(){return Object.values(extraChairSlots).filter(q=>q.enabled&&q.group?.visible).map(q=>{
  if(q.kind==='ferris')return {id:q.id,qty:1,category:'Кресло',title:'Ferris · TopChairs · кресло 2',sku:'УТ000039421 · Ш63 × Г68 × В122 см',amount:55000,photo:document.getElementById('ferrisOriginal').src,url:"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/"};
- const a=alefSpecs[q.color];return {id:q.id,qty:1,category:'Кресло',title:q.label+' · '+a.label,sku:a.sku+' · модель IKEA',amount:null,photo:document.querySelector('#alefjallCard img')?.src,url:a.url,priceNote:'Соответствие Z260 не подтверждено'};
+ const a=alefSpecs[q.color];return {id:q.id,qty:1,category:'Кресло',title:q.label+' · '+a.label,sku:a.sku+' · модель IKEA',amount:null,photo:catalogPreviewCache.get(a.file)||(q.color===extraChairSlots.alef1.color?document.querySelector('#alefjallCard img')?.getAttribute('src'):null),url:a.url,priceNote:'Соответствие Z260 не подтверждено'};
 });}
 async function initExtraChairs(){for(const q of Object.values(extraChairSlots))if(q.enabled)await extraChairApply(q);}
 function extraChairRotate(q,d){if(!q.group?.visible)return;const a=q.a+THREE.MathUtils.degToRad(d);if(!extraChairPlace(q,q.x,q.z,a))extraChairMsg(q,'Недостаточно места для поворота');}
@@ -3936,10 +3936,10 @@ for(const q of Object.values(extraChairSlots)){
 }
 const extraChairRay=new THREE.Raycaster(),extraChairPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),extraChairPoint=new THREE.Vector3();
 function extraChairPointer(e){const r=canvas.getBoundingClientRect();extraChairRay.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);}
-canvas.addEventListener('pointerdown',e=>{
- if(e.button!==0)return;extraChairPointer(e);let best=null;
+document.addEventListener('pointerdown',e=>{
+ if(e.target!==canvas||e.button!==0)return;extraChairPointer(e);let best=null;
  for(const q of Object.values(extraChairSlots))if(q.group?.visible){const h=extraChairRay.intersectObject(q.group,true)[0];if(h&&(!best||h.distance<best.h.distance))best={q,h};}
- if(!best)return;const {q,h}=best;extraChairPlane.constant=-h.point.y;const hit=extraChairRay.ray.intersectPlane(extraChairPlane,extraChairPoint);if(!hit)return;
+ if(!best)return;const {q,h}=best;const nearest=hitObjectShop(e.clientX,e.clientY);if(nearest&&nearest.id!==q.id&&nearest.distance<h.distance-.001)return;extraChairPlane.constant=-h.point.y;const hit=extraChairRay.ray.intersectPlane(extraChairPlane,extraChairPoint);if(!hit)return;
  e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;extraChairDragging={q,id:e.pointerId,dx:q.x-hit.x,dz:q.z-hit.z};canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch(e){}
 },true);
 canvas.addEventListener('pointermove',e=>{const drag=extraChairDragging;if(!drag||drag.id!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();extraChairPointer(e);const hit=extraChairRay.ray.intersectPlane(extraChairPlane,extraChairPoint);if(!hit)return;const q=drag.q;dragToContact(q.group,(x,z,a)=>extraChairFits(q,x,z,a),(x,z,a,p)=>extraChairPlace(q,x,z,a,p),hit.x+drag.dx,hit.z+drag.dz,q.a);},true);
