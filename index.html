@@ -1041,9 +1041,23 @@ async function loadBubble(){
  const bytes=await loadBubbleBytes();const model=(await loader.parseAsync(bytes,'' )).scene;
  const box=new THREE.Box3().setFromObject(model),sz=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
  if(box.isEmpty()||Math.abs(sz.x-.31)>1e-6||Math.abs(sz.y-.96)>1e-6||Math.abs(sz.z-.24)>1e-6)throw Error('Размеры витрины не совпали');
- let toyCount=0;model.traverse(o=>{if(o.userData.kind==='toy')toyCount++;if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){
+ let toyCount=0;const clearAcrylic=new WeakMap();model.traverse(o=>{if(o.userData.kind==='toy')toyCount++;if(!o.isMesh)return;const originalMaterials=Array.isArray(o.material)?o.material:[o.material];for(const m of originalMaterials){
  if(m.name==='led'&&!bubbleEmissive.some(q=>q.m===m))bubbleEmissive.push({m,intensity:m.emissiveIntensity,on:m.color.clone(),off:new THREE.Color(.13,.13,.11)});
- }o.castShadow=!((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.transmission>.5||m.name==='led'));o.receiveShadow=true;});
+ }const isAcrylic=m=>m&&m.transmission>.5;
+ // Web viewer only: thin clear acrylic without the low-resolution transmission buffer.
+ // Preserve the approved GLB, all 40 toys, LED lights, edges and dimensions.
+ const corrected=originalMaterials.map(m=>{
+  if(!isAcrylic(m))return m;
+  if(clearAcrylic.has(m))return clearAcrylic.get(m);
+  const c=m.clone();c.transmission=0;c.thickness=0;c.roughness=.045;c.metalness=0;
+  c.color.setHex(0xf6fbff);c.transparent=true;c.opacity=.065;c.depthWrite=false;c.side=THREE.FrontSide;
+  c.envMapIntensity=.55;c.needsUpdate=true;clearAcrylic.set(m,c);return c;
+ });
+ o.material=Array.isArray(o.material)?corrected:corrected[0];
+ const acrylic=originalMaterials.some(isAcrylic);
+ o.castShadow=!(acrylic||originalMaterials.some(m=>m.name==='led'));o.receiveShadow=!acrylic;
+ if(acrylic)o.renderOrder=10;
+ });
  if(toyCount!==40||!bubbleEmissive.length)throw Error('Не совпадает состав коллекции');
  model.position.set(-center.x,-box.min.y,-center.z);const group=new THREE.Group();group.name='Bubble Mart · Collection 40 · 31×24×96 см';group.add(model);
  bubbleLamps=[];for(let i=0;i<3;i++)for(const z of [-.061,.061]){const light=new THREE.PointLight(0xffdfb5,0,.33,2);light.position.set(0,i*.32+.306,z);group.add(light);bubbleLamps.push(light);}
