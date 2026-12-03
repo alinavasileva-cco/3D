@@ -423,6 +423,22 @@ def build() -> None:
             raise ValueError("Dimension-audited GLB invalid: " + name)
         (audited_dest / name).write_bytes(raw)
         print("Published dimension-audited " + name)
+    # User-approved official IKEA high-detail assets: exact pinned downloads.
+    import urllib.request
+    alef_dest = OUT / "assets" / "alefjall-hd"
+    alef_dest.mkdir(parents=True, exist_ok=True)
+    for color, url, expected_size, expected_hash in [["brown","https://web-api.ikea.com/dimma/assets/1.2/40419982/PS01_S01_NV01/rqp3/glb/40419982_PS01_S01_NV01_RQP3_3.0_bcdcb1f233314dcbb381eb755a162501.glb?cn=pip",1774320,"23fa9e059dcefbfc772bbee996e2a4a5eedbc3f80f4742842b90b00ad7de683c"],["beige","https://web-api.ikea.com/dimma/assets/1.2/50308686/PS01_S01_NV01/iqp3/glb/e80d4fbef91e42bd97d3552d5622b93a-50308686_PS01_S01_NV01_IQP3_2.0.glb?cn=pip",5398208,"b49fc2c8c6217b603907b757dec633e2c54e11add05043aa9d406e200670fe35"],["black","https://web-api.ikea.com/dimma/assets/1.2/70367458/PS01_S01_NV01/iqp3/glb/98b5f67ba27b45e7be07d287ac868b0a-70367458_PS01_S01_NV01_IQP3_2.0.glb?cn=pip",4549976,"9d10ca92a14d0fab83b4ff6c65b665b5ac95d216c81ecfe5672c0a41d9a6933e"]]:
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(request, timeout=25) as response:
+                raw = response.read(expected_size + 1)
+            if len(raw) != expected_size or hashlib.sha256(raw).hexdigest() != expected_hash or raw[:4] != b"glTF":
+                raise ValueError("IKEA ALEFJALL source verification failed")
+            (alef_dest / (color + ".glb")).write_bytes(raw)
+            print(f"ALEFJALL HD {color}: {len(raw)} bytes SHA256 {expected_hash}")
+        except Exception as error:
+            # Browser uses the identical manufacturer URL with the same SHA256 verification.
+            print(f"ALEFJALL HD {color}: local cache unavailable; pinned source fallback: {error}")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
