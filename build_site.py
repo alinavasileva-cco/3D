@@ -536,6 +536,23 @@ def build() -> None:
         if (ROOT / name).is_file():
             shutil.copyfile(ROOT / name, OUT / name)
 
+    # Standalone Jay 157 approval page; no cabinet catalog integration.
+    jay_src = ROOT / "reviews" / "jay157-v1"
+    jay_dst = OUT / "reviews" / "jay157-v1"
+    jay_files = ("index.html", "jay157.glb", "original.webp", "scheme.webp", "cycles.png",
+                 "wood-0.png", "wood-1.png", "wood-2.png", "wood-3.jpg",
+                 "wood-4.jpg", "wood-5.jpg", "wood-6.jpg", "wood-7.png")
+    jay_dst.mkdir(parents=True, exist_ok=True)
+    for name in jay_files:
+        source = jay_src / name
+        if not source.is_file() or source.stat().st_size == 0:
+            raise FileNotFoundError(source)
+        shutil.copyfile(source, jay_dst / name)
+    jay_glb = (jay_dst / "jay157.glb").read_bytes()
+    if jay_glb[:4] != b"glTF" or struct.unpack_from("<II", jay_glb, 4) != (2, len(jay_glb)):
+        raise ValueError("Jay 157 review GLB header/length mismatch")
+    print("Published standalone Jay 157 V1 approval viewer and 12 dependencies")
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
