@@ -1,0 +1,25 @@
+{
+  "name": "Club · Kave Home",
+  "version": "V3 approved",
+  "source": "https://www.inmyroom.ru/products/1837370-kreslo-club-terrakotovogo-cveta",
+  "dimensions_m": {
+    "width": 0.79,
+    "depth": 1.05,
+    "model_height": 0.84
+  },
+  "variants": [
+    {
+      "sku": "S44210HI59",
+      "label": "Терракота · букле"
+    },
+    {
+      "sku": "S44210HI39",
+      "label": "Экрю · букле"
+    },
+    {
+      "sku": "S44210TB12",
+      "label": "Жемчужный · шенилл"
+    }
+  ],
+  "notes": "Geometry and fabric tiles copied exactly from approved HTML; lighting adapted to cabinet; model height not confirmed by seller."
+}
