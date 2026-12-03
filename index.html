@@ -400,6 +400,32 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #furnitureCategory #libraryFinishes{display:grid;grid-template-columns:1fr;gap:4px;margin:0;width:100%}
 #furnitureCategory #libraryFinishes button{font:inherit;font-size:11px;color:#f5f6f7;text-align:left;background:#22282c;border:1px solid #ffffff35;border-radius:5px;padding:5px 4px;min-width:0;white-space:normal;cursor:pointer}
 #furnitureCategory #libraryFinishes button[aria-pressed=true]{background:#365343}
+
+/* Consistent compact card, independent of the number of available options. */
+#furnitureCategory .catalog-grid,#furnitureCategory[data-active-group="all"]{align-items:stretch}
+#furnitureCategory .furniture-preview.compact-product{display:flex!important;flex-direction:column;position:relative;gap:4px;padding:7px!important;min-width:0;height:218px!important;box-sizing:border-box;overflow:hidden}
+#furnitureCategory .compact-product .table-mini{margin:0!important;flex:0 0 auto;min-width:0}
+#furnitureCategory .compact-product .table-mini img,#furnitureCategory .compact-product .table-mini-placeholder,#furnitureCategory .compact-product #blindSwatch{width:100%!important;height:100px!important;max-height:100px!important;object-fit:contain!important;background:#fff;border-radius:6px}
+#furnitureCategory .compact-product .table-mini>div{margin:4px 0 0!important;min-height:53px}
+#furnitureCategory .compact-product .table-mini strong{height:27px!important;min-height:27px!important;line-height:13px!important;font-size:11px!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 4px!important}
+#furnitureCategory .compact-product .table-mini .table-price-missing{font-size:11px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#furnitureCategory .compact-product .catalog-card-links{min-height:13px;height:13px;overflow:hidden;margin:0!important}
+#furnitureCategory .compact-product .catalog-card-links a:not(:first-child),#furnitureCategory .compact-product .catalog-price-date{display:none!important}
+#furnitureCategory .compact-product .catalog-settings-toggle{margin-top:auto!important;flex:0 0 27px;min-height:27px;padding:4px 0!important;border-top:1px solid #ffffff25;font-size:11px}
+#furnitureCategory .compact-product>.rug-check{position:absolute!important;top:10px!important;right:10px!important;z-index:5;pointer-events:auto!important}
+#furnitureCategory .compact-product>.rug-check input{width:21px!important;height:21px!important;cursor:pointer;pointer-events:auto!important}
+#furnitureCategory .compact-product .compact-state{font-size:10px;line-height:13px;height:13px;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cce8d6}
+#furnitureCategory .compact-product[data-placement-state="error"] .compact-state{color:#ffd2bc}
+#furnitureCategory .compact-product [role=status]{display:none!important}
+#catalogSettings .compact-options{display:grid;gap:8px;margin:6px 0}
+#catalogSettings .compact-options[hidden],#catalogSettings .unified-field[hidden],#catalogSettings .unified-fixed-extra[hidden],#catalogSettings [hidden]{display:none!important}
+#catalogSettings .compact-options select{width:100%;min-width:0;color:#fff;background:#22282c;border:1px solid #ffffff35;border-radius:6px;padding:6px}
+#catalogSettings .compact-options .unified-picker{display:flex;align-items:center;gap:7px}
+#catalogSettings .compact-options .unified-picker .unified-swatch{display:block;width:24px;height:24px;flex-shrink:0;border:1px solid #ffffff70;border-radius:5px}
+#catalogSettings .compact-options .unified-seat-actions{display:flex;gap:6px}
+#catalogSettings .compact-options .unified-seat-actions button{padding:7px 10px;border:1px solid #ffffff55;border-radius:6px;background:#ffffff12;color:white}
+@media(max-width:500px){#furnitureCategory .furniture-preview.compact-product{height:202px!important}#furnitureCategory .compact-product .table-mini img,#furnitureCategory .compact-product .table-mini-placeholder,#furnitureCategory .compact-product #blindSwatch{height:84px!important;max-height:84px!important}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}</script>
 <style>
@@ -716,6 +742,15 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  <div id="objectShopRotate" hidden aria-label="Быстрый поворот"><button type="button" data-rotate="-90" aria-label="Повернуть влево на 90 градусов">↶90°</button><button type="button" data-rotate="-45" aria-label="Повернуть влево на 45 градусов">↶45°</button><button type="button" data-rotate="45" aria-label="Повернуть вправо на 45 градусов">↷45°</button><button type="button" data-rotate="90" aria-label="Повернуть вправо на 90 градусов">↷90°</button></div>
 </aside>
 
+<script>
+window.cabinetBoot={ready:false,frame:false};
+window.cabinetStartupError=function(message){
+ const box=document.getElementById('status'),label=document.getElementById('statusText');
+ if(box&&label){box.style.display='flex';label.textContent='Не удалось запустить кабинет: '+String(message||'ошибка загрузки').slice(0,220);}
+};
+window.addEventListener('error',function(e){if(!window.cabinetBoot.ready&&(e instanceof ErrorEvent||e.target?.tagName==='SCRIPT'))window.cabinetStartupError(e.message||'не загрузился модуль 3D');},true);
+window.addEventListener('unhandledrejection',function(e){if(!window.cabinetBoot.ready)window.cabinetStartupError(e.reason?.message||e.reason);});
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -2648,8 +2683,9 @@ async function loadTable(){
    const positions=[tablePlacement,tableDefault,{x:1.68,z:1.85,a:0},{x:1.70,z:2.7,a:0}];
    let placed=false;
    for(const p of positions){if(placeTable(p.x,p.z,p.a,false)){placed=true;break}}
-   if(!placed)throw new Error('габариты модели не позволяют разместить её внутри комнаты');
-   table.visible=tableEnabled;syncTableButtons();saveTable();
+   if(!placed)placed=findFreeCatalogPlacement(placeTable,tablePlacement);
+   if(!placed)throw new Error('Нет свободного места для стола');
+   table.visible=tableEnabled;syncTableButtons();saveTable();renderCart();
    if(!tableEnabled)tableMessage('Стол выключен. Положение сохранено.');
   }catch(error){
    console.error(error);tableMessage('Не удалось загрузить 3D-стол: '+String(error.message||error));
@@ -2658,6 +2694,11 @@ async function loadTable(){
  })().finally(()=>{tableLoading=null;});
  return tableLoading;
 }
+function findFreeCatalogPlacement(place,p){
+ if(place(p.x,p.z,p.a,false))return true;
+ for(let r=.12;r<=5;r+=.12){const n=Math.max(12,Math.ceil(2*Math.PI*r/.15));for(let j=0;j<n;j++){const t=2*Math.PI*j/n,x=p.x+r*Math.cos(t),z=p.z+r*Math.sin(t);if(x<0||x>3.365||z<0||z>4.685)continue;if(place(x,z,p.a,false))return true;}}
+ return false;
+}
 function setTableEnabled(yes){
  tableEnabled=Boolean(yes);
  if(!tableEnabled&&tableDragging){
@@ -2665,7 +2706,7 @@ function setTableEnabled(yes){
  }
  if(table)table.visible=tableEnabled;
  if(tableEnabled){
-  if(table){if(!placeTable(tablePlacement.x,tablePlacement.z,tablePlacement.a,false)){tableEnabled=false;table.visible=false;tableMessage('Место занято другим столом. Освободи место.')}}
+  if(table){if(!findFreeCatalogPlacement(placeTable,tablePlacement)){tableEnabled=false;table.visible=false;tableMessage('Место занято другим столом. Освободи место.')}}
   else if(room)void loadTable();
   else tableMessage('Загрузка комнаты перед установкой стола…');
  }else tableMessage('Стол убран из комнаты. Положение сохранено.');
@@ -2863,7 +2904,7 @@ function setStologramEnabled(yes){
  }
  if(stologram)stologram.visible=stologramEnabled;
  if(stologramEnabled){
-  if(stologram){if(!placeStologram(stologramPlacement.x,stologramPlacement.z,stologramPlacement.a,false)){stologramEnabled=false;stologram.visible=false;stologramMessage('Место занято другим столом. Освободи место.')}}
+  if(stologram){if(!findFreeCatalogPlacement(placeStologram,stologramPlacement)){stologramEnabled=false;stologram.visible=false;stologramMessage('Место занято другим столом. Освободи место.')}}
   else if(room)void loadStologram();
   else stologramMessage('Загрузка комнаты перед установкой стола…');
  }else stologramMessage('Стол убран из комнаты. Положение сохранено.');
@@ -3229,7 +3270,7 @@ function setOskarEnabled(yes){
  if(oskar)oskar.visible=oskarEnabled;
  if(oskarEnabled){
   if(oskar){
-   if(!placeOskar(oskarPlacement.x,oskarPlacement.z,oskarPlacement.a,false)){
+   if(!findFreeCatalogPlacement(placeOskar,oskarPlacement)){
     oskarMessage('Положение пересекает второй стол. Перемести второй стол и включи Oskar.');
     oskarEnabled=false;oskar.visible=false;
    }
@@ -3408,7 +3449,7 @@ function setNeptunEnabled(yes){
  if(neptun)neptun.visible=neptunEnabled;
  if(neptunEnabled){
   if(neptun){
-   if(!placeNeptun(neptunPlacement.x,neptunPlacement.z,neptunPlacement.a,false)){
+   if(!findFreeCatalogPlacement(placeNeptun,neptunPlacement)){
     neptunMessage('Положение пересекает второй стол. Перемести второй стол и включи Нептун.');
     neptunEnabled=false;neptun.visible=false;
    }
@@ -3589,7 +3630,7 @@ function setFillisEnabled(yes){
  if(fillis)fillis.visible=fillisEnabled;
  if(fillisEnabled){
   if(fillis){
-   if(!placeFillis(fillisPlacement.x,fillisPlacement.z,fillisPlacement.a,false)){
+   if(!findFreeCatalogPlacement(placeFillis,fillisPlacement)){
     fillisMessage('Положение пересекает второй стол. Перемести второй стол и включи Fillis.');
     fillisEnabled=false;fillis.visible=false;
    }
@@ -3824,10 +3865,10 @@ function scheduleCatalogPreview(img,path){
  if(!img||!path)return;
  if(catalogPreviewCache.has(path)){img.src=catalogPreviewCache.get(path);return;}
  if(!catalogPreviewQueue.has(path))catalogPreviewQueue.set(path,new Set());
- catalogPreviewQueue.get(path).add(img);void runCatalogPreviewQueue();
+ catalogPreviewQueue.get(path).add(img);if(window.cabinetBoot.ready&&window.cabinetBoot.frame)void runCatalogPreviewQueue();
 }
 async function runCatalogPreviewQueue(){
- if(catalogPreviewBusy)return;catalogPreviewBusy=true;let r=null;
+ if(catalogPreviewBusy||!window.cabinetBoot.ready||!window.cabinetBoot.frame)return;catalogPreviewBusy=true;let r=null;
  try{
   r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
   r.setSize(300,240,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
@@ -4052,6 +4093,7 @@ async function loadRug(){
 
 const roomParts=['cabinet_room.part01.bin','cabinet_room.part02.bin','cabinet_room.part03.bin','cabinet_room.part04.bin','cabinet_room.part05.bin'];
 async function loadRoom(){
+ document.getElementById('status').style.display='flex';
  let loaded=0;
  const parts=await Promise.all(roomParts.map(async path=>{
   const res=await fetch(path);
@@ -4116,13 +4158,16 @@ loadRoom().then(gltf=>{
  document.getElementById('wallOpacity').value=String(transparency);
  setWallsTransparency(transparency);
  if(bubbleEnabled){const pending=[tableLoading,stologramLoading,oskarLoading,preppyLoading,neptunLoading,fillisLoading,smegLoading,libraryLoading,storyzLoading,rainLoading,spinLoading,hexRackLoading,laohaoLoading,ferrisLoading].filter(Boolean);void Promise.allSettled(pending).then(()=>{if(bubbleEnabled)void loadBubble();});}
- status('Модель загружена · '+meshes.length+' объектов',true);
+ window.cabinetBoot.ready=true;status('Модель загружена · '+meshes.length+' объектов',true);document.getElementById('status').style.display='none';
 }).catch(error=>{
  status('Ошибка загрузки модели: '+error.message);
  document.getElementById('status').style.display='flex';
  console.error(error);
  document.getElementById('fill').style.background='#f2a5a5';
 });
+
+// Schedule the first frame independently of subsequent optional accessory setup.
+requestAnimationFrame(animate);
 
 /* Product cards on 3D objects, for desktop hover and mobile tap.
    Only already selected, visible furniture and rugs are pickable.
@@ -4387,8 +4432,9 @@ function animate(){
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
  updateMovement(dt);controls.update();
  // Render independently from optional furniture updates; one accessory cannot blank the room.
- renderer.render(scene,camera);
- for(const [name,tick] of [['workspace',workspaceTick],['SMEG',smegTick],['coffee',()=>coffeeAPI?.tick()],['BONROW',()=>bonrowAPI?.tick()],['desk styling',()=>deskStylingAPI.tick()]]){try{tick();}catch(e){if(!animate.reported)animate.reported=new Set();if(!animate.reported.has(name)){animate.reported.add(name);console.error(name+' update:',e);}}}
+ try{renderer.render(scene,camera);window.cabinetBoot.frame=true;if(window.cabinetBoot.ready&&!animate.thumbnailsStarted){animate.thumbnailsStarted=true;setTimeout(()=>{void runCatalogPreviewQueue();},1200);}}catch(e){window.cabinetStartupError(e.message);return;}
+ if(performance.now()-(animate.lastBadge||0)>300){animate.lastBadge=performance.now();try{refreshPlacementBadges();}catch(e){}}
+ for(const [name,tick] of [['workspace',workspaceTick],['SMEG',smegTick],['coffee',()=>coffeeAPI?.tick()],['BONROW',()=>bonrowAPI?.tick()],['desk styling',()=>deskStylingAPI?.tick()]]){try{tick();}catch(e){if(!animate.reported)animate.reported=new Set();if(!animate.reported.has(name)){animate.reported.add(name);console.error(name+' update:',e);}}}
 }
 document.getElementById('hexRackVisible').checked=hexRackEnabled;
 document.getElementById('hexRackVisible').addEventListener('change',e=>setHexRackEnabled(e.target.checked));
@@ -4468,7 +4514,7 @@ function installCoffee(THREE,env,variants,photo,supportHeight){
   sig=s;const p=(st.host===h.id?existing(h):null)||find(h);
   if(p)apply(h,p);else{visible(false);status('На выбранной поверхности нет места. Выбери другой стол или библиотеку.')}
  }
- function setEnabled(v){st.enabled=Boolean(v);sig='';if(!v){visible(false);status('Кофеварка убрана. Положение сохранено.')}else{error='';const h=env.hosts().find(h=>h.id===st.host);if(h&&!h.group?.visible)h.enable(true);tick()}sync();save();env.refresh()}
+ function setEnabled(v){st.enabled=Boolean(v);sig='';if(!v){visible(false);status('Кофеварка убрана. Положение сохранено.')}else{error='';const h=env.hosts().find(h=>h.id===st.host)||(!st.host&&!hosts().length?env.hosts().find(h=>h.id==='eureka'):null);if(h&&!h.group?.visible)h.enable(true);tick()}sync();save();env.refresh()}
  function rotate(deg){if(!ready())return;const h=hostBy(st.host);if(!h)return;const a=group.rotation.y+THREE.MathUtils.degToRad(deg),x=group.position.x,z=group.position.z;
   if(apply(h,candidate(h,x,z,a)))return;
   for(let r=.015;r<=.15;r+=.015)for(let i=0;i<16;i++){const t=i*Math.PI/8;if(apply(h,candidate(h,x+r*Math.cos(t),z+r*Math.sin(t),a)))return}
@@ -4498,7 +4544,7 @@ function installCoffee(THREE,env,variants,photo,supportHeight){
  function cartItem(){if(!ready())return null;const v=variants[st.color];return {id:'smeg-ecf02',qty:1,category:'Кофеварка',title:'SMEG ECF02'+st.color+' · '+v.name,sku:'ECF02'+st.color+' · 14,9 × 32,9 × 33 см',amount:null,photo:st.color==='BLEU'?photo:null,url:v.url}}
  sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag),enableFromQuery:()=>setEnabled(true)};
 }
-coffeeAPI=installCoffee(THREE,{scene,loader,canvas,camera,controls,hosts:applianceHosts,refresh:renderCart,hit:hitObjectShop,show:showObjectShop,stopAnimation:()=>{animation=null}},{"BLEU":{"name":"Чёрный","hex":"#181818","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/"},"WHEU":{"name":"Белый","hex":"#F5F4F0","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02wheu-belyj/"},"CREU":{"name":"Кремовый","hex":"#E9DAB9","url":"https://smg-kitchen.ru/rozhkovaya-kofevarka-smeg-kremovaya-ecf02creu/"},"RDEU":{"name":"Красный","hex":"#C41724","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02rdeu-krasnaya/"},"PBEU":{"name":"Пастельный голубой","hex":"#A8CEDA","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pbeu-pastelnyj-goluboj/"},"PGEU":{"name":"Пастельный зелёный","hex":"#B8CFB2","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pgeu-pastelnyj-zelenyj/"},"PKEU":{"name":"Розовый","hex":"#E7B5BF","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pkeu-rozovyj/"}},"https://assets.4flow.cloud/ECF02BLEU.jpg?pEFs=cVY2M1MyN1ZOMFFadEQ5ZlVOMzhVNXpaMGZHRTQ0VWwzaXhQVktBbEtmeWJHT09nMnQvUW1QRmJvTm5EcmRpUnRyTmRINmRZNmlEVkFhQTZOR1F6WElXTEEram80NkxrdncxTXpJOTVIZ3cwaXJNVXZZU2pjUVBhbGh4Mnlwb2swSWJpWXJiOUlVczVwMFRpS1BJOUdRSi9HOE5GWkdIQ1JsK3FNTzNneUdJPQ",coffeeSupportHeight);
+try{coffeeAPI=installCoffee(THREE,{scene,loader,canvas,camera,controls,hosts:applianceHosts,refresh:renderCart,hit:hitObjectShop,show:showObjectShop,stopAnimation:()=>{animation=null}},{"BLEU":{"name":"Чёрный","hex":"#181818","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/"},"WHEU":{"name":"Белый","hex":"#F5F4F0","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02wheu-belyj/"},"CREU":{"name":"Кремовый","hex":"#E9DAB9","url":"https://smg-kitchen.ru/rozhkovaya-kofevarka-smeg-kremovaya-ecf02creu/"},"RDEU":{"name":"Красный","hex":"#C41724","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02rdeu-krasnaya/"},"PBEU":{"name":"Пастельный голубой","hex":"#A8CEDA","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pbeu-pastelnyj-goluboj/"},"PGEU":{"name":"Пастельный зелёный","hex":"#B8CFB2","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pgeu-pastelnyj-zelenyj/"},"PKEU":{"name":"Розовый","hex":"#E7B5BF","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pkeu-rozovyj/"}},"https://assets.4flow.cloud/ECF02BLEU.jpg?pEFs=cVY2M1MyN1ZOMFFadEQ5ZlVOMzhVNXpaMGZHRTQ0VWwzaXhQVktBbEtmeWJHT09nMnQvUW1QRmJvTm5EcmRpUnRyTmRINmRZNmlEVkFhQTZOR1F6WElXTEEram80NkxrdncxTXpJOTVIZ3cwaXJNVXZZU2pjUVBhbGh4Mnlwb2swSWJpWXJiOUlVczVwMFRpS1BJOUdRSi9HOE5GWkdIQ1JsK3FNTzNneUdJPQ",coffeeSupportHeight);}catch(e){console.error('Coffee accessory:',e);}
 
 /* BONROW V03: exact geometry of approved silver review, transferred to the room's PBR lighting. */
 function installBonrow(){
@@ -4569,9 +4615,8 @@ function installBonrow(){
  function cartItem(){return st.enabled&&group?.visible?{id:'bonrow-844227',qty:1,category:'Торшер',title:'BONROW · '+variants[st.color].label,sku:'844227 · 180 × 38 × 210 см',amount:null,photo:variants[st.color].photo,url}:null;}
  sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag)};
 }
-bonrowAPI=installBonrow();
-
-initFurnitureCatalog();
+try{bonrowAPI=installBonrow();}catch(e){console.error('Lighting accessory:',e);}
+try{initFurnitureCatalog();}catch(e){console.error('Catalog thumbnails:',e);}
 
 // Bubble Mart interactions; same floor-contact movement as other cabinet furniture.
 bubbleSync();
@@ -4705,12 +4750,13 @@ function installDeskStyling(){
  for(const input of document.querySelectorAll('[data-desk-styling]')){const id=input.dataset.deskStyling;input.checked=enabled[id];input.addEventListener('change',()=>{enabled[id]=input.checked;try{localStorage.setItem(KEY,JSON.stringify(enabled))}catch(e){}tick();});}
  return {tick};
 }
-const deskStylingAPI=installDeskStyling();
+var deskStylingAPI;try{deskStylingAPI=installDeskStyling();}catch(e){console.error('Desk styling:',e);}
 
-animate();
-import('./assets/postermarkt-v1/posters.js?v=20261203-12').then(({installPosters})=>{
+const earlyPosterChoices=new Map();
+document.addEventListener('change',e=>{if(!posterAPI&&e.target.matches('[id^="poster-"][id$="-visible"]'))earlyPosterChoices.set(e.target.id.slice(0,-8),e.target.checked);});
+import('./assets/postermarkt-v1/posters.js?v=20261203-13').then(({installPosters})=>{
  posterAPI=installPosters(THREE,{scene,loader,canvas,camera,controls,walls:()=>wallMeshes,refresh:renderCart,hit:hitObjectShop,show:showObjectShop,stopAnimation:()=>{animation=null}});
- if(room)posterAPI.roomReady();renderCart();
+ if(room)posterAPI.roomReady();for(const [id,enabled] of earlyPosterChoices)posterAPI.setEnabled(id,enabled);earlyPosterChoices.clear();renderCart();
 }).catch(e=>{console.error('Posters initialization:',e);});
 if(new URLSearchParams(location.search).get('bonrow')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="lighting"]')?.click();bonrowAPI?.setEnabled(true);}
 if(new URLSearchParams(location.search).get('posters')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="posters"]')?.click();}
@@ -4719,7 +4765,7 @@ if(new URLSearchParams(location.search).get('posters')==='1'){document.getElemen
 function refreshUnifiedCatalog(){
  const root=document.getElementById('furnitureCategory');if(!root?.dataset.unifiedReady)return;
  const librarySelect=document.getElementById('unifiedLibraryColor');if(librarySelect)librarySelect.value=libraryFinish;
- for(const select of root.querySelectorAll('select[data-unified-color]')){
+ for(const select of document.querySelectorAll('select[data-unified-color]')){
   const sw=select.parentElement.querySelector('.unified-swatch');if(!sw)continue;const key=select.value,id=select.id;let v;
   if(id==='unifiedLibraryColor')v={hex:{dark:'#513423',amber:'#b58a59',light:'#d9b88b'}[key]};
   else if(id==='smegColor')v=smegVariants[key];
@@ -4733,10 +4779,10 @@ function refreshUnifiedCatalog(){
  }
  for(const [cardId,primary,second,secondColor] of [['spinCard','spinVisible','spin2Visible','spin2Color'],['alefjallCard','alef1Visible','alef2Visible','alef2Color'],['ferrisCard','ferrisVisible','ferris2Visible',null]]){
   const card=document.getElementById(cardId),a=document.getElementById(primary),b=document.getElementById(second);
-  const x=card.querySelector('[data-unified-seat="'+primary+'"]'),y=card.querySelector('[data-unified-seat="'+second+'"]');if(!x||!y)continue;
+  const x=document.querySelector('[data-unified-seat="'+primary+'"]'),y=document.querySelector('[data-unified-seat="'+second+'"]');if(!x||!y)continue;
   x.textContent=a.checked?'− Убрать':'+ Добавить';x.setAttribute('aria-pressed',String(a.checked));y.textContent=b.checked?'−1':'+1';y.setAttribute('aria-pressed',String(b.checked));y.disabled=!a.checked&&!b.checked;
   if(secondColor){const el=document.getElementById(secondColor);el.closest('.unified-field').hidden=!b.checked;}
-  else {const el=card.querySelector('.unified-fixed-extra');if(el)el.hidden=!b.checked;}
+  else {const el=card.querySelector('.unified-fixed-extra')||document.querySelector('[data-settings-panel="'+cardId+'"] .unified-fixed-extra');if(el)el.hidden=!b.checked;}
   const panel=document.querySelector('.catalog-settings-content[data-settings-panel="'+cardId+'"]');if(panel){const extra=panel.querySelector('.unified-extra');if(extra)extra.hidden=!b.checked;const main=panel.querySelector('.unified-main-heading');if(main)main.hidden=!b.checked;}
  }
 }
@@ -4759,11 +4805,11 @@ function setupUnifiedCatalog(){
  for(const [key,v] of Object.entries(libraryFinishes))libSelect.add(new Option(v.label,key));
  lib.before(libSelect);libSelect.value=libraryFinish;
  libSelect.addEventListener('change',()=>lib.querySelector('[data-library-finish="'+libSelect.value+'"]')?.click());
- lib.parentElement.querySelector('.catalog-quick-label').hidden=true;field('unifiedLibraryColor','Цвет');
+ const libLabel=lib.parentElement.querySelector('.catalog-quick-label');if(libLabel)libLabel.hidden=true;field('unifiedLibraryColor','Цвет');
  const size=field('stologramSize','Размер',false),finish=field('stologramFinish','Цвет');if(size&&finish)finish.before(size);
  for(const id of ['rainColor','spinColor','spin2Color','alef1Color','alef2Color','blindVariant','smegColor','ecf02Color'])field(id,id==='spin2Color'||id==='alef2Color'?'Цвет дополнительного':'Цвет');
  for(const [cardId,primary,second] of [['spinCard','spinVisible','spin2Visible'],['alefjallCard','alef1Visible','alef2Visible'],['ferrisCard','ferrisVisible','ferris2Visible']]){
-  const card=get(cardId),pair=card.querySelector('.seat-pair'),row=document.createElement('div');row.className='unified-seat-actions';pair.after(row);
+  const card=get(cardId),pair=card?.querySelector('.seat-pair'),row=document.createElement('div');if(!pair)continue;row.className='unified-seat-actions';pair.after(row);
   for(const id of [primary,second]){const b=document.createElement('button');b.type='button';b.dataset.unifiedSeat=id;b.setAttribute('aria-label',id===second?'Добавить или убрать дополнительный экземпляр':'Добавить или убрать предмет');b.addEventListener('click',()=>{get(id).click();refreshUnifiedCatalog();if(id===second&&get(id).checked){const color=get(id.replace('Visible','Color'));if(color?.tagName==='SELECT')color.focus();}});row.append(b);}
   const panel=document.querySelector('.catalog-settings-content[data-settings-panel="'+cardId+'"]');const secondButton=panel?.querySelector('[data-seat-toggle="'+second+'"]');if(secondButton&&secondButton.parentElement!==panel){const extra=secondButton.parentElement;extra.classList.add('unified-extra');const title=document.createElement('label');title.className='unified-instance-heading';title.textContent='Дополнительный экземпляр';extra.prepend(title);const main=panel.querySelector('[data-seat-toggle="'+primary+'"]');if(main){const title=document.createElement('label');title.className='unified-instance-heading unified-main-heading';title.textContent='Основной экземпляр';main.before(title);}}
   if(cardId==='ferrisCard'){for(const [title,extra] of [['Цвет',false],['Цвет дополнительного',true]]){const box=document.createElement('div');box.className='unified-field'+(extra?' unified-fixed-extra':'');const lab=document.createElement('label');lab.textContent=title;const r=document.createElement('div');r.className='unified-picker';const sw=document.createElement('span');sw.className='unified-swatch';sw.style.background='#C77538';r.append(sw,document.createTextNode('Коричневый'));box.append(lab,r);if(extra)card.querySelector('.unified-field').after(box);else row.after(box);}}
@@ -4783,4 +4829,54 @@ function setupUnifiedCatalog(){
  for(const el of statuses){const sync=()=>el.classList.toggle('unified-error',/не удалось|недостаточно|нет свободного|нет места|ошибка|не распознан|не помещается|место занято/i.test(el.textContent));sync();new MutationObserver(sync).observe(el,{childList:true,characterData:true,subtree:true});}
 }
 try{setupUnifiedCatalog();}catch(e){console.error('Unified catalog initialization:',e);document.getElementById('furnitureCategory').dataset.unifiedReady='';}
+function compactFurnitureCards(){
+ const root=document.getElementById('furnitureCategory'),settings=document.getElementById('catalogSettings');
+ for(const card of root.querySelectorAll('.furniture-preview')){
+  const mini=card.querySelector('.table-mini');if(!mini)continue;
+  const title=mini.querySelector('strong');if(!title)continue;
+  const primary=card.querySelector('.seat-pair .rug-check')||card.querySelector(':scope > .rug-check');
+  if(primary&&primary.parentElement!==card){card.append(primary);const input=primary.querySelector('input');if(input)input.setAttribute('aria-label','Добавить '+title.textContent);}
+  if(primary){const span=primary.querySelector('span');if(span)span.textContent='В комнате';}
+  let toggle=card.querySelector('.catalog-settings-toggle');
+  const key=toggle?.dataset.settings||card.id;
+  if(!key)continue;
+  const panelKey=key.startsWith('rug-')?'rug-shared':key;
+  let panel=[...settings.querySelectorAll('[data-settings-panel]')].find(p=>p.dataset.settingsPanel===panelKey);
+  if(!panel){panel=document.createElement('div');panel.className='catalog-settings-content';panel.dataset.settingsPanel=panelKey;panel.hidden=true;settings.append(panel);}
+  if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='catalog-settings-toggle';toggle.dataset.settings=key;toggle.dataset.settingsTitle=title.textContent;toggle.setAttribute('aria-controls','catalogSettings');toggle.setAttribute('aria-expanded','false');toggle.innerHTML='Настройки <span aria-hidden="true">▾</span>';toggle.addEventListener('click',()=>openCatalogSettings(toggle));card.append(toggle);}
+  const options=document.createElement('div');options.className='compact-options';
+  for(const node of [...card.children]){
+   if(node===mini||node===primary||node===toggle||node.classList.contains('catalog-card-links'))continue;
+   if(node.matches('[role="status"]'))continue;
+   if(node.tagName==='SMALL'&&/реконструкц|приближен|оттенк|фото оригинала/i.test(node.textContent)){node.hidden=true;continue;}
+   if(node.matches('.seat-pair')){node.hidden=true;continue;}
+   if(node.matches('.unified-seat-actions')){const b=node.querySelector('button');if(b)b.hidden=true;}
+   options.append(node);
+  }
+  if(options.childElementCount)panel.prepend(options);
+  const state=document.createElement('div');state.className='compact-state';state.setAttribute('aria-live','polite');card.insertBefore(state,toggle);
+  card.classList.add('compact-product');
+ }
+ for(const el of settings.querySelectorAll('small,p,.catalog-price-date'))if(!el.matches('[role="status"]')&&/3d-реконструкц|оттенок|оттенки|приближен|заводской вариант|ориентировочн/i.test(el.textContent))el.hidden=true;
+ refreshUnifiedCatalog();
+}
+try{compactFurnitureCards();}catch(e){console.error('Compact catalog:',e);}
+function refreshPlacementBadges(){
+ const groups={tableVisible:table,stologramVisible:stologram,preppyVisible:preppy,oskarVisible:oskar,neptunVisible:neptun,fillisVisible:fillis,rainVisible:rain,spinVisible:spin,ferrisVisible:ferris,alef1Visible:extraChairSlots.alef1.group,libraryVisible:library,storyzVisible:storyz,smegVisible:smeg,ecf02Visible:coffeeAPI?.group(),bubbleVisible:bubble,hexRackVisible:hexRack,laohaoVisible:laohao,blindVisible:blind,bonrowVisible:bonrowAPI?.group()};
+ for(const [id,g] of posterAPI?.groups()||[])groups[id+'-visible']=g;
+ for(const card of document.querySelectorAll('.compact-product')){
+  const input=card.querySelector(':scope > .rug-check input'),label=card.querySelector('.compact-state');if(!input||!label)continue;
+  const toggle=card.querySelector('.catalog-settings-toggle'),key=toggle?.dataset.settings||card.id;
+  const panel=[...document.querySelectorAll('[data-settings-panel]')].find(p=>p.dataset.settingsPanel===(key.startsWith('rug-')?'rug-shared':key));
+  const error=[...card.querySelectorAll('[role=status]'),...(panel?.querySelectorAll('[role=status]')||[])].find(el=>/не удалось|не помещается|нет свободного места|нет места|не хватает|место занято|пересекает|недостаточно места|ошибка|не распознан/i.test(el.textContent));
+  const known=Object.hasOwn(groups,input.id)||input.hasAttribute('data-rug-check');
+  const visible=input.hasAttribute('data-rug-check')?rugEnabled&&rugKind===input.dataset.rugCheck&&!!rug?.visible:!!groups[input.id]?.visible;
+  const state=visible?'ready':error?'error':input.checked&&known?'loading':'idle';
+  const msg=visible?'В комнате':error?error.textContent:input.checked&&known?'Загрузка…':'';
+  if(label.textContent!==msg){label.textContent=msg;label.title=msg;}
+  card.dataset.placementState=state;
+ }
+}
+document.addEventListener('change',()=>queueMicrotask(()=>{try{refreshPlacementBadges();}catch(e){console.error(e);}}));
+
 </script></body></html>
