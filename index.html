@@ -715,7 +715,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {installPosters} from './assets/postermarkt-v1/posters.js';
+// Poster module is loaded after core initialization so a catalog error cannot block the room.
 
 // Approved A1 HOME V4 empty shelf: desk-mounted only, independent of desk geometry.
 const workspaceKey='cabinet1_workspace_v4_v1';
@@ -3978,7 +3978,7 @@ function renderCart(){
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;document.getElementById('clearCartQuick').disabled=count===0;
- if(typeof refreshUnifiedCatalog==='function')refreshUnifiedCatalog();
+ if(typeof refreshUnifiedCatalog==='function'){try{refreshUnifiedCatalog();}catch(e){console.error('Catalog refresh:',e);}}
 }
 function openCart(){
  document.getElementById('cartBackdrop').hidden=false;document.getElementById('closeCart').focus();
@@ -4072,7 +4072,7 @@ loadRoom().then(gltf=>{
   }
   if(/glass_|window_transparent|стекл/i.test(n)){obj.material=new THREE.MeshPhysicalMaterial({color:0xe1f2f1,metalness:0,roughness:.05,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide});obj.castShadow=false;} else if(obj.material&&obj.material.isMeshStandardMaterial){obj.material.side=THREE.DoubleSide;obj.material.needsUpdate=true}
  });
- scene.add(room);posterAPI?.roomReady();createCeiling();refreshRoomPalette();setView((libraryParams.get('library')==='1')?'window':'entrance',true);
+ scene.add(room);try{posterAPI?.roomReady();}catch(e){console.error('Posters initialization:',e);}createCeiling();refreshRoomPalette();setView((libraryParams.get('library')==='1')?'window':'entrance',true);
  if(workspaceParams.get('workspace')==='1'||libraryParams.get('library')==='1'||deskParams.get('desk')==='stologram')document.getElementById('tabFurniture').click();
  if(rugEnabled)void loadRug();
  if(workspaceEnabled){stologramEnabled=true;syncStologramButtons();}
@@ -4112,6 +4112,7 @@ loadRoom().then(gltf=>{
  status('Модель загружена · '+meshes.length+' объектов',true);
 }).catch(error=>{
  status('Ошибка загрузки модели: '+error.message);
+ document.getElementById('status').style.display='flex';
  console.error(error);
  document.getElementById('fill').style.background='#f2a5a5';
 });
@@ -4376,7 +4377,10 @@ document.addEventListener('pointerup',endExtraChairDrag,true);document.addEventL
 function animate(){
  requestAnimationFrame(animate);const dt=clock.getDelta();
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
- updateMovement(dt);workspaceTick();smegTick();coffeeAPI?.tick();controls.update();renderer.render(scene,camera);
+ updateMovement(dt);controls.update();
+ // Render independently from optional furniture updates; one accessory cannot blank the room.
+ renderer.render(scene,camera);
+ for(const [name,tick] of [['workspace',workspaceTick],['SMEG',smegTick],['coffee',()=>coffeeAPI?.tick()]]){try{tick();}catch(e){if(!animate.reported)animate.reported=new Set();if(!animate.reported.has(name)){animate.reported.add(name);console.error(name+' update:',e);}}}
 }
 document.getElementById('hexRackVisible').checked=hexRackEnabled;
 document.getElementById('hexRackVisible').addEventListener('change',e=>setHexRackEnabled(e.target.checked));
@@ -4508,8 +4512,12 @@ if(new URLSearchParams(location.search).get('laohao')==='1'){document.getElement
 if(new URLSearchParams(location.search).get('hexrack')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="shelves"]').click();}
 function syncFurniturePaletteSelection(){const selected={library:libraryFinish,stologram:stologramFinish,rain:rainVariant,spin:spinVariant,blind:blindVariant};document.querySelectorAll('#furnitureMaterialPalette [data-pal-group]').forEach(el=>{const active=String(selected[el.dataset.palGroup])===el.dataset.palKey;el.dataset.selected=String(active);el.querySelector('.palette-current').hidden=!active;});}
 document.getElementById('tabPalette').addEventListener('click',syncFurniturePaletteSelection);document.addEventListener('change',e=>{if(e.target.matches('#stologramFinish,#rainColor,#spinColor,#blindVariant'))queueMicrotask(syncFurniturePaletteSelection);});document.addEventListener('click',e=>{if(e.target.closest('[data-library-finish]'))queueMicrotask(syncFurniturePaletteSelection);});syncFurniturePaletteSelection();
-posterAPI=installPosters(THREE,{scene,loader,canvas,camera,controls,walls:()=>wallMeshes,refresh:renderCart,hit:hitObjectShop,show:showObjectShop,stopAnimation:()=>{animation=null}});
-if(room)posterAPI.roomReady();
+// Start rendering before optional catalog setup.
+animate();
+import('./assets/postermarkt-v1/posters.js?v=20261203-12').then(({installPosters})=>{
+ posterAPI=installPosters(THREE,{scene,loader,canvas,camera,controls,walls:()=>wallMeshes,refresh:renderCart,hit:hitObjectShop,show:showObjectShop,stopAnimation:()=>{animation=null}});
+ if(room)posterAPI.roomReady();renderCart();
+}).catch(e=>{console.error('Posters initialization:',e);});
 if(new URLSearchParams(location.search).get('posters')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="posters"]')?.click();}
 
 /* All selectors retain their original event handlers and model state. */
@@ -4522,7 +4530,7 @@ function refreshUnifiedCatalog(){
   else if(id==='smegColor')v=smegVariants[key];
   else if(id==='spinColor'||id==='spin2Color')v=spinVariants[Number(key)];
   else if(id==='rainColor'){const c=rainVariants[Number(key)]?.color;v=c?{hex:'#'+new THREE.Color().setRGB(...c).getHexString()}:null;}
-  else if(id==='stologramFinish'){const chip=document.querySelector('[data-pal-group="stologram"][data-pal-key="'+key+'"] .palette-swatches i');v={hex:chip?.style.backgroundColor||('#'+new THREE.Color().setRGB(...stologramFinishes[key].rgb.map(x=>Math.min(1,x*.5))).getHexString())};}
+  else if(id==='stologramFinish'){const chip=document.querySelector('[data-pal-group="stologram"][data-pal-key="'+key+'"] .palette-swatches i');v={hex:chip?.style.backgroundColor||('#'+new THREE.Color().setRGB(...(stologramFinishes[key]?.rgb||[.5,.5,.5]).map(x=>Math.min(1,x*.5))).getHexString())};}
   else if(id==='alef1Color'||id==='alef2Color')v={hex:{brown:'#ad794b',beige:'#d6c3a9',black:'#252525'}[key]};
   else if(id==='blindVariant')v={hex:blindVariants[key]?.tone||'#c9a47b'};
   else if(id==='ecf02Color')v={hex:{BLEU:'#181818',WHEU:'#F5F4F0',CREU:'#E9DAB9',RDEU:'#C41724',PBEU:'#A8CEDA',PGEU:'#B8CFB2',PKEU:'#E7B5BF'}[key]};
@@ -4579,7 +4587,5 @@ function setupUnifiedCatalog(){
  const statuses=[...document.querySelectorAll('#catalogSettings [role="status"],#furnitureCategory [role="status"]')];
  for(const el of statuses){const sync=()=>el.classList.toggle('unified-error',/не удалось|недостаточно|нет свободного|нет места|ошибка|не распознан|не помещается|место занято/i.test(el.textContent));sync();new MutationObserver(sync).observe(el,{childList:true,characterData:true,subtree:true});}
 }
-setupUnifiedCatalog();
-
-animate();
+try{setupUnifiedCatalog();}catch(e){console.error('Unified catalog initialization:',e);document.getElementById('furnitureCategory').dataset.unifiedReady='';}
 </script></body></html>
