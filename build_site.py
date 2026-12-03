@@ -553,6 +553,21 @@ def build() -> None:
         raise ValueError("Jay 157 review GLB header/length mismatch")
     print("Published standalone Jay 157 V1 approval viewer and 12 dependencies")
 
+    # LOFT NEW V4: exact approved furnished Blender exports, official catalogue swatches.
+    import io, zipfile
+    loft_root = ROOT / "assets/loft-new-v4"
+    loft_dest = OUT / loft_root.relative_to(ROOT)
+    loft_dest.mkdir(parents=True, exist_ok=True)
+    loft_archive = b"".join((loft_root / name).read_bytes() for name in ['part00.bin', 'part01.bin', 'part02.bin', 'part03.bin', 'part04.bin', 'part05.bin', 'part06.bin', 'part07.bin', 'part08.bin', 'part09.bin', 'part10.bin'])
+    if hashlib.sha256(loft_archive).hexdigest() != "a9a426fab1108824a5521edea6f321955a18df01d06e231a879cbc2f92425742": raise ValueError("LOFT NEW archive checksum")
+    loft_manifest = {'LOFT_NEW_180_V4.glb': '97e002b4786f357e37dfc1fe7177fac72bfba9c08c3c5f38bef82aa3dc0f1dbf', 'LOFT_NEW_214_V4.glb': '17fb54401fd7c431b168920f9c7eceb65ebc61f3363eb78ae93696de2c468d6a', 'original.webp': '539ae2e0106648e0040e4eb020141e2d64ac883fbedf9dc41e461d30bb17d124', 'preview.png': '6216729b722ad45bd9a87d512182f76a01aea8c4082c2cf12532611189c14a68', 'product.json': 'aceb9084a2cb11d98bca6dd6cd4bd52c252da0c7b0935e0ee69f8303a06cc71d', 'swatch_0.webp': '18d65f5de5effe169559ef370adde393d9af55caefe6154e0bf1907bd875acbf', 'swatch_1.webp': '39326a6a494edcfecf85782f3da6944cb79e034d5a0c35d9acfb3a1115172f55', 'swatch_10.webp': 'e8df700a03cc4eb94b84b97d2e524c627218a79073c14d55f64a2a51e29feb23', 'swatch_2.webp': '15ae4fdad635d2350fa49c02d766d5cf4ede2391fba9929ecded0e2d6133e086', 'swatch_3.webp': '5ced18ee814debf912ef37a170f25002c6735e61c6b9eef091a666f549929f89', 'swatch_4.webp': '5509ec53ab691244503aed42c13ea38a086d371c5ee8b411691cdb54aeb51b6f', 'swatch_5.webp': 'fa5c913e0103927a66b88fb9ef32a0d2a73016074e94ea5d28835b85cb9222ff', 'swatch_6.webp': '6856e1eeb09a4cbd3e037325ada61ef084797c904f7dd47a9101cfe4bffa3587', 'swatch_7.webp': '8e493572a0d29fddcdb2e1f2225af9382d9d418df87b38f7ab991428ba63e4c8', 'swatch_8.webp': 'b8cce8f0507753fa2f885f25101b2660ac88745a07a1b5fae2ab4aad834270df', 'swatch_9.webp': 'fe3b821028902cb62d1391d835ac53bb273c9c318f914eaba563777654b3ed63'}
+    with zipfile.ZipFile(io.BytesIO(loft_archive)) as loft_zip:
+        if set(loft_zip.namelist()) != set(loft_manifest): raise ValueError("LOFT NEW archive manifest")
+        for name, expected in loft_manifest.items():
+            raw = loft_zip.read(name)
+            if hashlib.sha256(raw).hexdigest() != expected: raise ValueError("LOFT NEW checksum: " + name)
+            (loft_dest / name).write_bytes(raw)
+    print("Published LOFT NEW V4: two exact furnished GLBs, 36 official configurations")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
