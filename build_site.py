@@ -507,6 +507,9 @@ def build() -> None:
     (OUT / "pipe-2152838-review.html").write_bytes(pipe_html)
     print("Published standalone PIPE V2 review, verified exact HTML")
 
+    from build_pipe_v3 import build_pipe_v3
+    build_pipe_v3(ROOT, OUT, pipe_html)
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
