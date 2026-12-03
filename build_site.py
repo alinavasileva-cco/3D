@@ -439,6 +439,24 @@ def build() -> None:
         except Exception as error:
             # Browser uses the identical manufacturer URL with the same SHA256 verification.
             print(f"ALEFJALL HD {color}: local cache unavailable; pinned source fallback: {error}")
+    # HEX RACK V2: publish the exact independently re-imported Blender GLB.
+    hex_dir = ROOT / "assets" / "hex-rack-6268717879-v2"
+    hex_glb = (hex_dir / "HEX_RACK_books_v2.glb").read_bytes()
+    if len(hex_glb) != 3079912 or hex_glb[:4] != b"glTF" or struct.unpack_from("<II", hex_glb, 4) != (2, len(hex_glb)):
+        raise ValueError("HEX RACK V2 GLB header/length mismatch")
+    git_blob_sha = hashlib.sha1(f"blob {len(hex_glb)}".encode("ascii") + bytes([0]) + hex_glb).hexdigest()
+    if git_blob_sha != "c3fac6e97ac9c11d86795f4700a80f877b1ad34c":
+        raise ValueError("HEX RACK V2 differs from verified Blender export")
+    hex_dest = OUT / hex_dir.relative_to(ROOT)
+    hex_dest.mkdir(parents=True, exist_ok=True)
+    (hex_dest / "HEX_RACK_books_v2.glb").write_bytes(hex_glb)
+    hex_preview = (hex_dir / "preview.jpg").read_bytes()
+    if not hex_preview.startswith(bytes.fromhex("ffd8ff")):
+        raise ValueError("HEX RACK preview invalid")
+    (hex_dest / "preview.jpg").write_bytes(hex_preview)
+    shutil.copyfile(ROOT / "hex-rack-books-v2.html", OUT / "hex-rack-books-v2.html")
+    print("Published HEX RACK V2: 88 individual publications, verified GLB blob")
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
