@@ -67,10 +67,11 @@
     }
   ],
   "placement": {
-    "type": "tabletop_only",
+    "type": "tabletop_and_library_countertop_only",
     "floor_allowed": false,
     "support_width_m": 0.149,
-    "support_depth_m": 0.329
+    "support_depth_m": 0.329,
+    "library_surface": "V4 Top"
   },
   "model": {
     "status": "reconstruction_v1_visual_fidelity_not_final",
