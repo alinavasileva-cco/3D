@@ -495,6 +495,18 @@ def build() -> None:
     shutil.copyfile(ecf_root / "product.json", ecf_dest / "product.json")
     print("Published SMEG ECF02 V1, 7 solid-color variants, tabletop-only controls")
 
+    # Standalone approval viewer only; not integrated with the cabinet.
+    import gzip
+    pipe_root = ROOT / "assets" / "pipe-2152838-review"
+    pipe_zip = b"".join((pipe_root / f"part-{i}.bin").read_bytes() for i in range(7))
+    if len(pipe_zip) != 4189291 or hashlib.sha256(pipe_zip).hexdigest() != "d12934de40ac79d056ee8da82290b981490d2038d9d7aefbd1bb815d53ad0224":
+        raise ValueError("PIPE review compressed payload mismatch")
+    pipe_html = gzip.decompress(pipe_zip)
+    if len(pipe_html) != 8291619 or hashlib.sha256(pipe_html).hexdigest() != "e1e8dfdcaf371c237bcd6bef8c33eae2603a1dba6dd31c6aceb69c8c5ccb559a":
+        raise ValueError("PIPE review HTML mismatch")
+    (OUT / "pipe-2152838-review.html").write_bytes(pipe_html)
+    print("Published standalone PIPE V2 review, verified exact HTML")
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
