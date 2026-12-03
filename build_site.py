@@ -480,6 +480,21 @@ def build() -> None:
         (laohao_dest / output).write_bytes(raw)
         print("Verified and published LAOHAO " + name + " " + digest)
 
+    # SMEG ECF02 V1: reconstruct exact exported payload; cabinet controls restrict placement to tables.
+    import gzip
+    ecf_root = ROOT / "assets" / "smeg-ecf02"
+    ecf_dest = OUT / ecf_root.relative_to(ROOT)
+    ecf_dest.mkdir(parents=True, exist_ok=True)
+    ecf_zip = (ecf_root / "ecf02.glb.gz").read_bytes()
+    if hashlib.sha256(ecf_zip).hexdigest() != "eec622b31b574253e690bfc939fadc3421d461c559da29c9e2d55941001ad22a":
+        raise ValueError("ECF02 compressed asset checksum mismatch")
+    ecf_glb = gzip.decompress(ecf_zip)
+    if len(ecf_glb) != 842056 or hashlib.sha256(ecf_glb).hexdigest() != "942891330ca6166899852478d0bb4eae9f72f361fc29c4552596264b53ae28fc" or ecf_glb[:4] != b"glTF" or struct.unpack_from("<II",ecf_glb,4) != (2,len(ecf_glb)):
+        raise ValueError("ECF02 GLB checksum/header mismatch")
+    (ecf_dest / "ecf02.glb").write_bytes(ecf_glb)
+    shutil.copyfile(ecf_root / "product.json", ecf_dest / "product.json")
+    print("Published SMEG ECF02 V1, 7 solid-color variants, tabletop-only controls")
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 

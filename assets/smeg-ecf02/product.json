@@ -1,0 +1,87 @@
+{
+  "product_id": "smeg-ecf02",
+  "name": "SMEG ECF02",
+  "brand": "SMEG",
+  "sku": "ECF02BLEU",
+  "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/",
+  "manufacturer": "https://www.smeg.com/products/ECF02BLEU",
+  "checked_at": "2026-12-03",
+  "dimensions_m": {
+    "width": 0.149,
+    "depth": 0.329,
+    "height": 0.33
+  },
+  "materials": [
+    "Glossy plastic",
+    "polished chrome",
+    "stainless steel",
+    "SAN tank"
+  ],
+  "price": {
+    "amount": null,
+    "currency": "RUB",
+    "checked_at": "2026-12-03"
+  },
+  "variants": [
+    {
+      "sku": "ECF02BLEU",
+      "label": "Чёрный",
+      "display_srgb_estimate": "#181818",
+      "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/"
+    },
+    {
+      "sku": "ECF02WHEU",
+      "label": "Белый",
+      "display_srgb_estimate": "#F5F4F0",
+      "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02wheu-belyj/"
+    },
+    {
+      "sku": "ECF02CREU",
+      "label": "Кремовый",
+      "display_srgb_estimate": "#E9DAB9",
+      "source_url": "https://smg-kitchen.ru/rozhkovaya-kofevarka-smeg-kremovaya-ecf02creu/"
+    },
+    {
+      "sku": "ECF02RDEU",
+      "label": "Красный",
+      "display_srgb_estimate": "#C41724",
+      "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02rdeu-krasnaya/"
+    },
+    {
+      "sku": "ECF02PBEU",
+      "label": "Пастельный голубой",
+      "display_srgb_estimate": "#A8CEDA",
+      "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pbeu-pastelnyj-goluboj/"
+    },
+    {
+      "sku": "ECF02PGEU",
+      "label": "Пастельный зелёный",
+      "display_srgb_estimate": "#B8CFB2",
+      "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pgeu-pastelnyj-zelenyj/"
+    },
+    {
+      "sku": "ECF02PKEU",
+      "label": "Розовый",
+      "display_srgb_estimate": "#E7B5BF",
+      "source_url": "https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pkeu-rozovyj/"
+    }
+  ],
+  "placement": {
+    "type": "tabletop_only",
+    "floor_allowed": false,
+    "support_width_m": 0.149,
+    "support_depth_m": 0.329
+  },
+  "model": {
+    "status": "reconstruction_v1_visual_fidelity_not_final",
+    "glb_sha256": "942891330ca6166899852478d0bb4eae9f72f361fc29c4552596264b53ae28fc",
+    "glb_bytes": 842056,
+    "projection_dimensions_estimated": true
+  },
+  "assumptions": [
+    "Color values visual approximations, not measured factory codes",
+    "Portafilter and steam lever projection estimated from photos",
+    "ECF02DGBEU special ornament excluded pending accurate decoration map",
+    "Full photographic release gate not passed"
+  ]
+}

@@ -591,7 +591,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  <div class="catalog-card-links"><a class="catalog-product-link" href="https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&amp;attribute_pa_facade_color=the-studio-by-pablo-picasso" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
 <label class="rug-check"><input id="storyzVisible" type="checkbox" aria-label="Поставить комод STORYZ в комнату"><span>Поставить комод STORYZ в кабинет</span></label>
  <button type="button" class="catalog-settings-toggle" data-settings="storyzCard" data-settings-title="Комод STORYZ BS3 · The Studio" aria-controls="catalogSettings" aria-expanded="false">Настройки <span aria-hidden="true">▾</span></button>
-</div></div></section><section class="catalog-group" data-group="posters"><h3>Постеры <small>0</small></h3><div class="catalog-grid"><p class="catalog-empty">Пока нет добавленных моделей</p></div></section><section class="catalog-group" data-group="accessories"><h3>Аксессуары <small>1</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="smegCard" aria-label="Минибар SMEG FAB5LOR6, оранжевый">
+</div></div></section><section class="catalog-group" data-group="posters"><h3>Постеры <small>0</small></h3><div class="catalog-grid"><p class="catalog-empty">Пока нет добавленных моделей</p></div></section><section class="catalog-group" data-group="accessories"><h3>Аксессуары <small>2</small></h3><div class="catalog-grid"><div class="furniture-preview table-card" id="ecf02Card" aria-label="SMEG ECF02 кофеварка"><div class="table-mini"><a href="https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/" target="_blank" rel="noopener noreferrer"><img src="https://assets.4flow.cloud/ECF02BLEU.jpg?pEFs=cVY2M1MyN1ZOMFFadEQ5ZlVOMzhVNXpaMGZHRTQ0VWwzaXhQVktBbEtmeWJHT09nMnQvUW1QRmJvTm5EcmRpUnRyTmRINmRZNmlEVkFhQTZOR1F6WElXTEEram80NkxrdncxTXpJOTVIZ3cwaXJNVXZZU2pjUVBhbGh4Mnlwb2swSWJpWXJiOUlVczVwMFRpS1BJOUdRSi9HOE5GWkdIQ1JsK3FNTzNneUdJPQ" alt="Оригинал SMEG ECF02BLEU, чёрный" loading="lazy"></a><div><strong id="ecf02Title">SMEG ECF02BLEU · Чёрный</strong><small>14,9 × 32,9 × 33 см · только столешница</small><small>Фото оригинала: чёрный</small></div></div><div class="catalog-card-links"><a id="ecf02Shop" class="catalog-product-link" href="https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/" target="_blank" rel="noopener noreferrer">К товару ↗</a></div><label class="rug-check"><input id="ecf02Visible" type="checkbox"><span>Поставить кофеварку</span></label><label>Цвет корпуса <select id="ecf02Color" style="width:100%"><option value="BLEU">Чёрный · ECF02BLEU</option><option value="WHEU">Белый · ECF02WHEU</option><option value="CREU">Кремовый · ECF02CREU</option><option value="RDEU">Красный · ECF02RDEU</option><option value="PBEU">Пастельный голубой · ECF02PBEU</option><option value="PGEU">Пастельный зелёный · ECF02PGEU</option><option value="PKEU">Розовый · ECF02PKEU</option></select></label><label>Стол <select id="ecf02Host" style="width:100%"><option value="">Автоматически</option><option value="eureka">EUREKA</option><option value="stologram">Stologram</option><option value="preppy">Preppy</option><option value="oskar">Oskar</option><option value="neptun">Нептун</option><option value="fillis">Fillis</option></select></label><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px"><button type="button" id="ecf02Left90" data-ecf02-rotate="-90" disabled>↶ 90°</button><button type="button" id="ecf02Left45" data-ecf02-rotate="-45" disabled>↶ 45°</button><button type="button" id="ecf02Right45" data-ecf02-rotate="45" disabled>↷ 45°</button><button type="button" id="ecf02Right90" data-ecf02-rotate="90" disabled>↷ 90°</button><button type="button" id="ecf02Reset" disabled>Сброс</button></div><small id="ecf02Status" role="status" aria-live="polite">Включи кофеварку и стол. На пол ставить нельзя.</small><small>3D-реконструкция V1, оттенки приближены к оригинальным фото.</small></div><div class="furniture-preview table-card" id="smegCard" aria-label="Минибар SMEG FAB5LOR6, оранжевый">
   <div class="table-mini">
     <a href="https://smg-kitchen.ru/minibar-smeg-oranzhevyy-fab5lor6/" target="_blank" rel="noopener noreferrer"><img src="assets/smeg-v14/original.jpg" alt="Оригинальное фото оранжевого минибара SMEG FAB5LOR6" loading="lazy"></a>
     <div><strong>Минибар SMEG FAB5LOR6</strong><span class="table-price-missing" title="SMG Kitchen · цена из карточки, проверено 01.12.2026">133 390 ₽</span><small>Оранжевый · 40,4 × 57 × 72,5 см с ручкой</small></div>
@@ -3738,6 +3738,7 @@ function enrichCatalogCart(items){
  });
 }
 
+var coffeeAPI;
 function cartItemsSelected(){
  const chosen=rugEnabled?[{id:'rug-'+rugKind,qty:1,category:'Ковёр',...rugVariants[rugKind]}]:[];
  if(tableEnabled)chosen.push({id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
@@ -3759,6 +3760,7 @@ function cartItemsSelected(){
  if(hexRackEnabled)chosen.push({id:'hex-rack-6268717879',qty:1,category:'Стеллаж',title:'Вращающийся стеллаж · 88 изданий',sku:'6268717879 · 46 × 40 × 126 см',amount:null,photo:hexRackPreview,url:hexRackUrl});
  if(libraryEnabled)chosen.push({id:'library-v6',qty:1,category:'Библиотека',title:'Библиотека V6 · '+libraryFinishes[libraryFinish].label,sku:'Чертёж 44 · индивидуальная мебель',amount:null,url:'https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=GB'});
 
+ const ecf02Item=coffeeAPI?.cartItem();if(ecf02Item)chosen.push(ecf02Item);
  return enrichCatalogCart(chosen);
 }
 function renderCart(){
@@ -3783,7 +3785,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена уточняется';if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>Object.hasOwn(extraChairSlots,item.id)?extraChairSet(item.id,false):item.id==='workspace-v4'?workspaceSetEnabled(false):item.id==='laohao-6244280677'?setLaohaoEnabled(false):item.id==='hex-rack-6268717879'?setHexRackEnabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='preppy-v9'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='ferris-v2'?setFerrisEnabled(false):item.id==='spin-v6'?setSpinEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>Object.hasOwn(extraChairSlots,item.id)?extraChairSet(item.id,false):item.id==='smeg-ecf02'?coffeeAPI?.setEnabled(false):item.id==='workspace-v4'?workspaceSetEnabled(false):item.id==='laohao-6244280677'?setLaohaoEnabled(false):item.id==='hex-rack-6268717879'?setHexRackEnabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='preppy-v9'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='ferris-v2'?setFerrisEnabled(false):item.id==='spin-v6'?setSpinEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;
@@ -3798,7 +3800,7 @@ document.getElementById('openCart').addEventListener('click',openCart);
 document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
-document.getElementById('clearCart').addEventListener('click',()=>{for(const q of Object.values(extraChairSlots))extraChairSet(q.id,false);workspaceSetEnabled(false);setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setRainEnabled(false);setSpinEnabled(false);setFerrisEnabled(false);setBlindEnabled(false);setLibraryEnabled(false);setHexRackEnabled(false);setLaohaoEnabled(false)});
+document.getElementById('clearCart').addEventListener('click',()=>{coffeeAPI?.setEnabled(false);for(const q of Object.values(extraChairSlots))extraChairSet(q.id,false);workspaceSetEnabled(false);setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setRainEnabled(false);setSpinEnabled(false);setFerrisEnabled(false);setBlindEnabled(false);setLibraryEnabled(false);setHexRackEnabled(false);setLaohaoEnabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
 for(const tab of document.querySelectorAll('[data-catalog-tab]')){
@@ -3940,7 +3942,7 @@ function hitObjectShop(clientX,clientY){
  objectShopRay.setFromCamera(objectShopMouse,camera);
  const selected=new Map(cartItemsSelected().map(item=>[item.id,item]));
  const candidates=[
-  ['table-01-v4',table],['stologram-custom-v1',stologram],['preppy-v9',preppy],['oskar-v1',oskar],
+  ['smeg-ecf02',coffeeAPI?.group()],['table-01-v4',table],['stologram-custom-v1',stologram],['preppy-v9',preppy],['oskar-v1',oskar],
   ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],['rain-116',rain],['spin-v6',spin],['ferris-v2',ferris],['library-v6',library],['hex-rack-6268717879',hexRack],['laohao-6244280677',laohao],['decoo-858-v4',blind],
   ['rug-'+rugKind,rug],...Object.values(extraChairSlots).map(q=>[q.id,q.group])
  ];
@@ -3954,6 +3956,7 @@ function hitObjectShop(clientX,clientY){
  return nearest;
 }
 function objectRotation(id){
+ if(id==='smeg-ecf02')return coffeeAPI?.rotate;
  if(Object.hasOwn(extraChairSlots,id))return d=>extraChairRotate(extraChairSlots[id],d);
  if(id?.startsWith('rug-'))return rotateRugBy;
  if(id==='laohao-6244280677')return rotateLaohao;
@@ -3979,7 +3982,7 @@ function showObjectShop(result,x,y){
  objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
 }
 function anyFurnitureDragging(){
- return Boolean(stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||rainDragging||spinDragging||ferrisDragging||extraChairDragging||hexRackDragging||laohaoDragging||dragRug);
+ return Boolean(coffeeAPI?.dragging()||stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||rainDragging||spinDragging||ferrisDragging||extraChairDragging||hexRackDragging||laohaoDragging||dragRug);
 }
 document.getElementById('objectShopRotate').addEventListener('click',e=>{
  const btn=e.target.closest('[data-rotate]');if(!btn)return;
@@ -4180,7 +4183,7 @@ document.addEventListener('pointerup',endExtraChairDrag,true);document.addEventL
 function animate(){
  requestAnimationFrame(animate);const dt=clock.getDelta();
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
- updateMovement(dt);workspaceTick();controls.update();renderer.render(scene,camera);
+ updateMovement(dt);workspaceTick();coffeeAPI?.tick();controls.update();renderer.render(scene,camera);
 }
 document.getElementById('hexRackVisible').checked=hexRackEnabled;
 document.getElementById('hexRackVisible').addEventListener('change',e=>setHexRackEnabled(e.target.checked));
@@ -4202,7 +4205,113 @@ canvas.addEventListener('pointerdown',e=>{if(!laohao?.visible||e.button!==0)retu
 canvas.addEventListener('pointermove',e=>{if(laohaoDragging?.id!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();laohaoPointer(e);const p=laohaoRay.ray.intersectPlane(laohaoPlane,laohaoPoint);if(p)dragToContact(laohao,laohaoFits,laohaoPlace,p.x+laohaoDragging.dx,p.z+laohaoDragging.dz,laohao.rotation.y);},true);
 function endLaohaoDrag(e){if(laohaoDragging?.id!==e.pointerId)return;e.stopImmediatePropagation();laohaoDragging=null;controls.enabled=true;canvas.style.cursor='';laohaoSave();try{canvas.releasePointerCapture(e.pointerId)}catch(e){}}
 canvas.addEventListener('pointerup',endLaohaoDrag,true);canvas.addEventListener('pointercancel',endLaohaoDrag,true);
+function coffeeSupportHeight(x,z,a,floor,heightAt){
+ const ys=[];
+ for(const dx of [-.074,0,.074])for(const dz of [-.164,0,.164]){
+  const X=x+dx*Math.cos(a)+dz*Math.sin(a),Z=z-dx*Math.sin(a)+dz*Math.cos(a);
+  const y=heightAt(X,Z);
+  if(!Number.isFinite(y)||y<floor+.25)return null;
+  ys.push(y);
+ }
+ return Math.max(...ys)-Math.min(...ys)>.004?null:Math.max(...ys);
+}
+function installCoffee(THREE,env,variants,photo,supportHeight){
+ const $=id=>document.getElementById(id);
+ const key='cabinet1_smeg_ecf02_tabletop_v1';
+ const ids=['ecf02Left45','ecf02Right45','ecf02Left90','ecf02Right90','ecf02Reset'];
+ let st={enabled:false,color:'BLEU',host:'',u:null,v:null,a:0},group=null,pending=null,error='',sig='',drag=null;
+ try{const x=JSON.parse(localStorage.getItem(key));if(x&&typeof x==='object'){st.enabled=x.enabled===true;st.color=Object.hasOwn(variants,x.color)?x.color:'BLEU';st.host=typeof x.host==='string'?x.host:'';if(Number.isFinite(x.u)&&Number.isFinite(x.v)){st.u=x.u;st.v=x.v;}st.a=Number.isFinite(x.a)?x.a:0}}catch{}
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
+ const status=s=>{if($('ecf02Status').textContent!==s)$('ecf02Status').textContent=s};
+ const ready=()=>Boolean(st.enabled&&group?.visible);
+ function sync(){const v=variants[st.color];$('ecf02Visible').checked=st.enabled;$('ecf02Color').value=st.color;$('ecf02Host').value=st.host;$('ecf02Shop').href=v.url;$('ecf02Title').textContent='SMEG ECF02'+st.color+' · '+v.name;for(const id of ids)$(id).disabled=!ready()}
+ function visible(yes){if(!group)return;const changed=group.visible!==yes;group.visible=yes;if(changed){sync();env.refresh()}}
+ function hosts(){return env.hosts().filter(h=>h.group?.visible)}
+ function hostBy(id){return hosts().find(h=>h.id===id)}
+ function yaw(h){return new THREE.Euler().setFromQuaternion(h.group.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y}
+ const normalMatrix=new THREE.Matrix3(),down=new THREE.Vector3(0,-1,0),ray=new THREE.Raycaster(),pick=new THREE.Raycaster(),mouse=new THREE.Vector2();
+ function upward(hit){return hit.face&&hit.face.normal.clone().applyMatrix3(normalMatrix.getNormalMatrix(hit.object.matrixWorld)).normalize().y>.92}
+ function candidate(h,x,z,angle){
+  h.group.updateWorldMatrix(true,true);
+  const b=new THREE.Box3().setFromObject(h.group);if(b.isEmpty())return null;
+  const floor=h.group.getWorldPosition(new THREE.Vector3()).y;
+  const y=supportHeight(x,z,angle,floor,(X,Z)=>{
+   ray.set(new THREE.Vector3(X,b.max.y+.1,Z),down);ray.near=0;ray.far=Math.max(.2,b.max.y-b.min.y+.2);
+   for(const hit of ray.intersectObject(h.group,true)){
+    if(hit.point.y>=b.max.y-.07&&upward(hit))return hit.point.y;
+   }return null;
+  });
+  return y===null?null:{x,z,y,angle};
+ }
+ function apply(h,p,persist=true){
+  if(!p||!group)return false;
+  const local=h.group.worldToLocal(new THREE.Vector3(p.x,p.y,p.z));
+  st.host=h.id;st.u=local.x;st.v=local.z;st.a=p.angle-yaw(h);
+  group.position.set(p.x,p.y+.0005,p.z);group.rotation.y=p.angle;
+  sig=signature(h);visible(true);sync();status('На столешнице: '+h.name+' · '+Math.round(THREE.MathUtils.radToDeg(p.angle))+'°');if(persist)save();return true;
+ }
+ function signature(h){return h.group.uuid+'|'+[...h.group.matrixWorld.elements,st.u,st.v,st.a].join(',')}
+ function existing(h){if(!Number.isFinite(st.u)||!Number.isFinite(st.v))return null;const p=h.group.localToWorld(new THREE.Vector3(st.u,0,st.v));return candidate(h,p.x,p.z,yaw(h)+st.a)}
+ function find(h){
+  h.group.updateWorldMatrix(true,true);const box=new THREE.Box3().setFromObject(h.group),c=box.getCenter(new THREE.Vector3()),a=yaw(h)+st.a;
+  for(const [x,z] of [[c.x,c.z],[c.x-.15,c.z],[c.x+.15,c.z],[c.x,c.z-.12],[c.x,c.z+.12]]){const p=candidate(h,x,z,a);if(p)return p}
+  for(let z=box.min.z+.075;z<=box.max.z-.075;z+=.10)for(let x=box.min.x+.075;x<=box.max.x-.075;x+=.10){const p=candidate(h,x,z,a);if(p)return p}
+  return null;
+ }
+ function color(){if(!group)return;const v=variants[st.color];group.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.name==='ECF02_COLOR_BODY')m.color.set(v.hex)});}
+ async function load(){
+  if(group||pending||error)return pending;
+  pending=(async()=>{try{
+   const r=await fetch('assets/smeg-ecf02/ecf02.glb');if(!r.ok)throw Error('HTTP '+r.status);const bytes=await r.arrayBuffer();
+   if(bytes.byteLength!==842056||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неверный GLB');
+   const g=(await env.loader.parseAsync(bytes,'')).scene,b=new THREE.Box3().setFromObject(g),s=b.getSize(new THREE.Vector3());
+   if(Math.abs(b.min.y)>.002||Math.abs(s.y-.33065)>.003||s.x<.149||s.x>.18||s.z<.329||s.z>.42)throw Error('Габариты GLB не совпали с контрольной моделью');
+   let colored=0;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.name==='ECF02_COLOR_BODY')colored++;}});if(!colored)throw Error('Нет сменного материала корпуса');
+   group=new THREE.Group();group.name='SMEG ECF02 · tabletop only';group.add(g);group.visible=false;env.scene.add(group);color();sig='';tick();
+  }catch(e){error=String(e.message||e);status('Не удалось загрузить кофеварку: '+error);console.error('ECF02',e)}finally{pending=null}})();return pending;
+ }
+ function tick(){
+  if(!st.enabled){visible(false);return}
+  const h=st.host?hostBy(st.host):hosts()[0];
+  if(!h){visible(false);status(st.host?'Включи выбранный стол. На пол кофеварку поставить нельзя.':'Включи любой стол. На пол кофеварку поставить нельзя.');sig='';return}
+  if(!group){if(!error){status('Загрузка 3D кофеварки…');void load()}return}
+  h.group.updateWorldMatrix(true,true);const s=signature(h);if(s===sig)return;
+  sig=s;const p=(st.host===h.id?existing(h):null)||find(h);
+  if(p)apply(h,p);else{visible(false);status('На этом столе нет подходящей ровной поверхности. Выбери другой стол.')}
+ }
+ function setEnabled(v){st.enabled=Boolean(v);sig='';if(!v){visible(false);status('Кофеварка убрана. Положение сохранено.')}else{error='';tick()}sync();save();env.refresh()}
+ function rotate(deg){if(!ready())return;const h=hostBy(st.host);if(!h)return;const a=group.rotation.y+THREE.MathUtils.degToRad(deg),x=group.position.x,z=group.position.z;
+  if(apply(h,candidate(h,x,z,a)))return;
+  for(let r=.015;r<=.15;r+=.015)for(let i=0;i<16;i++){const t=i*Math.PI/8;if(apply(h,candidate(h,x+r*Math.cos(t),z+r*Math.sin(t),a)))return}
+  status('Недостаточно места для поворота — положение сохранено.');
+ }
+ function pointer(e){const b=env.canvas.getBoundingClientRect();mouse.set(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height);pick.setFromCamera(mouse,env.camera)}
+ document.addEventListener('pointerdown',e=>{
+  if(!ready()||e.button!==0||!env.canvas.contains(e.target))return;
+  pointer(e);const hit=pick.intersectObject(group,true)[0];if(!hit)return;
+  const nearest=env.hit(e.clientX,e.clientY);if(nearest&&nearest.id!=='smeg-ecf02'&&nearest.distance<hit.distance-.001)return;
+  e.preventDefault();e.stopImmediatePropagation();const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-group.position.y),p=pick.ray.intersectPlane(plane,new THREE.Vector3());
+  drag={id:e.pointerId,dx:p?group.position.x-p.x:0,dz:p?group.position.z-p.z:0,a:group.rotation.y,x:e.clientX,y:e.clientY,moved:false};env.stopAnimation();env.controls.enabled=false;env.canvas.style.cursor='grabbing';try{env.canvas.setPointerCapture(e.pointerId)}catch{}
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(!drag.moved)return;
+  pointer(e);let nearest=null;
+  for(const h of hosts()){h.group.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(h.group);for(const hit of pick.intersectObject(h.group,true)){if(hit.point.y>=b.max.y-.07&&upward(hit)){if(!nearest||hit.distance<nearest.hit.distance)nearest={h,hit};break;}}}
+  if(nearest){const {h,hit}=nearest;const p=candidate(h,hit.point.x+drag.dx,hit.point.z+drag.dz,drag.a);if(p)apply(h,p,false);}
+ },true);
+ function end(e){if(!drag||drag.id!==e.pointerId)return;e.stopImmediatePropagation();const moved=drag.moved;drag=null;env.controls.enabled=true;env.canvas.style.cursor='';try{env.canvas.releasePointerCapture(e.pointerId)}catch{}save();if(!moved&&e.type==='pointerup'){const item=cartItem();if(item)env.show({id:item.id,item,distance:0},e.clientX,e.clientY)}}
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+ $('ecf02Visible').addEventListener('change',e=>setEnabled(e.target.checked));
+ $('ecf02Color').addEventListener('change',e=>{if(!Object.hasOwn(variants,e.target.value))return;st.color=e.target.value;color();save();sync();env.refresh()});
+ $('ecf02Host').addEventListener('change',e=>{st.host=e.target.value;st.u=st.v=null;sig='';visible(false);save();tick();sync();env.refresh()});
+ for(const id of ids.slice(0,4))$(id).addEventListener('click',()=>rotate(Number($(id).dataset.ecf02Rotate)));
+ $('ecf02Reset').addEventListener('click',()=>{st.u=st.v=null;st.a=0;sig='';tick()});
+ function cartItem(){if(!ready())return null;const v=variants[st.color];return {id:'smeg-ecf02',qty:1,category:'Кофеварка',title:'SMEG ECF02'+st.color+' · '+v.name,sku:'ECF02'+st.color+' · 14,9 × 32,9 × 33 см',amount:null,photo:st.color==='BLEU'?photo:null,url:v.url}}
+ sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag),enableFromQuery:()=>setEnabled(true)};
+}
+coffeeAPI=installCoffee(THREE,{scene,loader,canvas,camera,controls,hosts:()=>[{id:'eureka',name:'EUREKA',group:table},{id:'stologram',name:'Stologram',group:stologram},{id:'preppy',name:'Preppy',group:preppy},{id:'oskar',name:'Oskar',group:oskar},{id:'neptun',name:'Нептун',group:neptun},{id:'fillis',name:'Fillis',group:fillis}],refresh:renderCart,hit:hitObjectShop,show:showObjectShop,stopAnimation:()=>{animation=null}},{"BLEU":{"name":"Чёрный","hex":"#181818","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj/"},"WHEU":{"name":"Белый","hex":"#F5F4F0","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02wheu-belyj/"},"CREU":{"name":"Кремовый","hex":"#E9DAB9","url":"https://smg-kitchen.ru/rozhkovaya-kofevarka-smeg-kremovaya-ecf02creu/"},"RDEU":{"name":"Красный","hex":"#C41724","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02rdeu-krasnaya/"},"PBEU":{"name":"Пастельный голубой","hex":"#A8CEDA","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pbeu-pastelnyj-goluboj/"},"PGEU":{"name":"Пастельный зелёный","hex":"#B8CFB2","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pgeu-pastelnyj-zelenyj/"},"PKEU":{"name":"Розовый","hex":"#E7B5BF","url":"https://smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02pkeu-rozovyj/"}},"https://assets.4flow.cloud/ECF02BLEU.jpg?pEFs=cVY2M1MyN1ZOMFFadEQ5ZlVOMzhVNXpaMGZHRTQ0VWwzaXhQVktBbEtmeWJHT09nMnQvUW1QRmJvTm5EcmRpUnRyTmRINmRZNmlEVkFhQTZOR1F6WElXTEEram80NkxrdncxTXpJOTVIZ3cwaXJNVXZZU2pjUVBhbGh4Mnlwb2swSWJpWXJiOUlVczVwMFRpS1BJOUdRSi9HOE5GWkdIQ1JsK3FNTzNneUdJPQ",coffeeSupportHeight);
 initFurnitureCatalog();
+if(new URLSearchParams(location.search).get('coffee')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="accessories"]')?.click();coffeeAPI.enableFromQuery();}
 if(new URLSearchParams(location.search).get('laohao')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="shelves"]').click();}
 if(new URLSearchParams(location.search).get('hexrack')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="shelves"]').click();}
 function syncFurniturePaletteSelection(){const selected={library:libraryFinish,stologram:stologramFinish,rain:rainVariant,spin:spinVariant,blind:blindVariant};document.querySelectorAll('#furnitureMaterialPalette [data-pal-group]').forEach(el=>{const active=String(selected[el.dataset.palGroup])===el.dataset.palKey;el.dataset.selected=String(active);el.querySelector('.palette-current').hidden=!active;});}
