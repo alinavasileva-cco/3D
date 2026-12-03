@@ -1,0 +1,13 @@
+{
+  "product_id": "6244280677",
+  "name": "LAOHAO · с книгами",
+  "source_url": "https://market.yandex.ru/card/laohao-stellazh-44kh44kh198-smvrashchayushchayasya-knizhnaya-polka-iz-tselnogo-dereva/6244280677",
+  "width_m": 0.44,
+  "depth_m": 0.44,
+  "height_m": 1.98,
+  "books": 112,
+  "source": "Approved LAOHAO_books.html geometry/atlas",
+  "mesh_sha256": "9efe10de04837f76a3dc154273346f6bbbda989c6c80b4d72579fe8e200af647",
+  "atlas_sha256": "66aa650ac7b7fdf456084e7ed006ae7191b0897023b5f341dbebd16177a565e1",
+  "note": "Dimensions confirmed from product title and actual vertices; photo analogue, reconstruction not confirmed exact."
+}

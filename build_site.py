@@ -457,6 +457,29 @@ def build() -> None:
     shutil.copyfile(ROOT / "hex-rack-books-v2.html", OUT / "hex-rack-books-v2.html")
     print("Published HEX RACK V2: 88 individual publications, verified GLB blob")
 
+    # LAOHAO: byte-for-byte reconstruction from the approved HTML.
+    laohao_root = ROOT / "assets" / "laohao-6244280677"
+    laohao_dest = OUT / laohao_root.relative_to(ROOT)
+    laohao_dest.mkdir(parents=True, exist_ok=True)
+    for name, count, size, digest, output in [
+        ("mesh", 12, 4665600, "9efe10de04837f76a3dc154273346f6bbbda989c6c80b4d72579fe8e200af647", "mesh.bin"),
+        ("atlas", 9, 3340882, "66aa650ac7b7fdf456084e7ed006ae7191b0897023b5f341dbebd16177a565e1", "atlas.jpg"),
+    ]:
+        raw = b"".join((laohao_root / f"{name}-{i}.bin").read_bytes() for i in range(count))
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("LAOHAO approved payload differs: " + name)
+        if name == "mesh":
+            mn, mx = [float("inf")]*3, [float("-inf")]*3
+            for x,y,z,*rest in struct.iter_unpack("<9f", raw):
+                for i,v in enumerate((x,y,z)):
+                    mn[i],mx[i]=min(mn[i],v),max(mx[i],v)
+            if any(abs((mx[i]-mn[i])-target)>0.0001 for i,target in enumerate((.44,1.98,.44))) or abs(mn[1])>0.0001:
+                raise ValueError("LAOHAO dimensions or floor contact mismatch")
+        if name == "atlas" and not raw.startswith(bytes.fromhex("ffd8ff")):
+            raise ValueError("LAOHAO texture invalid")
+        (laohao_dest / output).write_bytes(raw)
+        print("Verified and published LAOHAO " + name + " " + digest)
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
