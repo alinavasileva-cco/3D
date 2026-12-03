@@ -510,6 +510,32 @@ def build() -> None:
     from build_pipe_v3 import build_pipe_v3
     build_pipe_v3(ROOT, OUT, pipe_html)
 
+    # Publish exact cabinet dependencies, including poster thumbnails and Bubble Mart chunks.
+    for folder in ("postermarkt-v1", "bubble-mart-40"):
+        source = ROOT / "assets" / folder
+        if not source.is_dir():
+            raise FileNotFoundError(source)
+        target = OUT / "assets" / folder
+        target.mkdir(parents=True, exist_ok=True)
+        for path in source.iterdir():
+            if path.is_file() and path.suffix.lower() in (".js", ".glb", ".jpg", ".jpeg", ".webp", ".png", ".bin", ".json"):
+                shutil.copyfile(path, target / path.name)
+        print("Published cabinet assets:", folder, len(list(target.iterdir())))
+    # Fail deployment instead of silently publishing broken catalog URLs.
+    poster_script = OUT / "assets" / "postermarkt-v1" / "posters.js"
+    poster_specs = json.loads(re.search(r"const specs=(\[.*?\]);", poster_script.read_text(encoding="utf-8")).group(1))
+    for spec in poster_specs:
+        for field in ("file", "photo"):
+            if not (OUT / spec[field]).is_file():
+                raise FileNotFoundError(spec[field])
+    bubble = OUT / "assets" / "bubble-mart-40"
+    for name in ["load.js", "reference.jpg", *[f"part{i:02d}.bin" for i in range(12)]]:
+        if not (bubble / name).is_file():
+            raise FileNotFoundError(bubble / name)
+    for name in ("bubble-mart-40.html",):
+        if (ROOT / name).is_file():
+            shutil.copyfile(ROOT / name, OUT / name)
+
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
