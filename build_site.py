@@ -683,6 +683,23 @@ def build() -> None:
         if target.read_bytes() != raw:
             raise ValueError("Published asset differs from source: " + relative)
         print("Published verified cabinet runtime asset:", relative, len(raw), hashlib.sha256(raw).hexdigest())
+    # Exact approved curtain rod V5 assets.
+    rod_manifest_path = Path("assets/rods-v5/manifest.json")
+    rod_manifest = json.loads((ROOT / rod_manifest_path).read_text(encoding="utf-8"))
+    if set(rod_manifest) != {"ribbed-teak", "umbra-sita", "lara-wenge"}:
+        raise ValueError("Approved curtain rod variants mismatch")
+    for key, spec in rod_manifest.items():
+        relative = Path(spec["file"])
+        raw = (ROOT / relative).read_bytes()
+        if len(raw) != spec["bytes"] or hashlib.sha256(raw).hexdigest() != spec["sha256"]:
+            raise ValueError("Approved curtain rod checksum mismatch: " + key)
+        if raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)):
+            raise ValueError("Approved curtain rod GLB header invalid: " + key)
+        target = OUT / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        print("Published approved curtain rod V5:", key, spec["sha256"])
+    shutil.copyfile(ROOT / rod_manifest_path, OUT / rod_manifest_path)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 

@@ -1,0 +1,29 @@
+{
+  "ribbed-teak": {
+    "name": "Рифлёный шар · Серый тик",
+    "swatch": "#867c6d",
+    "source": "https://shtoryzhaljuzikarnizy.ru/collection/karnizy-dlya-shtor-derevyannye-kruglye-dvuhryadnye/product/karniz-derevyannyy-shar-riflenyy-d28-mm-dvuhryadnyy-so-vtoroy-napravlyayuschey-tsvet-seryy-tik",
+    "bytes": 1268484,
+    "sha256": "aea92aea2d71d489d143b232aa01e5ee7ebaaafa42b6ab9ca2c5f5e347710a4e",
+    "subtitle": "Деревянный двухрядный карниз · рифлёные наконечники",
+    "file": "assets/rods-v5/ribbed-teak.glb"
+  },
+  "umbra-sita": {
+    "name": "Umbra Sita · Чёрный",
+    "swatch": "#212121",
+    "source": "https://usmall.ru/product/15406674-umbra-sita-modern-1-inch-curtain-rod-umbra?variant=133674388&color=black&size=OneSize",
+    "bytes": 232000,
+    "sha256": "49e0234243d43e1a11c0f14575921157e6beb522bfb90ac22dded502dfe7676c",
+    "subtitle": "Матовый чёрный металл · гранёные наконечники",
+    "file": "assets/rods-v5/umbra-sita.glb"
+  },
+  "lara-wenge": {
+    "name": "Лара · Венге",
+    "swatch": "#503528",
+    "source": "https://decorinteriera.ru/catalog/karnizy_dlya_shtor_derevyannye_28mm/karniz-dlya-shtor-derevyannyy-lara-28-28-05-venge-usilennye-kronshteyny/",
+    "bytes": 1204556,
+    "sha256": "91064ad9863fe38edf6e982304f0ca3fe9acd72dbd3a57649ec99cdae0debeac",
+    "subtitle": "Деревянный двухрядный карниз · усиленные кронштейны",
+    "file": "assets/rods-v5/lara-wenge.glb"
+  }
+}
