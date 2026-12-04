@@ -585,6 +585,29 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 @media(max-width:340px){#furnitureCategory[data-active-group="all"]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:minmax(0,1fr)!important}}
 
 </style>
+
+<style id="catalog-direct-controls-v2">
+#catalogSettings,#catalogSettingsBackdrop,.catalog-settings-toggle,#furnitureCategory .catalog-obsolete-control,#furnitureCategory #blindSwatch{display:none!important}
+#furnitureCategory .inline-product .catalog-quick-slot{height:auto;min-height:0;display:block}
+#furnitureCategory .catalog-quick-slot:empty{display:none!important}
+#furnitureCategory .inline-options{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}
+#furnitureCategory .inline-options .inline-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+#furnitureCategory .inline-options .inline-field>label{font-size:10px;color:#cce0d4}
+#furnitureCategory .inline-options .inline-picker{display:flex;width:100%;min-width:0}
+#furnitureCategory .inline-options select:not(.cabinet-color-native){display:block!important;width:100%;min-width:0;min-height:32px;background:#22282c;color:#fff;border:1px solid #ffffff40;border-radius:6px;padding:5px;font:inherit;font-size:11px}
+#furnitureCategory .inline-options select.cabinet-color-native{display:none!important}
+#furnitureCategory .inline-options .inline-rotate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#furnitureCategory .inline-options .inline-rotate button{min-height:30px;font-size:11px;padding:4px;border:1px solid #ffffff40;border-radius:5px;background:#ffffff0d;color:#fff}
+#furnitureCategory .inline-options .inline-rotate button:disabled{opacity:.45}
+#furnitureCategory .inline-options .inline-actions.catalog-essential-actions{display:flex!important;gap:4px;flex-wrap:wrap}
+#furnitureCategory .inline-options .catalog-essential-actions button:not(.catalog-essential-action){display:none!important}
+#furnitureCategory .inline-options .inline-check:not(.catalog-obsolete-control){display:flex!important;position:static!important;gap:5px;align-items:center;font-size:10px}
+#furnitureCategory .inline-options .inline-check:not(.catalog-obsolete-control) span{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important}
+#furnitureCategory .inline-options [role=status].unified-error{display:block!important;color:#ffd2bc;font-size:10px}
+#furnitureCategory .table-mini img{object-fit:contain!important;background:#f7f7f4!important}
+#furnitureCategory #natureSlots input[type=range],#furnitureCategory #natureSlots label:has(input[type=range]),#furnitureCategory #natureSlots button[id^="naturePower"],#furnitureCategory #natureStatus,#furnitureCategory [data-rug2-reset]{display:none!important}
+#furnitureCategory .inline-options [hidden]{display:none!important}
+</style>
 </head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
@@ -1719,7 +1742,7 @@ function linenV7Sync(){
  const v=linenV7Specs[linenV7Color],img=document.getElementById('linenV7Preview');
  document.getElementById('linenV7Visible').checked=linenV7Active;document.getElementById('linenV7Color').value=linenV7Color;
  document.getElementById('linenV7ShopPhoto').href=v.url;document.getElementById('linenV7ShopLink').href=v.url;
- img.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" fill="'+v.swatch+'"/><text x="80" y="146" font-size="12" font-family="sans-serif" fill="#ffffff" text-anchor="middle">оттенок ткани</text></svg>');
+ img.alt='Льняные шторы · '+v.name;queueMicrotask(()=>scheduleCatalogPreview(img,'linen:'+linenV7Color));
 }
 async function placeLinenV7(){
  const ticket=++linenV7Serial,key=linenV7Color,status=document.getElementById('linenV7Status');
@@ -1762,7 +1785,7 @@ function rodV5Sync(){
  document.getElementById('rodV5Visible').checked=rodV5Enabled;
  document.getElementById('rodV5Variant').value=rodV5Variant;
  document.getElementById('rodV5Photo').href=v.source;document.getElementById('rodV5Link').href=v.source;
- document.getElementById('rodV5Preview').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" fill="'+v.swatch+'"/><text x="80" y="146" font-size="12" font-family="sans-serif" fill="#ffffff" text-anchor="middle">оттенок отделки</text></svg>');
+ const image=document.getElementById('rodV5Preview');image.alt='Карниз · '+v.name;queueMicrotask(()=>scheduleCatalogPreview(image,v.file));
 }
 async function placeRodV5(){
  const ticket=++rodV5Serial,key=rodV5Variant,status=document.getElementById('rodV5Status');
@@ -4315,12 +4338,13 @@ const catalogPreviewCache=new Map(),catalogPreviewQueue=new Map();
 let catalogPreviewBusy=false;
 function scheduleCatalogPreview(img,path){
  if(!img||!path)return;
+ img.dataset.previewKey=path;
  if(catalogPreviewCache.has(path)){img.src=catalogPreviewCache.get(path);return;}
  if(!catalogPreviewQueue.has(path))catalogPreviewQueue.set(path,new Set());
- catalogPreviewQueue.get(path).add(img);if(window.cabinetBoot.ready&&window.cabinetBoot.frame)void runCatalogPreviewQueue();
+ catalogPreviewQueue.get(path).add(img);queueMicrotask(()=>void runCatalogPreviewQueue());
 }
 async function runCatalogPreviewQueue(){
- if(catalogPreviewBusy||!window.cabinetBoot.ready||!window.cabinetBoot.frame)return;catalogPreviewBusy=true;let r=null;
+ if(catalogPreviewBusy)return;catalogPreviewBusy=true;let r=null;
  try{
   r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
   r.setSize(300,240,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
@@ -4328,7 +4352,12 @@ async function runCatalogPreviewQueue(){
    const [path,images]=catalogPreviewQueue.entries().next().value;
    let model=null;
    try{
-    if(path===laohaoAsset){model=await makeLaohaoModel();}else{const res=await fetch(path);if(!res.ok)throw Error('HTTP '+res.status);const gltf=await loader.parseAsync(await res.arrayBuffer(),'');model=gltf.scene;}
+    if(path===laohaoAsset){model=await makeLaohaoModel();}
+    else if(path.startsWith('linen:')){const v=linenV7Specs[path.slice(6)];model=(await loader.parseAsync(await exactWindowBytes(v.files,v.bytes,v.sha256),'')).scene;}
+    else if(path==='preppy:approved'){const parts=await Promise.all(preppyFiles.map(async p=>{const r=await fetch(p);if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer());}));const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}model=(await loader.parseAsync(bytes.buffer,'')).scene;}
+    else {const res=await fetch(path);if(!res.ok)throw Error('HTTP '+res.status);const gltf=await loader.parseAsync(await res.arrayBuffer(),'');model=gltf.scene;
+     if(path==='assets/library-v6/K06_V6_EGGER_WEB.glb'){const {createLivingCollection}=await import('./assets/library-v6/living-collection.js?v=110cb45c');model.add(createLivingCollection(THREE));}
+    }
     const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
     if(box.isEmpty()||!size.toArray().every(Number.isFinite))throw Error('Invalid preview geometry');
     model.position.sub(center);model.updateMatrixWorld(true);
@@ -4343,9 +4372,9 @@ async function runCatalogPreviewQueue(){
     const projected=local.getSize(new THREE.Vector3());const hh=Math.max(projected.y/2,projected.x/2/1.25)*1.16;
     cam.left=-hh*1.25;cam.right=hh*1.25;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix();
     r.render(previewScene,cam);const uri=r.domElement.toDataURL('image/png');catalogPreviewCache.set(path,uri);
-    for(const im of images){im.src=uri;im.title='Рендер фактической 3D-модели';}
-    if(typeof renderCart==='function')renderCart();
-   }catch(e){console.error('Catalog preview:',path,e);for(const im of images){im.alt='Не удалось загрузить фото или модель';im.title=String(e.message||e);}}
+    for(const im of images){if(im.dataset.previewKey!==path)continue;im.src=uri;im.title='Рендер фактической 3D-модели';im.dataset.previewStatus='rendered';}
+    if(typeof renderCart==='function')try{renderCart()}catch(e){}
+   }catch(e){console.error('Catalog preview:',path,e);for(const im of images){if(im.dataset.previewKey!==path)continue;im.dataset.previewStatus='failed';im.title=String(e.message||e);if(!im.naturalWidth)im.alt='Превью недоступно: '+(im.closest('.table-mini')?.querySelector('strong')?.textContent||'модель');}}
    finally{
     catalogPreviewQueue.delete(path);
     if(model){const textures=new Set(),materials=new Set(),geometries=new Set();model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat){materials.add(mat);for(const v of Object.values(mat))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
@@ -5709,7 +5738,25 @@ function setupUnifiedCatalog(){
   btn.dataset.settings=key;btn.dataset.settingsTitle=title.textContent;btn.setAttribute('aria-controls','catalogSettings');btn.setAttribute('aria-expanded','false');
   btn.replaceChildren(document.createTextNode('Настройки '));const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='▾';btn.append(arrow);
   for(const child of [...card.children])if(!child.classList.contains('inline-primary'))child.hidden=true;
-  btn.hidden=false;inner.append(btn);card.append(inner);
+  btn.hidden=true;panel.append(btn);
+  // Only choice of color/finish, size and rotation is exposed on the product card.
+  // Non-visible original nodes retain their IDs and event handlers.
+  for(const field of [...body.querySelectorAll('.inline-field')]){
+   const el=field.querySelector('select,input');
+   const label=field.querySelector('label')?.textContent||'';
+   if(!el||el.tagName!=='SELECT'||!(/цвет|размер|принт|отделк|модель/i.test(label)||/Color|Finish|Size|Width|Wood|Metal|Print|Variant/i.test(el.id))||/Host|Instance|Wall|Fill|Decor|Surface|Mode/i.test(el.id)){field.hidden=true;field.classList.add('catalog-obsolete-control');}
+  }
+  for(const el of body.querySelectorAll('details,.inline-actions,.inline-check,[role=status]'))el.classList.add('catalog-obsolete-control');
+  for(const el of body.querySelectorAll('.inline-actions button')){
+   if(/добавить|убрать|^\+1$|^−1$/i.test(el.textContent)&&!/первый экземпляр/i.test(el.textContent)){el.classList.add('catalog-essential-action');el.parentElement.classList.add('catalog-essential-actions');}
+  }
+  for(const el of body.querySelectorAll('.inline-check')){
+   if(el.querySelector('input[id$="2Visible"],input[id="alef2Visible"],input[id="club2Visible"]'))el.classList.remove('catalog-obsolete-control');
+  }
+  for(const el of body.querySelectorAll('.inline-rotate button'))if(!/^(?:↶|↷)\s*(45|90)°$/.test(el.textContent.trim()))el.classList.add('catalog-obsolete-control');
+  for(const el of body.querySelectorAll('a[href]'))el.classList.add('catalog-obsolete-control');
+  for(const el of [...body.children])if(el.tagName==='P'&&!el.hasAttribute('role'))el.classList.add('catalog-obsolete-control');
+  inner.append(body);card.append(inner);
   const selectionChecks=paired?paired.map(([id])=>get(id)).filter(Boolean):primary?[primary]:[];
   const updateSelected=()=>{card.dataset.selected=String(selectionChecks.some(x=>x.checked)||(card.id==='bubbleMartCard'&&bubbleSlots[1].enabled));};
   updateSelected();for(const input of checks)input.addEventListener('change',updateSelected);card._catalogSelected=updateSelected;
@@ -6355,4 +6402,32 @@ sync();for(const q of slots)if(q.on)load(q);
 return {items,remove,clear:()=>slots.forEach(q=>remove('nature-'+(q.i+1))),dragging:()=>!!drag};
 }
 try{natureAPI=installNature();renderCart()}catch(e){console.error('Nature initialization',e)}
+
+function catalogAuditPreviews(){
+ const root=document.getElementById('furnitureCategory');if(!root)return;
+ const meta=catalogFurnitureMeta();
+ const explicit={
+  nessiCard:()=> 'assets/nessi-v2/nessi-v2.glb',
+  preppyCard:()=> 'preppy:approved',
+  loftNewCard:()=>loftNewBase+'LOFT_NEW_'+loftNewSize+'_V4.glb',
+  pipeCard:()=> 'assets/pipe-2152838-v3/pipe.glb',
+  jay157Card:()=>jay157Asset,
+  ecf02Card:()=> 'assets/smeg-ecf02/ecf02.glb',
+  blindCard:()=>blindVariants[blindVariant].file,
+  rodV5Card:()=>rodV5Specs[rodV5Variant].file,
+  linenV7Card:()=> 'linen:'+linenV7Color
+ };
+ for(const card of root.querySelectorAll('.catalog-grid > .furniture-preview')){
+  const img=card.querySelector('.table-mini img');if(!img)continue;
+  const source=()=>img.id==='rodV5Preview'?rodV5Specs[rodV5Variant].file:img.id==='linenV7Preview'?'linen:'+linenV7Color:img.id==='blindOriginalPhoto'?blindVariants[blindVariant].file:explicit[card.id]?.()||catalogFurnitureMeta()[card.id]?.model||null;
+  const tryModel=()=>{const p=source();if(p&&img.dataset.previewKey!==p)scheduleCatalogPreview(img,p);else if(!p){img.dataset.previewStatus='failed';img.title='Недоступна фотография товара';}};
+  if(!img.dataset.auditBound){img.dataset.auditBound='1';img.loading='eager';img.addEventListener('load',()=>{if(img.naturalWidth&&img.dataset.previewStatus!=='rendered')img.dataset.previewStatus='photo';});img.addEventListener('error',tryModel);}
+  if(img.id==='rodV5Preview'||img.id==='linenV7Preview'||card.id==='libraryCard'||img.classList.contains('catalog-model-preview'))tryModel();
+  else if(!img.getAttribute('src')||(img.complete&&!img.naturalWidth))tryModel();
+  else if(img.complete&&img.naturalWidth)img.dataset.previewStatus='photo';
+ }
+}
+window.cabinetCatalogAudit=()=>[...document.querySelectorAll('#furnitureCategory .catalog-grid > .furniture-preview')].map(card=>{const im=card.querySelector('.table-mini img');return {id:card.id||card.dataset.rugCard,title:card.querySelector('.table-mini strong')?.textContent||'',status:im?.dataset.previewStatus||'pending',loaded:!!im?.naturalWidth,source:im?.getAttribute('src')?.startsWith('data:')?'embedded':im?.getAttribute('src'),settings:!![...card.querySelectorAll('.catalog-settings-toggle')].find(e=>e.getClientRects().length)}});
+try{catalogAuditPreviews();}catch(e){console.error('Catalog preview audit',e)}
+
 </script></body></html>
