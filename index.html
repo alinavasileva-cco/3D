@@ -4845,7 +4845,7 @@ try{bonrowAPI=installBonrow();}catch(e){console.error('Lighting accessory:',e);}
    dimensions in metres. Scene PBR approximates the review's optical ray tracing. */
 function installMushroom(){
  const id='mushroom-010088',url="https://artobject.ru/nastolnye-lampy/mushroom-table-lamp-brass/",photo="https://artobject.ru/upload/resize_cache/iblock/4b7/cxuvq6pkia1clglxtfikqfu4g4u0h3hz/1000_1000_0/nastolnye-lampy-mushroom-table-lamp-brass.jpg",key='cabinet1_mushroom_010088_v2';
- const initial={enabled:false,lit:false,x:1.55,y:0,z:1.05,a:0};
+ const initial={enabled:true,lit:false,x:1.55,y:0,z:1.05,a:0};
  let st={...initial},group=null,anchor=null,drag=null,placed=false,bulbMaterial=null,filamentMaterial=null,pointLight=null,lastSearch=0;
  try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){for(const k of ['x','y','z','a'])if(Number.isFinite(saved[k]))st[k]=saved[k];st.enabled=saved.enabled===true;st.lit=saved.lit===true;}}catch(e){}
  const el=id=>document.getElementById(id),message=t=>{el('mushroomMessage').textContent=t;};
@@ -5062,6 +5062,7 @@ import('./assets/postermarkt-v1/posters.js?v=20261203-13').then(({installPosters
  if(room)posterAPI.roomReady();for(const [id,enabled] of earlyPosterChoices)posterAPI.setEnabled(id,enabled);earlyPosterChoices.clear();renderCart();
 }).catch(e=>{console.error('Posters initialization:',e);});
 if(new URLSearchParams(location.search).get('bonrow')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="lighting"]')?.click();bonrowAPI?.setEnabled(true);}
+if(new URLSearchParams(location.search).get('mushroom')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="lighting"]')?.click();mushroomAPI?.setEnabled(true);}
 if(new URLSearchParams(location.search).get('posters')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="posters"]')?.click();}
 
 
