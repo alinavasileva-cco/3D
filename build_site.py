@@ -659,6 +659,30 @@ def build() -> None:
     if hashlib.sha256(b"".join((chess_dest / path.name).read_bytes() for path in chess_parts)).hexdigest() != chess_sha256:
         raise ValueError("Published Chess V3 parts checksum mismatch")
     print("Published verified Chess V3: 100 books, 12 decor objects, 3 finishes; SHA-256", chess_sha256)
+    # NESSI V2 + Ferris V2: publish approved runtime dependencies byte for byte.
+    runtime_assets = (
+        ("assets/nessi-v2/nessi-v2.glb", 193328, "b8d71c439e05341ca7deaece13e5d603f66cf777"),
+        ("assets/nessi-v2/grain.png", 143454, "abedcee6dda0259c184805f9801e2d3fb073a54a"),
+        ("assets/nessi-v2/original.jpg", 30404, "d370341a61bc34d46c17b1f3d2a35dbdb0db396d"),
+        ("assets/ferris-v2/ferris.glb", 2668844, "329a51478815c5996a5586e44516f8623f513c56"),
+    )
+    for relative, expected_size, expected_blob in runtime_assets:
+        source, target = ROOT / relative, OUT / relative
+        raw = source.read_bytes()
+        blob = hashlib.sha1(f"blob {len(raw)}".encode("ascii") + bytes([0]) + raw).hexdigest()
+        if len(raw) != expected_size or blob != expected_blob:
+            raise ValueError("Approved runtime asset size or Git blob mismatch: " + relative)
+        if source.suffix == ".glb" and (raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw))):
+            raise ValueError("Approved GLB header invalid: " + relative)
+        if source.suffix == ".png" and raw[:8] != bytes.fromhex("89504e470d0a1a0a"):
+            raise ValueError("Approved PNG invalid: " + relative)
+        if source.suffix == ".jpg" and raw[:3] != bytes.fromhex("ffd8ff"):
+            raise ValueError("Approved JPEG invalid: " + relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        if target.read_bytes() != raw:
+            raise ValueError("Published asset differs from source: " + relative)
+        print("Published verified cabinet runtime asset:", relative, len(raw), hashlib.sha256(raw).hexdigest())
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
