@@ -511,6 +511,26 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 }
 @media(max-width:340px){#furnitureCategory[data-active-group="all"]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style>
+/* Shared visual color chooser. Keep original selects as canonical model state. */
+#furnitureCategory .inline-picker:has(.cabinet-color-trigger)>.unified-swatch,
+#furnitureCategory .inline-picker:has(.cabinet-color-trigger)>.inline-swatch{display:none!important}
+#furnitureCategory select.cabinet-color-native{display:none!important}
+#furnitureCategory .inline-picker .cabinet-color-trigger,.cabinet-color-menu .cabinet-color-option{display:grid;grid-template-columns:24px minmax(0,1fr) 12px;align-items:center;gap:8px;text-align:left;font:inherit;font-size:12px;line-height:1.35;color:#f5f6f7;background:#22282c;border:1px solid #ffffff35;border-radius:6px;min-width:0;width:100%;padding:7px 8px;cursor:pointer;min-height:40px}
+#furnitureCategory .cabinet-color-trigger:focus-visible,.cabinet-color-menu .cabinet-color-option:focus-visible{outline:2px solid #cde8d6;outline-offset:-2px}
+#furnitureCategory .cabinet-color-trigger:disabled{opacity:.5;cursor:default}
+.cabinet-color-square{display:block;box-sizing:border-box;width:24px;height:24px;min-width:24px;border:1px solid #ffffff55;border-radius:3px;background-color:#22282c;background-size:cover;background-position:center;background-repeat:no-repeat;overflow:hidden}
+.cabinet-color-square img{display:block;width:100%;height:100%;object-fit:cover}
+.cabinet-color-text{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.cabinet-color-chevron{font-size:11px;text-align:center;color:#b9c9c3}
+.cabinet-color-menu{position:fixed;z-index:2147483000;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px;background:#1a2024;border:1px solid #ffffff4d;border-radius:9px;box-shadow:0 12px 32px #0008;color:#f5f6f7;font:inherit}
+.cabinet-color-menu[hidden]{display:none!important}
+.cabinet-color-menu .cabinet-color-option{border:0;border-radius:5px;background:transparent;min-height:42px}
+.cabinet-color-menu .cabinet-color-option:hover,.cabinet-color-menu .cabinet-color-option:focus-visible{background:#ffffff14}
+.cabinet-color-menu .cabinet-color-option[aria-selected="true"]{background:#365343}
+.cabinet-color-menu .cabinet-color-option:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){.cabinet-color-menu .cabinet-color-option{min-height:44px;font-size:13px}}
+</style>
 </head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
@@ -5046,23 +5066,100 @@ if(new URLSearchParams(location.search).get('posters')==='1'){document.getElemen
 
 
 /* All controls are the original DOM nodes, moved into their product card. */
+
+/* The menu is a UI adapter only: every selection uses the existing select change handler. */
+const cabinetColorIds=new Set(['unifiedLibraryColor','smegColor','spinColor','spin2Color','rainColor','stologramFinish','club1Color','club2Color','alef1Color','alef2Color','blindVariant','jay157Finish','ecf02Color','loftNewWood','loftNewMetal','bonrowColor']);
+const cabinetColorControls=new Map();
+let cabinetColorOpen=null,cabinetColorMenu=null;
+function cabinetColorSample(id,key){
+ const palette=(group)=>document.querySelector('[data-pal-group="'+group+'"][data-pal-key="'+key+'"] .palette-swatches i')?.style.backgroundColor;
+ if(id==='unifiedLibraryColor')return {hex:palette('library')||{dark:'#513423',amber:'#b58a59',light:'#d9b88b'}[key]};
+ if(id==='smegColor')return smegVariants[key];
+ if(id==='spinColor'||id==='spin2Color')return spinVariants[Number(key)];
+ if(id==='rainColor'){const c=rainVariants[Number(key)]?.color;return c?{hex:'#'+new THREE.Color().setRGB(...c).getHexString()}:{};}
+ if(id==='stologramFinish'){const c=stologramFinishes[key]?.rgb;return {hex:palette('stologram')||(c?'#'+new THREE.Color().setRGB(...c.map(x=>Math.min(1,x*.5))).getHexString():undefined)};}
+ if(id==='club1Color'||id==='club2Color')return clubSpecs[Number(key)];
+ if(id==='alef1Color'||id==='alef2Color')return {hex:{brown:'#ad794b',beige:'#d6c3a9',black:'#252525'}[key]};
+ if(id==='blindVariant')return {hex:blindVariants[key]?.tone||'#c9a47b'};
+ if(id==='jay157Finish')return {swatch:jay157Base+jay157Variants[Number(key)][4]};
+ if(id==='loftNewWood'||id==='loftNewMetal'){const v=loftNewSwatches[Number(key)];return v?{hex:v.hex,swatch:v.file}:{};}
+ if(id==='ecf02Color')return {hex:{BLEU:'#181818',WHEU:'#F5F4F0',CREU:'#E9DAB9',RDEU:'#C41724',PBEU:'#A8CEDA',PGEU:'#B8CFB2',PKEU:'#E7B5BF'}[key]};
+ if(id==='bonrowColor')return {hex:key==='white'?'#dddcd7':'#333333',gradient:key==='white'?'linear-gradient(135deg,#999,#eee 33%,#f1f0eb 34%,#b5b4b1 80%,#eee)':'linear-gradient(135deg,#999,#eee 33%,#333 34%,#131313 80%,#737373)'};
+ return {};
+}
+function cabinetColorPaint(el,id,key){
+ const v=cabinetColorSample(id,key)||{};
+ const sig=JSON.stringify([v.hex||'',v.swatch||'',v.gradient||'']);
+ if(el.dataset.sample===sig)return;
+ el.dataset.sample=sig;el.style.backgroundColor=v.hex||'#474b4d';el.style.backgroundImage=v.gradient||'none';el.replaceChildren();
+ if(v.swatch){const img=document.createElement('img');img.alt='';img.decoding='async';img.addEventListener('error',()=>img.remove(),{once:true});img.src=v.swatch;el.append(img);}
+}
+function cabinetColorParts(button){
+ const square=document.createElement('span');square.className='cabinet-color-square';square.setAttribute('aria-hidden','true');
+ const label=document.createElement('span');label.className='cabinet-color-text';
+ const end=document.createElement('span');end.className='cabinet-color-chevron';end.setAttribute('aria-hidden','true');
+ button.append(square,label,end);return {square,label,end};
+}
+function cabinetColorSync(c){
+ const o=c.select.selectedOptions[0];if(!o)return;
+ const name=o.textContent.trim();if(c.label.textContent!==name)c.label.textContent=name;
+ cabinetColorPaint(c.square,c.select.id,o.value);c.trigger.disabled=c.select.disabled;
+ c.trigger.setAttribute('aria-label',(c.fieldLabel||'Цвет')+': '+name);
+ if(cabinetColorOpen===c&&cabinetColorMenu){for(const b of cabinetColorMenu.querySelectorAll('[data-value]')){const active=b.dataset.value===c.select.value;b.setAttribute('aria-selected',String(active));b.querySelector('.cabinet-color-chevron').textContent=active?'✓':'';}}
+}
+function cabinetColorClose(restore=false){
+ if(!cabinetColorOpen)return;const c=cabinetColorOpen;cabinetColorOpen=null;c.trigger.setAttribute('aria-expanded','false');cabinetColorMenu.hidden=true;cabinetColorMenu.replaceChildren();if(restore)c.trigger.focus({preventScroll:true});
+}
+function cabinetColorPosition(){
+ if(!cabinetColorOpen)return;const r=cabinetColorOpen.trigger.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ if(r.bottom<0||r.top>vh||r.right<0||r.left>vw||!cabinetColorOpen.trigger.getClientRects().length){cabinetColorClose();return;}
+ const width=Math.min(Math.max(r.width,220),vw-16),left=Math.max(8,Math.min(r.left,vw-width-8)),below=vh-r.bottom-12,above=r.top-12;
+ const down=below>=Math.min(240,above)||below>=above,available=Math.max(60,down?below:above);
+ Object.assign(cabinetColorMenu.style,{width:width+'px',left:left+'px',maxHeight:Math.min(360,available)+'px',top:down?(r.bottom+4)+'px':'auto',bottom:down?'auto':(vh-r.top+4)+'px'});
+}
+function cabinetColorShow(c){
+ if(c.trigger.disabled)return;
+ if(cabinetColorOpen===c){cabinetColorClose(true);return;}cabinetColorClose();
+ if(!cabinetColorMenu){cabinetColorMenu=document.createElement('div');cabinetColorMenu.id='cabinetColorMenu';cabinetColorMenu.className='cabinet-color-menu';cabinetColorMenu.setAttribute('role','listbox');cabinetColorMenu.hidden=true;document.body.append(cabinetColorMenu);}
+ cabinetColorOpen=c;c.trigger.setAttribute('aria-expanded','true');cabinetColorMenu.setAttribute('aria-label',c.fieldLabel||'Цвет');
+ for(const o of c.select.options){
+  const b=document.createElement('button');b.type='button';b.className='cabinet-color-option';b.dataset.value=o.value;b.setAttribute('role','option');b.disabled=o.disabled;const p=cabinetColorParts(b);p.label.textContent=o.textContent.trim();cabinetColorPaint(p.square,c.select.id,o.value);
+  const selected=o.value===c.select.value;b.setAttribute('aria-selected',String(selected));p.end.textContent=selected?'✓':'';
+  b.addEventListener('click',()=>{if(o.disabled)return;c.select.value=o.value;cabinetColorClose(true);c.select.dispatchEvent(new Event('input',{bubbles:true}));c.select.dispatchEvent(new Event('change',{bubbles:true}));cabinetColorSync(c);});
+  cabinetColorMenu.append(b);
+ }
+ cabinetColorMenu.hidden=false;cabinetColorPosition();if(cabinetColorOpen!==c)return;
+ const current=cabinetColorMenu.querySelector('[aria-selected="true"]:not(:disabled)')||cabinetColorMenu.querySelector('button:not(:disabled)');current?.focus({preventScroll:true});current?.scrollIntoView({block:'nearest'});
+}
+function cabinetColorInstall(select,row,fieldLabel){
+ if(cabinetColorControls.has(select.id))return;
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='cabinet-color-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','cabinetColorMenu');
+ const p=cabinetColorParts(trigger);p.end.textContent='▾';select.classList.add('cabinet-color-native');select.tabIndex=-1;select.setAttribute('aria-hidden','true');row.append(trigger);
+ const c={select,trigger,...p,fieldLabel};cabinetColorControls.set(select.id,c);
+ trigger.addEventListener('click',()=>cabinetColorShow(c));trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(cabinetColorOpen!==c)cabinetColorShow(c);}});
+ select.addEventListener('change',()=>cabinetColorSync(c));
+ cabinetColorSync(c);
+}
+function cabinetColorEvents(){
+ document.addEventListener('pointerdown',e=>{if(cabinetColorOpen&&!cabinetColorOpen.trigger.contains(e.target)&&!cabinetColorMenu.contains(e.target))cabinetColorClose();},true);
+ document.addEventListener('keydown',e=>{
+  if(!cabinetColorOpen)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cabinetColorClose(true);return;}
+  if(e.key==='Tab'){cabinetColorClose(true);return;}
+  if(!cabinetColorMenu.contains(e.target))return;
+  const list=[...cabinetColorMenu.querySelectorAll('button:not(:disabled)')];if(!list.length)return;
+  let i=list.indexOf(document.activeElement);
+  if(e.key==='ArrowDown')i=Math.min(list.length-1,i+1);else if(e.key==='ArrowUp')i=Math.max(0,i-1);else if(e.key==='Home')i=0;else if(e.key==='End')i=list.length-1;else return;
+  e.preventDefault();e.stopPropagation();list[i]?.focus({preventScroll:true});list[i]?.scrollIntoView({block:'nearest'});
+ },true);
+ document.addEventListener('scroll',e=>{if(cabinetColorOpen&&e.target!==cabinetColorMenu&&!cabinetColorMenu.contains(e.target))cabinetColorPosition();},true);
+ window.addEventListener('resize',cabinetColorPosition);
+}
 function refreshUnifiedCatalog(){
  const root=document.getElementById('furnitureCategory');if(!root?.dataset.unifiedReady)return;
  const librarySelect=document.getElementById('unifiedLibraryColor');if(librarySelect)librarySelect.value=libraryFinish;
- for(const select of document.querySelectorAll('select[data-unified-color]')){
-  const sw=select.parentElement.querySelector('.unified-swatch');if(!sw)continue;const key=select.value,id=select.id;let v;
-  if(id==='unifiedLibraryColor')v={hex:{dark:'#513423',amber:'#b58a59',light:'#d9b88b'}[key]};
-  else if(id==='smegColor')v=smegVariants[key];
-  else if(id==='spinColor'||id==='spin2Color')v=spinVariants[Number(key)];
-  else if(id==='rainColor'){const c=rainVariants[Number(key)]?.color;v=c?{hex:'#'+new THREE.Color().setRGB(...c).getHexString()}:null;}
-  else if(id==='stologramFinish'){const chip=document.querySelector('[data-pal-group="stologram"][data-pal-key="'+key+'"] .palette-swatches i');v={hex:chip?.style.backgroundColor||('#'+new THREE.Color().setRGB(...(stologramFinishes[key]?.rgb||[.5,.5,.5]).map(x=>Math.min(1,x*.5))).getHexString())};}
-  else if(id==='club1Color'||id==='club2Color')v=clubSpecs[Number(key)];
-   else if(id==='alef1Color'||id==='alef2Color')v={hex:{brown:'#ad794b',beige:'#d6c3a9',black:'#252525'}[key]};
-  else if(id==='blindVariant')v={hex:blindVariants[key]?.tone||'#c9a47b'};
-  else if(id==='jay157Finish')v={swatch:jay157Base+jay157Variants[Number(key)][4]};
-  else if(id==='ecf02Color')v={hex:{BLEU:'#181818',WHEU:'#F5F4F0',CREU:'#E9DAB9',RDEU:'#C41724',PBEU:'#A8CEDA',PGEU:'#B8CFB2',PKEU:'#E7B5BF'}[key]};
-  sw.style.backgroundColor=v?.hex||'transparent';sw.style.backgroundImage=v?.swatch?'url("'+v.swatch+'")':'none';
- }
+ for(const c of cabinetColorControls.values())cabinetColorSync(c);
+ if(cabinetColorOpen&&(!cabinetColorOpen.trigger.getClientRects().length||cabinetColorOpen.select.disabled))cabinetColorClose();
  for(const b of document.querySelectorAll('[data-inline-rug-rotate]'))b.disabled=!rugEnabled||rugKind!==b.dataset.inlineRugRotate||!rug?.visible;
 }
 
@@ -5074,7 +5171,7 @@ function setupUnifiedCatalog(){
  for(const [key,v] of Object.entries(libraryFinishes))libSelect.add(new Option(v.label,key));
  libraryButtons.before(libSelect);libSelect.value=libraryFinish;
  libSelect.addEventListener('change',()=>libraryButtons.querySelector('[data-library-finish="'+libSelect.value+'"]')?.click());
- const colorIds=new Set(['unifiedLibraryColor','smegColor','spinColor','spin2Color','rainColor','stologramFinish','club1Color','club2Color','alef1Color','alef2Color','blindVariant','jay157Finish','ecf02Color']);
+ const colorIds=cabinetColorIds;
  const fieldNames={unifiedLibraryColor:'Цвет',stologramSize:'Размер',stologramFinish:'Цвет',loftNewSize:'Размер',loftNewWood:'Цвет дерева',loftNewMetal:'Цвет металла',smegSurface:'Поверхность',ecf02Host:'Поверхность',blindVariant:'Цвет',workspaceWidth:'Размер'};
  const swatches={loftNewWood:'loftNewWoodSwatch',loftNewMetal:'loftNewMetalSwatch',bonrowColor:'bonrowSwatch'};
  function field(el,parent){
@@ -5085,9 +5182,9 @@ function setupUnifiedCatalog(){
   box.append(label);
   if(el.tagName==='SELECT'){
    const row=document.createElement('div');row.className='inline-picker';
-   if(colorIds.has(el.id)){const sw=document.createElement('span');sw.className='unified-swatch';sw.setAttribute('aria-hidden','true');row.append(sw);el.dataset.unifiedColor='1';}
-   else if(swatches[el.id]&&get(swatches[el.id])){const sw=get(swatches[el.id]);sw.classList.add('inline-swatch');sw.hidden=false;row.append(sw);}
+   if(swatches[el.id]&&get(swatches[el.id])){const sw=get(swatches[el.id]);sw.classList.add('inline-swatch');sw.hidden=true;row.append(sw);}
    row.append(el);box.append(row);
+   if(colorIds.has(el.id))cabinetColorInstall(el,row,label.textContent);
   }else box.append(el);
   el.hidden=false;parent.append(box);el.addEventListener('change',()=>queueMicrotask(refreshUnifiedCatalog));
  }
@@ -5153,7 +5250,7 @@ function setupUnifiedCatalog(){
   card.append(inner);
  }
  for(const section of root.querySelectorAll('.catalog-group')){const small=section.querySelector('h3 small');if(small)small.textContent=String(section.querySelectorAll('.catalog-grid > .furniture-preview').length);}
- root.dataset.unifiedReady='true';refreshUnifiedCatalog();
+ root.dataset.unifiedReady='true';cabinetColorEvents();refreshUnifiedCatalog();
  document.addEventListener('change',()=>queueMicrotask(refreshUnifiedCatalog));
  let frame=0;function equalize(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
   let h=0;for(const card of root.querySelectorAll('.inline-product')){if(!card.getClientRects().length)continue;const inner=card.querySelector('.inline-card-inner');const st=getComputedStyle(card);h=Math.max(h,Math.ceil(inner.getBoundingClientRect().height+parseFloat(st.paddingTop)+parseFloat(st.paddingBottom)+parseFloat(st.borderTopWidth)+parseFloat(st.borderBottomWidth)));}
