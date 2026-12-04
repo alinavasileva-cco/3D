@@ -1,0 +1,51 @@
+{
+  "name": "SK Design NESSI",
+  "sku": "SK-00044777",
+  "source": "NESSI_360_V2.html",
+  "source_sha256": "3af2c775bf29890bc12bc54d37119012f03c0f04d3d7f2551c66e0c25191e46e",
+  "geometry": "exact existing source triangulation exported to GLB",
+  "dimensions_m": [
+    1.55,
+    0.72,
+    0.75
+  ],
+  "vertices": 5904,
+  "bytes": 193328,
+  "variants": [
+    {
+      "name": "Дуб натуральный",
+      "color": [
+        0.799,
+        0.727,
+        0.562
+      ],
+      "sw": "#d5c39a",
+      "id": "6c89acf5-954e-11f0-98fd-005056b45615",
+      "photo": "5b/af/10/5baf10eb1090bcc139c46fdf6223c39d.jpg"
+    },
+    {
+      "name": "Орех Диккенс",
+      "color": [
+        0.56,
+        0.405,
+        0.265
+      ],
+      "sw": "#92714e",
+      "id": "6c89aeaa-954e-11f0-98fd-005056b45615",
+      "photo": "c5/9e/60/c59e604eae4762f3378715c322273b61.jpg"
+    },
+    {
+      "name": "Венге",
+      "color": [
+        0.19,
+        0.18,
+        0.17
+      ],
+      "sw": "#34312e",
+      "id": "7291186e-954e-11f0-98fd-005056b45615",
+      "photo": "57/09/e2/5709e2f73047b144e64ba533a8d2ad2f.jpg"
+    }
+  ],
+  "product": "https://skdesign.ru/product/nessi-stol-pismennyy?productId=59b493f9-8e0e-11f0-98f6-005056b45615",
+  "limitations": "original procedural V2 reconstruction; studio shader adapted to cabinet; not measured PBR"
+}
