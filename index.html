@@ -454,6 +454,59 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #clearCartQuick{font-size:20px;line-height:1;min-width:32px}
 #furnitureCategory .catalog-price-date{display:none!important}
 </style>
+<style>
+/* Direct product cards: a single responsive layout, no detached settings panel. */
+#catalogSettings{display:none!important}
+#furnitureCategory[data-active-group="all"]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;grid-auto-rows:1fr}
+#furnitureCategory .inline-product{display:flex!important;flex-direction:column;position:relative;min-width:0!important;width:100%;height:auto!important;min-height:var(--inline-card-height,0px);padding:8px!important;overflow:visible!important;margin:0!important;border-radius:9px!important;line-height:1.3}
+#furnitureCategory .inline-product>[hidden],#furnitureCategory .inline-product [hidden]{display:none!important}
+#furnitureCategory .inline-card-inner{display:flex;flex-direction:column;min-width:0;gap:5px;width:100%}
+#furnitureCategory .inline-product .table-mini{margin:0!important;min-width:0}
+#furnitureCategory .inline-product .table-mini img,#furnitureCategory .inline-product .table-mini-placeholder,#furnitureCategory .inline-product #blindSwatch{width:100%!important;height:108px!important;max-height:108px!important;object-fit:contain!important;background-color:#fff;border-radius:6px!important}
+#furnitureCategory .inline-product .table-mini>div{margin:5px 0 0!important;min-height:47px!important}
+#furnitureCategory .inline-product .table-mini strong{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:29px!important;min-height:29px!important;overflow:hidden;font-size:12px!important;line-height:14px!important;margin:0 0 4px!important}
+#furnitureCategory .inline-product .table-mini small{display:none!important}
+#furnitureCategory .inline-product .table-price-missing{font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.2}
+#furnitureCategory .inline-product .catalog-card-links{min-height:15px;margin:0!important;font-size:11px!important;line-height:1.25;gap:3px;overflow:visible}
+#furnitureCategory .inline-product .catalog-price-date{display:none!important}
+#furnitureCategory .inline-product .catalog-settings-toggle,#furnitureCategory .inline-product .compact-state,#furnitureCategory .inline-product .unified-seat-actions,#furnitureCategory .inline-product .seat-toggle{display:none!important}
+#furnitureCategory .inline-options,#furnitureCategory .inline-seat{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%}
+#furnitureCategory .inline-seat + .inline-seat{border-top:1px solid #ffffff24;padding-top:6px;margin-top:3px}
+#furnitureCategory .inline-field{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+#furnitureCategory .inline-field>label{font-size:11px!important;line-height:1.2;color:#dce8df;margin:0!important;padding:0!important;white-space:normal}
+#furnitureCategory .inline-picker{display:flex;align-items:center;gap:5px;width:100%;min-width:0}
+#furnitureCategory .inline-picker .unified-swatch,#furnitureCategory .inline-picker .inline-swatch{flex:0 0 18px;width:18px!important;height:18px!important;border-radius:4px;object-fit:cover}
+#furnitureCategory .inline-product select{display:block!important;box-sizing:border-box;flex:1;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;padding:6px 4px!important;height:34px!important;min-height:34px!important;font:inherit;font-size:12px!important;line-height:1.2;color:#f5f6f7;background:#22282c;border:1px solid #ffffff55;border-radius:6px;text-overflow:ellipsis}
+#furnitureCategory .inline-product select option{background:#22282c;color:#fff}
+#furnitureCategory .inline-product input[type=range]{width:100%!important;min-width:0;margin:0;max-width:100%}
+#furnitureCategory .inline-product .inline-check{position:static!important;display:flex!important;align-items:center;justify-content:flex-start;gap:6px!important;min-height:28px!important;margin:0!important;padding:2px 0!important;border:0!important;background:none!important;color:#eaf4ed!important;z-index:auto;cursor:pointer}
+#furnitureCategory .inline-product .inline-check input{width:19px!important;height:19px!important;flex:0 0 19px;margin:0!important;accent-color:#a9d5bd}
+#furnitureCategory .inline-product .inline-check span{position:static!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important;white-space:normal!important;font-size:11px!important;line-height:1.2}
+#furnitureCategory .inline-product .inline-check span::after,#furnitureCategory .inline-product .inline-primary span::after{content:none!important}
+#furnitureCategory .inline-product .inline-primary{position:absolute!important;top:11px!important;right:11px!important;z-index:5;display:flex!important;padding:3px!important;margin:0!important;min-height:0!important;border-radius:6px;background:#ffffffef!important;cursor:pointer}
+#furnitureCategory .inline-product .inline-primary input{width:23px!important;height:23px!important;margin:0!important;accent-color:#356f4e}
+#furnitureCategory .inline-product .inline-primary span{display:none!important}
+#furnitureCategory .inline-product .inline-rotate{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;width:100%;min-width:0}
+#furnitureCategory .inline-product .inline-rotate button,#furnitureCategory .inline-product .inline-actions button{min-width:0;min-height:32px!important;padding:5px 2px!important;font:inherit;font-size:11px!important;line-height:1.1;white-space:nowrap;overflow:hidden;border:1px solid #ffffff40;border-radius:5px;background:#ffffff12;color:#f3f6f3;cursor:pointer}
+#furnitureCategory .inline-product .inline-rotate button:disabled,#furnitureCategory .inline-product .inline-actions button:disabled{opacity:.42;cursor:default}
+#furnitureCategory .inline-product .inline-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}
+#furnitureCategory .inline-product .inline-actions button{white-space:normal;overflow-wrap:anywhere}
+#furnitureCategory .inline-product .inline-actions button[aria-pressed=true],#furnitureCategory .inline-product .inline-actions button.active{background:#d0e6d7;color:#173928}
+#furnitureCategory .inline-product details{font-size:11px!important;line-height:1.3;min-width:0;margin:0!important;overflow-wrap:anywhere}
+#furnitureCategory .inline-product details summary{cursor:pointer;color:#cce8d6;padding:4px 0}
+#furnitureCategory .inline-product [role=status]{display:none!important}
+#furnitureCategory .inline-product [role=status].unified-error{display:block!important;color:#ffd2bc!important;font-size:10px!important;overflow-wrap:anywhere;margin:2px 0!important}
+#furnitureCategory .inline-product .inline-fixed-color{font-size:11px;color:#dce8df;line-height:1.2}
+#furnitureCategory .inline-product :is(input,select,button,a):focus-visible{outline:2px solid #c4f1d0;outline-offset:1px}
+@media(max-width:850px){
+ #furnitureCategory .inline-product{padding:7px!important}
+ #furnitureCategory .inline-product .table-mini img,#furnitureCategory .inline-product .table-mini-placeholder,#furnitureCategory .inline-product #blindSwatch{height:92px!important;max-height:92px!important}
+ #furnitureCategory .inline-product .inline-rotate{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #furnitureCategory .inline-product select{font-size:12px!important;min-height:36px!important;height:36px!important}
+ #furnitureCategory .inline-product .inline-rotate button{min-height:32px!important}
+}
+@media(max-width:340px){#furnitureCategory[data-active-group="all"]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
@@ -4906,7 +4959,8 @@ import('./assets/postermarkt-v1/posters.js?v=20261203-13').then(({installPosters
 if(new URLSearchParams(location.search).get('bonrow')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="lighting"]')?.click();bonrowAPI?.setEnabled(true);}
 if(new URLSearchParams(location.search).get('posters')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="posters"]')?.click();}
 
-/* All selectors retain their original event handlers and model state. */
+
+/* All controls are the original DOM nodes, moved into their product card. */
 function refreshUnifiedCatalog(){
  const root=document.getElementById('furnitureCategory');if(!root?.dataset.unifiedReady)return;
  const librarySelect=document.getElementById('unifiedLibraryColor');if(librarySelect)librarySelect.value=libraryFinish;
@@ -4924,106 +4978,105 @@ function refreshUnifiedCatalog(){
   else if(id==='ecf02Color')v={hex:{BLEU:'#181818',WHEU:'#F5F4F0',CREU:'#E9DAB9',RDEU:'#C41724',PBEU:'#A8CEDA',PGEU:'#B8CFB2',PKEU:'#E7B5BF'}[key]};
   sw.style.backgroundColor=v?.hex||'transparent';sw.style.backgroundImage=v?.swatch?'url("'+v.swatch+'")':'none';
  }
- for(const [cardId,primary,second,secondColor] of [['spinCard','spinVisible','spin2Visible','spin2Color'],['alefjallCard','alef1Visible','alef2Visible','alef2Color'],['ferrisCard','ferrisVisible','ferris2Visible',null],['clubCard','club1Visible','club2Visible','club2Color']]){
-  const card=document.getElementById(cardId),a=document.getElementById(primary),b=document.getElementById(second);
-  const x=document.querySelector('[data-unified-seat="'+primary+'"]'),y=document.querySelector('[data-unified-seat="'+second+'"]');if(!x||!y)continue;
-  x.textContent=a.checked?'− Убрать':'+ Добавить';x.setAttribute('aria-pressed',String(a.checked));y.textContent=b.checked?'−1':'+1';y.setAttribute('aria-pressed',String(b.checked));y.disabled=!a.checked&&!b.checked;
-  if(secondColor){const el=document.getElementById(secondColor);el.closest('.unified-field').hidden=!b.checked;}
-  else {const el=card.querySelector('.unified-fixed-extra')||document.querySelector('[data-settings-panel="'+cardId+'"] .unified-fixed-extra');if(el)el.hidden=!b.checked;}
-  const panel=document.querySelector('.catalog-settings-content[data-settings-panel="'+cardId+'"]');if(panel){const extra=panel.querySelector('.unified-extra');if(extra)extra.hidden=!b.checked;const main=panel.querySelector('.unified-main-heading');if(main)main.hidden=!b.checked;}
- }
+ for(const b of document.querySelectorAll('[data-inline-rug-rotate]'))b.disabled=!rugEnabled||rugKind!==b.dataset.inlineRugRotate||!rug?.visible;
 }
+
 function setupUnifiedCatalog(){
  const root=document.getElementById('furnitureCategory'),get=id=>document.getElementById(id);
- function field(id,title,color=true){
-  const el=get(id);if(!el)return null;
-  const old=el.parentElement,lab=root.querySelector('label[for="'+id+'"]')||document.querySelector('label[for="'+id+'"]');
-  const box=document.createElement('div');box.className='unified-field';
-  const label=document.createElement('label');label.htmlFor=id;label.textContent=title;box.append(label);
-  if(lab)lab.hidden=true;
-  const wrapped=old.tagName==='LABEL';if(wrapped)old.before(box);else el.before(box);
-  if(color){const row=document.createElement('div');row.className='unified-picker';const sw=document.createElement('span');sw.className='unified-swatch';sw.setAttribute('aria-hidden','true');row.append(sw,el);box.append(row);el.dataset.unifiedColor='1';}
-  else box.append(el);
-  if(wrapped)old.hidden=true;
-  if(id==='smegColor'){const oldSw=get('smegSwatch');if(oldSw)oldSw.hidden=true;}
-  el.addEventListener('change',()=>queueMicrotask(refreshUnifiedCatalog));return box;
- }
- const lib=get('libraryFinishes'),libSelect=document.createElement('select');libSelect.id='unifiedLibraryColor';
+ if(root.dataset.unifiedReady)return;
+ const libraryButtons=get('libraryFinishes');
+ const libSelect=document.createElement('select');libSelect.id='unifiedLibraryColor';
  for(const [key,v] of Object.entries(libraryFinishes))libSelect.add(new Option(v.label,key));
- lib.before(libSelect);libSelect.value=libraryFinish;
- libSelect.addEventListener('change',()=>lib.querySelector('[data-library-finish="'+libSelect.value+'"]')?.click());
- const libLabel=lib.parentElement.querySelector('.catalog-quick-label');if(libLabel)libLabel.hidden=true;field('unifiedLibraryColor','Цвет');
- const size=field('stologramSize','Размер',false),finish=field('stologramFinish','Цвет');if(size&&finish)finish.before(size);
- for(const id of ['rainColor','spinColor','spin2Color','alef1Color','alef2Color','club1Color','club2Color','blindVariant','smegColor','ecf02Color','jay157Finish'])field(id,id==='spin2Color'||id==='alef2Color'||id==='club2Color'?'Цвет дополнительного':'Цвет');
- for(const [cardId,primary,second] of [['spinCard','spinVisible','spin2Visible'],['alefjallCard','alef1Visible','alef2Visible'],['ferrisCard','ferrisVisible','ferris2Visible'],['clubCard','club1Visible','club2Visible']]){
-  const card=get(cardId),pair=card?.querySelector('.seat-pair'),row=document.createElement('div');if(!pair)continue;row.className='unified-seat-actions';pair.after(row);
-  for(const id of [primary,second]){const b=document.createElement('button');b.type='button';b.dataset.unifiedSeat=id;b.setAttribute('aria-label',id===second?'Добавить или убрать дополнительный экземпляр':'Добавить или убрать предмет');b.addEventListener('click',()=>{get(id).click();refreshUnifiedCatalog();if(id===second&&get(id).checked){const color=get(id.replace('Visible','Color'));if(color?.tagName==='SELECT')color.focus();}});row.append(b);}
-  const panel=document.querySelector('.catalog-settings-content[data-settings-panel="'+cardId+'"]');const secondButton=panel?.querySelector('[data-seat-toggle="'+second+'"]');if(secondButton&&secondButton.parentElement!==panel){const extra=secondButton.parentElement;extra.classList.add('unified-extra');const title=document.createElement('label');title.className='unified-instance-heading';title.textContent='Дополнительный экземпляр';extra.prepend(title);const main=panel.querySelector('[data-seat-toggle="'+primary+'"]');if(main){const title=document.createElement('label');title.className='unified-instance-heading unified-main-heading';title.textContent='Основной экземпляр';main.before(title);}}
-  if(cardId==='ferrisCard'){for(const [title,extra] of [['Цвет',false],['Цвет дополнительного',true]]){const box=document.createElement('div');box.className='unified-field'+(extra?' unified-fixed-extra':'');const lab=document.createElement('label');lab.textContent=title;const r=document.createElement('div');r.className='unified-picker';const sw=document.createElement('span');sw.className='unified-swatch';sw.style.background='#C77538';r.append(sw,document.createTextNode('Коричневый'));box.append(lab,r);if(extra)card.querySelector('.unified-field').after(box);else row.after(box);}}
+ libraryButtons.before(libSelect);libSelect.value=libraryFinish;
+ libSelect.addEventListener('change',()=>libraryButtons.querySelector('[data-library-finish="'+libSelect.value+'"]')?.click());
+ const colorIds=new Set(['unifiedLibraryColor','smegColor','spinColor','spin2Color','rainColor','stologramFinish','club1Color','club2Color','alef1Color','alef2Color','blindVariant','jay157Finish','ecf02Color']);
+ const fieldNames={unifiedLibraryColor:'Цвет',stologramSize:'Размер',stologramFinish:'Цвет',loftNewSize:'Размер',loftNewWood:'Цвет дерева',loftNewMetal:'Цвет металла',smegSurface:'Поверхность',ecf02Host:'Поверхность',blindVariant:'Цвет',workspaceWidth:'Размер'};
+ const swatches={loftNewWood:'loftNewWoodSwatch',loftNewMetal:'loftNewMetalSwatch',bonrowColor:'bonrowSwatch'};
+ function field(el,parent){
+  if(!el||el.type==='hidden'||el.id==='workspaceWidth'&&el.options.length<2)return;
+  const oldLabel=el.id?[...document.querySelectorAll('label[for]')].find(l=>l.htmlFor===el.id):null;
+  const box=document.createElement('div');box.className='inline-field';
+  const label=document.createElement('label');label.htmlFor=el.id;label.textContent=fieldNames[el.id]||(/Color$|Finish$/.test(el.id)?'Цвет':oldLabel?.textContent?.trim()||'Вариант');
+  box.append(label);
+  if(el.tagName==='SELECT'){
+   const row=document.createElement('div');row.className='inline-picker';
+   if(colorIds.has(el.id)){const sw=document.createElement('span');sw.className='unified-swatch';sw.setAttribute('aria-hidden','true');row.append(sw);el.dataset.unifiedColor='1';}
+   else if(swatches[el.id]&&get(swatches[el.id])){const sw=get(swatches[el.id]);sw.classList.add('inline-swatch');sw.hidden=false;row.append(sw);}
+   row.append(el);box.append(row);
+  }else box.append(el);
+  el.hidden=false;parent.append(box);el.addEventListener('change',()=>queueMicrotask(refreshUnifiedCatalog));
  }
- for(const card of root.querySelectorAll('.furniture-preview')){
-  const mini=card.querySelector('.table-mini>div:last-child');if(mini&&!mini.querySelector('.table-price-missing')&&!mini.querySelector('.price')){const p=document.createElement('span');p.className='table-price-missing';p.textContent='Цена уточняется';mini.append(p);}
-  for(const small of card.querySelectorAll('.table-mini small'))if(/только на стенах|оттенки|приближен|ориентировочн|заводской вариант/i.test(small.textContent))small.hidden=true;
-  const name=card.querySelector('.table-mini strong');if(name)name.textContent=name.textContent.replace(/\s*·?\s*V[0-9]+\b/g,'').trim();
+ function check(input,parent,caption,primary=false){
+  if(!input)return;const label=input.closest('label')||document.createElement('label');
+  if(!label.contains(input))label.append(input);
+  let span=label.querySelector('span');if(!span){span=document.createElement('span');label.append(span);}
+  span.textContent=caption||'';label.classList.add(primary?'inline-primary':'inline-check');label.hidden=false;
+  if(primary)input.setAttribute('aria-label',caption||'Добавить товар');
+  else if(caption)input.setAttribute('aria-label',caption);
+  parent.append(label);
  }
- // A1 HOME is a storage shelf, not a desk. Keep its actual desk mounting unchanged.
+ function rotations(buttons,parent){
+  const wanted=buttons.filter(b=>/^(?:↶|↷)\s*(45|90)°$/.test(b.textContent.trim()));
+  if(!wanted.length)return;
+  const row=document.createElement('div');row.className='inline-rotate';
+  for(const b of wanted){b.hidden=false;b.textContent=b.textContent.trim().replace(/\s+/g,'');row.append(b);}parent.append(row);
+ }
+ const pairs={spinCard:[['spinVisible','spinColor','spinRotate'],['spin2Visible','spin2Color','spin2']],alefjallCard:[['alef1Visible','alef1Color','alef1'],['alef2Visible','alef2Color','alef2']],ferrisCard:[['ferrisVisible',null,'ferrisRotate'],['ferris2Visible',null,'ferris2']],clubCard:[['club1Visible','club1Color','club1'],['club2Visible','club2Color','club2']]};
  const shelfGrid=root.querySelector('[data-group="shelves"] .catalog-grid');shelfGrid?.append(get('workspaceCard'));
- for(const section of root.querySelectorAll('.catalog-group')){const count=section.querySelectorAll('.catalog-grid > .furniture-preview').length;const small=section.querySelector('h3 small');if(small)small.textContent=String(count);}
+ for(const card of root.querySelectorAll('.furniture-preview.table-card')){
+  const mini=card.querySelector('.table-mini');if(!mini)continue;
+  const title=mini.querySelector('strong');if(!title)continue;title.textContent=title.textContent.replace(/\s*·?\s*V[0-9]+\b/g,'').trim();
+  const miniInfo=mini.querySelector('div:last-child');if(miniInfo&&!miniInfo.querySelector('.table-price-missing,.price')){const p=document.createElement('span');p.className='table-price-missing';p.textContent='Цена уточняется';miniInfo.append(p);}
+  const panel=[...document.querySelectorAll('[data-settings-panel]')].find(p=>p.dataset.settingsPanel===card.id);
+  const links=card.querySelector('.catalog-card-links');
+  const selectNodes=[...card.querySelectorAll('select'),...(panel?.querySelectorAll('select')||[])];
+  const ranges=[...card.querySelectorAll('input[type=range]'),...(panel?.querySelectorAll('input[type=range]')||[])];
+  const checks=[...card.querySelectorAll('input[type=checkbox]'),...(panel?.querySelectorAll('input[type=checkbox]')||[])];
+  const buttons=[...card.querySelectorAll('button'),...(panel?.querySelectorAll('button')||[])];
+  const details=[...card.querySelectorAll('details'),...(panel?.querySelectorAll('details')||[])].filter(d=>!d.querySelector('select,input,button'));
+  const statuses=[...card.querySelectorAll('[role=status]'),...(panel?.querySelectorAll('[role=status]')||[])];
+  const inner=document.createElement('div');inner.className='inline-card-inner';inner.append(mini);if(links)inner.append(links);
+  const body=document.createElement('div');body.className='inline-options';inner.append(body);
+  card.classList.remove('compact-product');card.classList.add('inline-product');
+  const paired=pairs[card.id];
+  if(paired){
+   for(const [index,[visible,color,prefix]] of paired.entries()){
+    const slot=document.createElement('div');slot.className='inline-seat';
+    check(get(visible),slot,(card.id==='alefjallCard'?'Стул ':'Кресло ')+(index+1));
+    if(color)field(get(color),slot);
+    else {const fixed=document.createElement('div');fixed.className='inline-fixed-color';fixed.textContent='Цвет: коричневый';slot.append(fixed);}
+    rotations(buttons.filter(b=>b.id.startsWith(prefix)),slot);body.append(slot);
+   }
+  }else{
+   const primary=checks.find(b=>b.hasAttribute('data-rug-check')||/Visible$|-visible$/.test(b.id))||checks[0];
+   if(primary)check(primary,card,'Добавить '+title.textContent,true);
+   const fields=[...new Set(selectNodes)];fields.sort((a,b)=>Number(!/Size|Width/.test(a.id))-Number(!/Size|Width/.test(b.id)));
+   for(const el of fields)field(el,body);for(const el of ranges)field(el,body);
+   for(const input of checks)if(input!==primary){const name=input.closest('label')?.textContent.trim()||'Включить';check(input,body,name.replace(/^Показывать /,'').replace(/^Показать /,''));}
+   if(card.dataset.rugCard){
+    const row=document.createElement('div');row.className='inline-rotate';
+    for(const [suffix,caption] of [['Left45','↶45°'],['Right45','↷45°'],['Left90','↶90°'],['Right90','↷90°']]){
+     const b=document.createElement('button');b.type='button';b.textContent=caption;b.dataset.inlineRugRotate=card.dataset.rugCard;b.disabled=true;b.addEventListener('click',()=>{if(rugEnabled&&rugKind===card.dataset.rugCard)get('rugRotate'+suffix)?.click();});row.append(b);
+    }body.append(row);
+   }else rotations(buttons,body);
+   const blind=buttons.filter(b=>b.hasAttribute('data-blind-mode'));if(blind.length){const row=document.createElement('div');row.className='inline-actions';row.append(...blind);body.append(row);}
+  }
+  for(const d of details){d.open=false;body.append(d);}
+  for(const el of statuses){body.append(el);const sync=()=>el.classList.toggle('unified-error',/не удалось|недостаточно|нет свободного|нет места|ошибка|не распознан|не помещается|место занято|пересекает/i.test(el.textContent));sync();new MutationObserver(sync).observe(el,{childList:true,characterData:true,subtree:true});}
+  // Keep old nonvisual IDs in the document for existing model logic; never show redundant controls.
+  for(const child of [...card.children])if(!child.classList.contains('inline-primary'))child.hidden=true;
+  card.append(inner);
+ }
+ for(const section of root.querySelectorAll('.catalog-group')){const small=section.querySelector('h3 small');if(small)small.textContent=String(section.querySelectorAll('.catalog-grid > .furniture-preview').length);}
  root.dataset.unifiedReady='true';refreshUnifiedCatalog();
  document.addEventListener('change',()=>queueMicrotask(refreshUnifiedCatalog));
- // Suppress routine coordinate/status commentary, but retain real placement/loading errors.
- const statuses=[...document.querySelectorAll('#catalogSettings [role="status"],#furnitureCategory [role="status"]')];
- for(const el of statuses){const sync=()=>el.classList.toggle('unified-error',/не удалось|недостаточно|нет свободного|нет места|ошибка|не распознан|не помещается|место занято/i.test(el.textContent));sync();new MutationObserver(sync).observe(el,{childList:true,characterData:true,subtree:true});}
+ let frame=0;function equalize(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+  let h=0;for(const card of root.querySelectorAll('.inline-product')){if(!card.getClientRects().length)continue;const inner=card.querySelector('.inline-card-inner');const st=getComputedStyle(card);h=Math.max(h,Math.ceil(inner.getBoundingClientRect().height+parseFloat(st.paddingTop)+parseFloat(st.paddingBottom)+parseFloat(st.borderTopWidth)+parseFloat(st.borderBottomWidth)));}
+  if(h)root.style.setProperty('--inline-card-height',h+'px');
+ });}
+ const resize=new ResizeObserver(equalize);for(const el of root.querySelectorAll('.inline-card-inner'))resize.observe(el);
+ window.addEventListener('resize',equalize);root.addEventListener('toggle',equalize,true);root.addEventListener('click',equalize);equalize();
 }
-try{setupUnifiedCatalog();}catch(e){console.error('Unified catalog initialization:',e);document.getElementById('furnitureCategory').dataset.unifiedReady='';}
-function compactFurnitureCards(){
- const root=document.getElementById('furnitureCategory'),settings=document.getElementById('catalogSettings');
- for(const card of root.querySelectorAll('.furniture-preview')){
-  const mini=card.querySelector('.table-mini');if(!mini)continue;
-  const title=mini.querySelector('strong');if(!title)continue;
-  const primary=card.querySelector('.seat-pair .rug-check')||card.querySelector(':scope > .rug-check');
-  if(primary&&primary.parentElement!==card){card.append(primary);const input=primary.querySelector('input');if(input)input.setAttribute('aria-label','Добавить '+title.textContent);}
-  if(primary){const span=primary.querySelector('span');if(span)span.textContent='В комнате';}
-  let toggle=card.querySelector('.catalog-settings-toggle');
-  const key=toggle?.dataset.settings||card.id;
-  if(!key)continue;
-  const panelKey=key.startsWith('rug-')?'rug-shared':key;
-  let panel=[...settings.querySelectorAll('[data-settings-panel]')].find(p=>p.dataset.settingsPanel===panelKey);
-  if(!panel){panel=document.createElement('div');panel.className='catalog-settings-content';panel.dataset.settingsPanel=panelKey;panel.hidden=true;settings.append(panel);}
-  if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='catalog-settings-toggle';toggle.dataset.settings=key;toggle.dataset.settingsTitle=title.textContent;toggle.setAttribute('aria-controls','catalogSettings');toggle.setAttribute('aria-expanded','false');toggle.innerHTML='Настройки <span aria-hidden="true">▾</span>';toggle.addEventListener('click',()=>openCatalogSettings(toggle));card.append(toggle);}
-  const options=document.createElement('div');options.className='compact-options';
-  for(const node of [...card.children]){
-   if(node===mini||node===primary||node===toggle||node.classList.contains('catalog-card-links'))continue;
-   if(node.matches('[role="status"]'))continue;
-   if(node.tagName==='SMALL'&&/реконструкц|приближен|оттенк|фото оригинала/i.test(node.textContent)){node.hidden=true;continue;}
-   if(node.matches('.seat-pair')){node.hidden=true;continue;}
-   if(node.matches('.unified-seat-actions')){const b=node.querySelector('button');if(b)b.hidden=true;}
-   options.append(node);
-  }
-  if(options.childElementCount)panel.prepend(options);
-  const state=document.createElement('div');state.className='compact-state';state.setAttribute('aria-live','polite');card.insertBefore(state,toggle);
-  card.classList.add('compact-product');
- }
- for(const el of settings.querySelectorAll('small,p,.catalog-price-date'))if(!el.matches('[role="status"]')&&/3d-реконструкц|оттенок|оттенки|приближен|заводской вариант|ориентировочн/i.test(el.textContent))el.hidden=true;
- refreshUnifiedCatalog();
-}
-try{compactFurnitureCards();}catch(e){console.error('Compact catalog:',e);}
-function refreshPlacementBadges(){
- const groups={club1Visible:extraChairSlots.club1.group,club2Visible:extraChairSlots.club2.group,tableVisible:table,stologramVisible:stologram,preppyVisible:preppy,oskarVisible:oskar,neptunVisible:neptun,fillisVisible:fillis,rainVisible:rain,spinVisible:spin,ferrisVisible:ferris,alef1Visible:extraChairSlots.alef1.group,libraryVisible:library,storyzVisible:storyz,smegVisible:smeg,ecf02Visible:coffeeAPI?.group(),bubbleVisible:bubble,jay157Visible:jay157,hexRackVisible:hexRack,laohaoVisible:laohao,blindVisible:blind,bonrowVisible:bonrowAPI?.group()};
- for(const [id,g] of posterAPI?.groups()||[])groups[id+'-visible']=g;
- for(const card of document.querySelectorAll('.compact-product')){
-  const input=card.querySelector(':scope > .rug-check input'),label=card.querySelector('.compact-state');if(!input||!label)continue;
-  const toggle=card.querySelector('.catalog-settings-toggle'),key=toggle?.dataset.settings||card.id;
-  const panel=[...document.querySelectorAll('[data-settings-panel]')].find(p=>p.dataset.settingsPanel===(key.startsWith('rug-')?'rug-shared':key));
-  const error=[...card.querySelectorAll('[role=status]'),...(panel?.querySelectorAll('[role=status]')||[])].find(el=>/не удалось|не помещается|нет свободного места|нет места|не хватает|место занято|пересекает|недостаточно места|ошибка|не распознан/i.test(el.textContent));
-  const known=Object.hasOwn(groups,input.id)||input.hasAttribute('data-rug-check');
-  const visible=input.hasAttribute('data-rug-check')?rugEnabled&&rugKind===input.dataset.rugCheck&&!!rug?.visible:!!groups[input.id]?.visible;
-  const state=visible?'ready':error?'error':input.checked&&known?'loading':'idle';
-  const msg=visible?'В комнате':error?error.textContent:input.checked&&known?'Загрузка…':'';
-  if(label.textContent!==msg){label.textContent=msg;label.title=msg;}
-  card.dataset.placementState=state;
- }
-}
-document.addEventListener('change',()=>queueMicrotask(()=>{try{refreshPlacementBadges();}catch(e){console.error(e);}}));
-
+try{setupUnifiedCatalog();}catch(e){console.error('Direct catalog initialization:',e);}
+function refreshPlacementBadges(){refreshUnifiedCatalog();}
 </script></body></html>
