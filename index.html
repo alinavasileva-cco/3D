@@ -1492,25 +1492,11 @@ async function loadLibrary(){
    if(count!==45||wood.size!==1)throw Error('Неверный состав библиотеки');
    const box=new THREE.Box3().setFromObject(group),size=box.getSize(new THREE.Vector3());
    if(Math.abs(size.x-2.8775)>.005||Math.abs(size.y-2.655)>.005||Math.abs(size.z-2.02)>.005)throw Error('Габариты не совпадают');
-   // K06 V6: curated decor is an independent asset in the original cabinet coordinates.
-   const decorParts=await Promise.all(Array.from({length:9},(_,i)=>fetch('assets/library-v6/decor.part'+String(i+1).padStart(2,'0')+'.bin?v=1f0d564e').then(async response=>{
-    if(!response.ok)throw Error('Наполнение V6: HTTP '+response.status);
-    const bytes=await response.arrayBuffer();
-    if(bytes.byteLength!==(i===8?2752328:3000000))throw Error('Неполная часть наполнения V6: '+(i+1));
-    return new Uint8Array(bytes);
-   })));
-   const decorBytes=new Uint8Array(26752328);let decorOffset=0;
-   for(const part of decorParts){decorBytes.set(part,decorOffset);decorOffset+=part.byteLength;}
-   if(decorOffset!==decorBytes.byteLength||new DataView(decorBytes.buffer).getUint32(0,true)!==0x46546c67)throw Error('Неполная модель наполнения V6');
-   if(globalThis.crypto?.subtle){
-    const checksum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',decorBytes)),b=>b.toString(16).padStart(2,'0')).join('');
-    if(checksum!=='1f0d564ea81a7dd77d793e2006c9c7b39fb907d90375d57e704cf7f9d06c3b2d')throw Error('Ошибка контрольной суммы наполнения V6');
-   }
-   const decorGLTF=await loader.parseAsync(decorBytes.buffer,'');
-   const decor=decorGLTF.scene;decor.name='K06 V6 | Книги, растения и декор';
-   let decorMeshes=0;
-   decor.traverse(o=>{if(o.isMesh){decorMeshes++;o.castShadow=true;o.receiveShadow=true;}});
-   if(decorMeshes<1304)throw Error('Неполное наполнение библиотеки V6');
+   // K06 V6: exact approved Living Collection, independent of wood finish.
+   const {createLivingCollection}=await import('./assets/library-v6/living-collection.js?v=110cb45c');
+   const decor=createLivingCollection(THREE);
+   decor.name='K06 V6 | Living Collection · 59 композиций';
+   if(decor.children.length!==59)throw Error('Неполное наполнение библиотеки V6');
    group.add(decor);
    const floorHits=new THREE.Raycaster(new THREE.Vector3(1.85,6,4.40),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);
    group.position.set(.605,(floorHits[0]?.point.y??0)-box.min.y,4.671);
