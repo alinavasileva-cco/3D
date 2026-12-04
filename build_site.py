@@ -593,6 +593,33 @@ def build() -> None:
         (target / "model.glb").write_bytes(raw)
         (target / "original.jpg").write_bytes(photo)
         print("Published selected rug: " + rug_id + " SHA256 " + expected_hash)
+    # Approved window V5/V7: publish the exact paths requested by index.html.
+    window_manifest_path = Path("assets/window-approved-manifest.json")
+    window_manifest = json.loads((ROOT / window_manifest_path).read_text(encoding="utf-8"))
+    for category, expected_keys in (
+        ("blinds", {"decoo", "walnut", "natural", "black", "bleached"}),
+        ("curtains", {"light", "olive"}),
+    ):
+        if set(window_manifest[category]) != expected_keys:
+            raise ValueError("Approved window variant manifest mismatch: " + category)
+        for key, spec in window_manifest[category].items():
+            paths = [spec["file"]] if category == "blinds" else spec["files"]
+            if category == "curtains" and len(paths) != 5:
+                raise ValueError("Approved curtain chunk count mismatch: " + key)
+            pieces = [(ROOT / path).read_bytes() for path in paths]
+            raw = b"".join(pieces)
+            if len(raw) != spec["bytes"] or hashlib.sha256(raw).hexdigest() != spec["sha256"]:
+                raise ValueError("Approved window checksum mismatch: " + key)
+            if raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)):
+                raise ValueError("Approved window GLB header invalid: " + key)
+            for path, piece in zip(paths, pieces):
+                target = OUT / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(piece)
+            if spec.get("photo") and not (OUT / spec["photo"]).is_file():
+                raise FileNotFoundError(spec["photo"])
+            print("Published approved window: " + category + "/" + key + " SHA256 " + spec["sha256"])
+    shutil.copyfile(ROOT / window_manifest_path, OUT / window_manifest_path)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
