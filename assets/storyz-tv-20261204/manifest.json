@@ -1,0 +1,73 @@
+{
+  "asset": "collection.glb",
+  "status": "validation_pending",
+  "sha256": "3ada8fc2c43ab3842671bcfd9f6e7b2ea74463ba4ba0107da15bc214d1ef0355",
+  "bytes": 2148192,
+  "checked": "2026-12-04",
+  "dimensions": "width, depth, height in meters; official STORYZ product pages",
+  "validation": "Independent Blender GLB reimport: dimensions within 1 mm, bottom Y=0, mesh counts retained.",
+  "limitations": "Reconstructed from manufacturer photos, internal dimensions and facade mapping estimated, final browser visual fidelity not verified.",
+  "models": [
+    {
+      "model": "T2",
+      "dimensions": [
+        1.7,
+        0.48,
+        0.69
+      ],
+      "leg": 0.25,
+      "price": 30490,
+      "meshes": 19,
+      "url": "https://storyz.ru/komod-t2/"
+    },
+    {
+      "model": "T3",
+      "dimensions": [
+        1.15,
+        0.48,
+        0.59
+      ],
+      "leg": 0.25,
+      "price": 26990,
+      "meshes": 18,
+      "url": "https://storyz.ru/komod-t3/"
+    },
+    {
+      "model": "T5",
+      "dimensions": [
+        1.5,
+        0.41,
+        0.69
+      ],
+      "leg": 0.25,
+      "price": 31990,
+      "meshes": 21,
+      "url": "https://storyz.ru/komod-t5/"
+    },
+    {
+      "model": "T6",
+      "dimensions": [
+        1.7,
+        0.41,
+        0.59
+      ],
+      "leg": 0.25,
+      "price": 33990,
+      "meshes": 20,
+      "url": "https://storyz.ru/komod-t6/"
+    },
+    {
+      "model": "T7",
+      "dimensions": [
+        1.25,
+        0.41,
+        0.56
+      ],
+      "leg": 0.125,
+      "price": 33990,
+      "meshes": 21,
+      "url": "https://storyz.ru/komod-t7/"
+    }
+  ],
+  "finishes": "../storyz-bs3/finishes-20261204.json"
+}
