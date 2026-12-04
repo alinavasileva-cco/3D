@@ -620,31 +620,45 @@ def build() -> None:
                 raise FileNotFoundError(spec["photo"])
             print("Published approved window: " + category + "/" + key + " SHA256 " + spec["sha256"])
     shutil.copyfile(ROOT / window_manifest_path, OUT / window_manifest_path)
-    # Approved NESSI V2 and Ferris V2 runtime assets. Keep exact source bytes.
-    # These are referenced by the cabinet loader, not merely by review pages.
-    runtime_assets = (
-        ("assets/nessi-v2/nessi-v2.glb", 193328, "b8d71c439e05341ca7deaece13e5d603f66cf777"),
-        ("assets/nessi-v2/grain.png", 143454, "abedcee6dda0259c184805f9801e2d3fb073a54a"),
-        ("assets/nessi-v2/original.jpg", 30404, "d370341a61bc34d46c17b1f3d2a35dbdb0db396d"),
-        ("assets/ferris-v2/ferris.glb", 2668844, "329a51478815c5996a5586e44516f8623f513c56"),
-    )
-    for relative, expected_size, expected_blob in runtime_assets:
-        source, target = ROOT / relative, OUT / relative
-        raw = source.read_bytes()
+    # Chess 2700 V3: verified original model, all runtime parts, material samples and review.
+    chess_root = ROOT / "assets" / "chess-v3"
+    chess_dest = OUT / "assets" / "chess-v3"
+    chess_dest.mkdir(parents=True, exist_ok=True)
+    chess_parts = [chess_root / f"chess.part{i:02d}.bin" for i in range(1, 10)]
+    chess_raw = b"".join(path.read_bytes() for path in chess_parts)
+    chess_sha256 = "ac0fa4e7a1ddbadc9c123f9636f37d2c8f71c2f162983c27df96b96f80fd58ad"
+    if len(chess_raw) != 25_684_892 or hashlib.sha256(chess_raw).hexdigest() != chess_sha256:
+        raise ValueError("Chess V3 GLB size or checksum mismatch")
+    if chess_raw[:4] != b"glTF" or struct.unpack_from("<II", chess_raw, 4) != (2, len(chess_raw)):
+        raise ValueError("Chess V3 GLB header invalid")
+    chess_json_length, chess_json_type = struct.unpack_from("<I4s", chess_raw, 12)
+    chess_doc = json.loads(chess_raw[20:20+chess_json_length])
+    if chess_json_type != b"JSON" or len(chess_doc.get("images", [])) != 102:
+        raise ValueError("Chess V3 embedded images mismatch")
+    chess_nodes = chess_doc.get("nodes", [])
+    if sum("catalog_id" in node.get("extras", {}) for node in chess_nodes) != 100:
+        raise ValueError("Chess V3 book count mismatch")
+    if sum("kind" in node.get("extras", {}) for node in chess_nodes) != 12:
+        raise ValueError("Chess V3 decor count mismatch")
+    for path in chess_parts:
+        shutil.copyfile(path, chess_dest / path.name)
+    for name, blob_sha in (
+        ("finish-0.jpg", "8c8d0a4d553230869f1e848ae9d9189a7d215e04"),
+        ("finish-1.jpg", "b6cf9bab51f4671854c86deb460911754c252f33"),
+        ("finish-2.jpg", "d95fc0004756aec50da70ae64620817fb4dfaec8"),
+        ("preview.jpg", "d1aaa85336b2e4789826e7d6fb249665441f7973"),
+        ("review.html", "c6d45f8ffee911dcaafe52b07360d2b5ce34b167"),
+    ):
+        raw = (chess_root / name).read_bytes()
         blob = hashlib.sha1(f"blob {len(raw)}".encode("ascii") + bytes([0]) + raw).hexdigest()
-        if len(raw) != expected_size or blob != expected_blob:
-            raise ValueError("Approved runtime asset size or Git blob mismatch: " + relative)
-        if source.suffix == ".glb" and (raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw))):
-            raise ValueError("Approved GLB header invalid: " + relative)
-        if source.suffix == ".png" and raw[:8] != bytes.fromhex("89504e470d0a1a0a"):
-            raise ValueError("Approved PNG invalid: " + relative)
-        if source.suffix == ".jpg" and raw[:3] != bytes.fromhex("ffd8ff"):
-            raise ValueError("Approved JPEG invalid: " + relative)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(raw)
-        if target.read_bytes() != raw:
-            raise ValueError("Published asset differs from source: " + relative)
-        print("Published verified cabinet runtime asset:", relative, len(raw), hashlib.sha256(raw).hexdigest())
+        if blob != blob_sha:
+            raise ValueError("Chess V3 asset mismatch: " + name)
+        if name.endswith(".jpg") and not raw.startswith(bytes.fromhex("ffd8ff")):
+            raise ValueError("Chess V3 invalid JPEG: " + name)
+        (chess_dest / name).write_bytes(raw)
+    if hashlib.sha256(b"".join((chess_dest / path.name).read_bytes() for path in chess_parts)).hexdigest() != chess_sha256:
+        raise ValueError("Published Chess V3 parts checksum mismatch")
+    print("Published verified Chess V3: 100 books, 12 decor objects, 3 finishes; SHA-256", chess_sha256)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
