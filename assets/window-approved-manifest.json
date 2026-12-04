@@ -1,0 +1,90 @@
+{
+  "blinds": {
+    "decoo": {
+      "name": "DECOO · Клён",
+      "sku": "858 · V5",
+      "url": "https://xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen",
+      "photo": "assets/decoo-858/original.webp",
+      "swatch": "#ad8651",
+      "tone": null,
+      "file": "assets/window-v5/decoo-858.glb",
+      "bytes": 2366952,
+      "sha256": "2036dff808ba6684336a05d6209cd4e05b6195aa3beb897b15c3fb60505f6d93"
+    },
+    "walnut": {
+      "name": "DECOO · Орех",
+      "sku": "861 · V5",
+      "url": "https://xn--d1am1a1b.xn--p1ai/products/861-derevyannye-zhalyuzi-s-tesmoy-50-mm-oreh",
+      "photo": null,
+      "swatch": "#5b4435",
+      "tone": null,
+      "file": "assets/window-v5/decoo-861.glb",
+      "bytes": 2765312,
+      "sha256": "80e241acaa61f928cb35f576e3537d7cd76f8608dd4fd5acecab3a5f5bcda281"
+    },
+    "natural": {
+      "name": "DECOO · Натуральные",
+      "sku": "860 · V5",
+      "url": "https://xn--d1am1a1b.xn--p1ai/products/860-derevyannye-zhalyuzi-s-tesmoy-50-mm-naturalnyy",
+      "photo": null,
+      "swatch": "#ac9469",
+      "tone": null,
+      "file": "assets/window-v5/decoo-860.glb",
+      "bytes": 2583184,
+      "sha256": "a321fd78f83fb64fa03076da9b030b7ff20765cdf6237a5c041fc41275fae1a9"
+    },
+    "black": {
+      "name": "DECOO · Чёрные",
+      "sku": "865 · V5",
+      "url": "https://xn--d1am1a1b.xn--p1ai/products/865-derevyannye-zhalyuzi-s-tesmoy-50-mm-chernyy",
+      "photo": null,
+      "swatch": "#252525",
+      "tone": null,
+      "file": "assets/window-v5/decoo-865.glb",
+      "bytes": 2544728,
+      "sha256": "2849f7e44489dd629d9e1fa1fa64c5887abfe81f4a75cb8b3aadae0d79ccaaa6"
+    },
+    "bleached": {
+      "name": "DECOO · Отбеленные",
+      "sku": "862 · V5",
+      "url": "https://xn--d1am1a1b.xn--p1ai/products/862-derevyannye-zhalyuzi-s-tesmoy-50-mm-otbelennyy",
+      "photo": null,
+      "swatch": "#a99b7a",
+      "tone": null,
+      "file": "assets/window-v5/decoo-862.glb",
+      "bytes": 2488828,
+      "sha256": "cf893707714aa84e94535cf0f1ba09ccc9e30d0559912d6f6cc159a60a456c87"
+    }
+  },
+  "curtains": {
+    "light": {
+      "name": "Светлый лён",
+      "url": "https://lnyanoye.ru/product/shtory-iz-lna-naturalnogo-czveta/",
+      "swatch": "#bdb6a8",
+      "bytes": 11691800,
+      "sha256": "3fc7f63c83df03216e9384cfdcc4c1dade693d46c1cf1e5e08f53f6d2c9e8b7f",
+      "files": [
+        "assets/linen-v7/light.part0",
+        "assets/linen-v7/light.part1",
+        "assets/linen-v7/light.part2",
+        "assets/linen-v7/light.part3",
+        "assets/linen-v7/light.part4"
+      ]
+    },
+    "olive": {
+      "name": "Оливковый лён",
+      "url": "https://lnyanoye.ru/product/100-lnyanye-shtory-olivkovye-na-lyuversah-250h250sm-2/",
+      "swatch": "#707863",
+      "bytes": 11399056,
+      "sha256": "00b052042138c658e6638f93e4dcba46e24a993807148521b5faff4c7ed901f7",
+      "files": [
+        "assets/linen-v7/olive.part0",
+        "assets/linen-v7/olive.part1",
+        "assets/linen-v7/olive.part2",
+        "assets/linen-v7/olive.part3",
+        "assets/linen-v7/olive.part4"
+      ]
+    }
+  },
+  "notes": "Original approved GLBs. Curtain parts concatenate in numerical order; SHA-256 verified before import."
+}
