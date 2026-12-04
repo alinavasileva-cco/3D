@@ -67,11 +67,14 @@
     }
   ],
   "placement": {
-    "type": "tabletop_and_library_countertop_only",
-    "floor_allowed": false,
+    "type": "free_surface_with_floor_fallback",
+    "floor_allowed": true,
+    "auto_promote_to_available_surface": true,
+    "auto_enable_furniture": false,
     "support_width_m": 0.149,
     "support_depth_m": 0.329,
-    "library_surface": "V4 Top"
+    "all_shelf_levels": true,
+    "manual_drag": true
   },
   "model": {
     "status": "reconstruction_v1_visual_fidelity_not_final",
