@@ -568,6 +568,24 @@ def build() -> None:
             if hashlib.sha256(raw).hexdigest() != expected: raise ValueError("LOFT NEW checksum: " + name)
             (loft_dest / name).write_bytes(raw)
     print("Published LOFT NEW V4: two exact furnished GLBs, 36 official configurations")
+    # Nine selected rugs: publish exact verified Blender exports and seller thumbnails.
+    design_rugs = {"geometry":[827384,"7d8132a4d81078b36bffb9947e81cccedf9ca917d765d325f687beef820edfeb"],"forest":[816676,"e78703037b938e97f8abbf83b6decc0480bcd1572c7aa729b37daed82807659f"],"double":[827552,"83a0f8a7c4e837cfec3e1746889ada4aba2bdb272703ba066a12e2b294535e07"],"indian":[827832,"a1924acbd6084a3634fa10619a4e94b030b0dc29449e72b87c32451548bb9315"],"phone":[778756,"875639c6bbddee48dd13fbf49604281ff5fda7ce9c56768e953c8975e417a361"],"sea":[749508,"c25f510468fc64aa8feb8e8cfce342228bc9f156e0b5cbbee4231ae7e79de602"],"aq71":[1142128,"23b51779185d37c79d8baba0d1f97261b30c342c85045224e6e16c1037261c6a"],"twin":[641580,"0761cd75ea123ebccb06c26df41aa69a1cb8a2987b48062daca049658ede1"],"lebowski":[720304,"9d705e607162b758082b05791643808960173efbeb6854e57824054af956085f"]}
+    for rug_id, (expected_size, expected_hash) in design_rugs.items():
+        relative = Path("assets") / "rugs-2026-12-04" / rug_id
+        source = ROOT / relative
+        target = OUT / relative
+        raw = (source / "model.glb").read_bytes()
+        if len(raw) != expected_size or hashlib.sha256(raw).hexdigest() != expected_hash:
+            raise ValueError("Selected rug GLB checksum mismatch: " + rug_id)
+        if raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw)):
+            raise ValueError("Selected rug GLB header invalid: " + rug_id)
+        photo = (source / "original.jpg").read_bytes()
+        if not photo.startswith(bytes.fromhex("ffd8ff")):
+            raise ValueError("Selected rug original JPEG invalid: " + rug_id)
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "model.glb").write_bytes(raw)
+        (target / "original.jpg").write_bytes(photo)
+        print("Published selected rug: " + rug_id + " SHA256 " + expected_hash)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
