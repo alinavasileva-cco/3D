@@ -173,6 +173,24 @@ def build() -> None:
             raise ValueError(f"Library EUREKA texture checksum mismatch: {name}")
         (lib_dest.parent / name).write_bytes(raw)
     print(f"Published library V6: {len(library):,} bytes; SHA256 {LIBRARY_SHA256}")
+    # The approved living collection is required by the V6 runtime import.
+    decor_module = LIBRARY_FILE.parent / "living-collection.js"
+    decor_raw = decor_module.read_bytes()
+    decor_blob = hashlib.sha1(f"blob {len(decor_raw)}".encode("ascii") + bytes([0]) + decor_raw).hexdigest()
+    if decor_blob != "110cb45ce65527200460c68c672e70fb8d43a457":
+        raise ValueError("Approved Living Collection module differs from accepted review")
+    (lib_dest.parent / decor_module.name).write_bytes(decor_raw)
+    if (lib_dest.parent / decor_module.name).read_bytes() != decor_raw:
+        raise ValueError("Living Collection publishing verification failed")
+    for preview_name in ("library-v6.jpg", "stologram.jpg"):
+        preview_source = ROOT / "assets" / "catalog-previews" / preview_name
+        preview_dest = OUT / preview_source.relative_to(ROOT)
+        preview_dest.parent.mkdir(parents=True, exist_ok=True)
+        if preview_source.read_bytes()[:3] != bytes.fromhex("ffd8ff"):
+            raise ValueError("Catalog preview invalid: " + preview_name)
+        shutil.copyfile(preview_source, preview_dest)
+    print("Published verified V6 Living Collection and existing catalog preview JPEGs")
+
 
     # A1 HOME WorkSpace V4: publish only exact approved empty geometry.
     import gzip
