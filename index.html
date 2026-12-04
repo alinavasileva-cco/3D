@@ -4086,6 +4086,7 @@ let rugFiles=['rug-matmi.part01.bin','rug-matmi.part02.bin','rug-matmi.part03.bi
 let rugInit={x:1.75,z:2.30,a:0},rugStorage='cabinet1_matmi148107_v1';
 const rugRay=new THREE.Raycaster(),rugMouse=new THREE.Vector2(),rugPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),rugPoint=new THREE.Vector3();
 let rug=null,dragRug=null,rugFloorY=0,rugLoadVersion=0,rugKind='sanderson',rugHalfWidth=.7,rugHalfDepth=1,rugEnabled=true;
+let rug2API=null;
 function rugMessage(s){document.getElementById('rugMessage').textContent=s}
 function rugFits(x,z,a){
  if(!roomFootprintFits(x,z,a,rugHalfWidth,rugHalfDepth))return false;
@@ -4284,12 +4285,12 @@ function openCatalogSettings(btn){
  shell.scrollTop=0;document.getElementById('catalogSettingsClose').focus({preventScroll:true});
 }
 function syncUnifiedRugChecks(){
- for(const box of document.querySelectorAll('[data-rug-check]'))box.checked=rugEnabled&&rugKind===box.dataset.rugCheck;
+ for(const box of document.querySelectorAll('[data-rug-check]'))box.checked=(rugEnabled&&rugKind===box.dataset.rugCheck)||!!rug2API?.has(box.dataset.rugCheck);
 }
 document.getElementById('catalogSettingsClose').addEventListener('click',closeCatalogSettings);
 document.querySelectorAll('.catalog-settings-toggle').forEach(b=>b.addEventListener('click',()=>openCatalogSettings(b)));
 document.querySelectorAll('[data-rug-check]').forEach(box=>box.addEventListener('change',()=>{
- const id=box.dataset.rugCheck;if(box.checked){if(rugKind!==id)selectRug(id);if(!rugEnabled)setRugEnabled(true);}else if(rugKind===id)setRugEnabled(false);
+ const id=box.dataset.rugCheck;if(box.checked){if(!(rugEnabled&&rugKind===id)&&!rug2API?.has(id)){if(rug2API)rug2API.add(id);else {if(rugKind!==id)selectRug(id);setRugEnabled(true)}}}else {if(rug2API?.has(id))rug2API.setEnabled(false);if(rugEnabled&&rugKind===id)setRugEnabled(false);}
  syncUnifiedRugChecks();
 }));
 
@@ -4335,6 +4336,7 @@ function enrichCatalogCart(items){
 var coffeeAPI,posterAPI,bonrowAPI,mushroomAPI,pipeAPI,storyzTVAPI;
 function cartItemsSelected(){
  const chosen=rugEnabled?[{id:'rug-'+rugKind,qty:1,category:'Ковёр',...rugVariants[rugKind]}]:[];
+ chosen.push(...(rug2API?.items()||[]));
  if(tableEnabled)chosen.push({id:'table-01-v4',qty:1,category:'Стол',title:'Главный стол · V4',sku:'Оригинальная 3D-модель V4',amount:null,photo:'table-v8/reference.jpg',url:'table-01-v4.html'});
  if(stologramEnabled)chosen.push({id:'stologram-custom-v1',qty:1,category:'Стол',title:'Stologram '+stologramSize+' мм · '+stologramFinishes[stologramFinish].label,sku:stologramSize+' × 700 × 40 мм',amount:null,url:'https://stologram.ru/smart_table'});
  if(workspaceReady)chosen.push({id:'workspace-v4',qty:1,category:'Надстройка',title:'A1 HOME WorkSpace · '+workspaceWidth+' мм',sku:'V4 · без аксессуаров',amount:null,photo:'assets/workspace-v4/preview.jpg',url:'https://a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm'});
@@ -4388,7 +4390,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):(['stologram-custom-v1','library-v6','decoo-858-v4'].includes(item.id)?'По расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id.startsWith('storyz-tv-')?storyzTVAPI?.setEnabled(item.id,false):item.id==='pipe-2152838'?pipeAPI?.setEnabled(false):item.id.startsWith('poster-')?posterAPI?.setEnabled(item.id,false):item.id==='bubble-mart-40'?setBubbleSlot(0,false):item.id==='bubble-mart-40-2'?setBubbleSlot(1,false):Object.hasOwn(extraChairSlots,item.id)?extraChairSet(item.id,false):item.id==='mushroom-010088'?mushroomAPI?.setEnabled(false):item.id==='smeg-ecf02'?coffeeAPI?.setEnabled(false):item.id==='workspace-v4'?workspaceSetEnabled(false):item.id==='laohao-6244280677'?setLaohaoEnabled(false):item.id==='loft-new-v4'?setLoftNewEnabled(false):item.id==='jay157-filled-v2'?setJay157Enabled(false):item.id==='hex-rack-6268717879'?setHexRackEnabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='preppy-v9'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='ferris-v2'?setFerrisEnabled(false):item.id==='spin-v6'?setSpinEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):item.id==='linen-v7'?setLinenV7Enabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>item.id.startsWith('rug2-')?rug2API?.setEnabled(false):item.id.startsWith('storyz-tv-')?storyzTVAPI?.setEnabled(item.id,false):item.id==='pipe-2152838'?pipeAPI?.setEnabled(false):item.id.startsWith('poster-')?posterAPI?.setEnabled(item.id,false):item.id==='bubble-mart-40'?setBubbleSlot(0,false):item.id==='bubble-mart-40-2'?setBubbleSlot(1,false):Object.hasOwn(extraChairSlots,item.id)?extraChairSet(item.id,false):item.id==='mushroom-010088'?mushroomAPI?.setEnabled(false):item.id==='smeg-ecf02'?coffeeAPI?.setEnabled(false):item.id==='workspace-v4'?workspaceSetEnabled(false):item.id==='laohao-6244280677'?setLaohaoEnabled(false):item.id==='loft-new-v4'?setLoftNewEnabled(false):item.id==='jay157-filled-v2'?setJay157Enabled(false):item.id==='hex-rack-6268717879'?setHexRackEnabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='preppy-v9'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='ferris-v2'?setFerrisEnabled(false):item.id==='spin-v6'?setSpinEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):item.id==='linen-v7'?setLinenV7Enabled(false):setRugEnabled(false));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;document.getElementById('clearCartQuick').disabled=count===0;
@@ -4405,7 +4407,7 @@ document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
 document.getElementById('clearCartQuick').addEventListener('click',()=>document.getElementById('clearCart').click());
- document.getElementById('clearCart').addEventListener('click',()=>{if(!window.confirm('Убрать все товары из корзины и кабинета и начать заново?'))return;storyzTVAPI?.clear();pipeAPI?.setEnabled(false);posterAPI?.clear();mushroomAPI?.setEnabled(false);bonrowAPI?.setEnabled(false);clearBubble();coffeeAPI?.setEnabled(false);for(const q of Object.values(extraChairSlots))extraChairSet(q.id,false);workspaceSetEnabled(false);setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setRainEnabled(false);setSpinEnabled(false);setFerrisEnabled(false);setBlindEnabled(false);setLinenV7Enabled(false);setLibraryEnabled(false);setHexRackEnabled(false);setLaohaoEnabled(false)});
+ document.getElementById('clearCart').addEventListener('click',()=>{if(!window.confirm('Убрать все товары из корзины и кабинета и начать заново?'))return;storyzTVAPI?.clear();pipeAPI?.setEnabled(false);posterAPI?.clear();mushroomAPI?.setEnabled(false);bonrowAPI?.setEnabled(false);clearBubble();coffeeAPI?.setEnabled(false);for(const q of Object.values(extraChairSlots))extraChairSet(q.id,false);workspaceSetEnabled(false);rug2API?.setEnabled(false);setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setRainEnabled(false);setSpinEnabled(false);setFerrisEnabled(false);setBlindEnabled(false);setLinenV7Enabled(false);setLibraryEnabled(false);setHexRackEnabled(false);setLaohaoEnabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
 for(const tab of document.querySelectorAll('[data-catalog-tab]')){
@@ -4490,6 +4492,7 @@ loadRoom().then(gltf=>{
  scene.add(room);try{pipeAPI?.roomReady();}catch(e){console.error('PIPE wall initialization:',e);}try{posterAPI?.roomReady();}catch(e){console.error('Posters initialization:',e);}createCeiling();refreshRoomPalette();setView((libraryParams.get('library')==='1')?'window':'entrance',true);
  if(workspaceParams.get('workspace')==='1'||libraryParams.get('library')==='1'||deskParams.get('desk')==='stologram')document.getElementById('tabFurniture').click();
  if(rugEnabled)void loadRug();
+ void rug2API?.roomReady();
  if(workspaceEnabled){stologramEnabled=true;syncStologramButtons();}
  if(tableEnabled)void loadTable();
  if(stologramEnabled)void Promise.resolve(tableLoading).then(()=>{if(stologramEnabled)void loadStologram();});
@@ -4559,7 +4562,7 @@ function hitObjectShop(clientX,clientY){
  const candidates=[
   ['pipe-2152838',pipeAPI?.group()],['mushroom-010088',mushroomAPI?.group()],['bonrow-844227',bonrowAPI?.group()],['bubble-mart-40',bubble],['bubble-mart-40-2',bubble2],['smeg-ecf02',coffeeAPI?.group()],['table-01-v4',table],['stologram-custom-v1',stologram],['preppy-v9',preppy],['oskar-v1',oskar],
   ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],['rain-116',rain],['spin-v6',spin],['ferris-v2',ferris],['library-v6',library],['loft-new-v4',loftNew],['jay157-filled-v2',jay157],['hex-rack-6268717879',hexRack],['laohao-6244280677',laohao],['decoo-858-v4',blind],
-  ['rug-'+rugKind,rug],...Object.values(extraChairSlots).map(q=>[q.id,q.group]),...(posterAPI?.groups()||[]),...(storyzTVAPI?.groups()||[])
+  ['rug-'+rugKind,rug],...(rug2API?.groups()||[]),...Object.values(extraChairSlots).map(q=>[q.id,q.group]),...(posterAPI?.groups()||[]),...(storyzTVAPI?.groups()||[])
  ];
  let nearest=null;
  for(const [id,group] of candidates){
@@ -4577,6 +4580,7 @@ function objectRotation(id){
  if(id==='bubble-mart-40'||id==='bubble-mart-40-2')return d=>rotateBubble(d,id.endsWith('-2')?1:0);
  if(id==='smeg-ecf02')return coffeeAPI?.rotate;
  if(Object.hasOwn(extraChairSlots,id))return d=>extraChairRotate(extraChairSlots[id],d);
+ if(id?.startsWith('rug2-'))return rug2API?.rotate;
  if(id?.startsWith('rug-'))return rotateRugBy;
  if(id==='laohao-6244280677')return rotateLaohao;
  if(id==='loft-new-v4')return rotateLoftNew;
@@ -4603,7 +4607,7 @@ function showObjectShop(result,x,y){
  objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
 }
 function anyFurnitureDragging(){
- return Boolean(storyzTVAPI?.dragging()||pipeAPI?.dragging()||mushroomAPI?.dragging()||bonrowAPI?.dragging()||posterAPI?.dragging()||bubbleDragging||coffeeAPI?.dragging()||stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||rainDragging||spinDragging||ferrisDragging||extraChairDragging||loftNewDragging||hexRackDragging||laohaoDragging||dragRug);
+ return Boolean(storyzTVAPI?.dragging()||pipeAPI?.dragging()||mushroomAPI?.dragging()||bonrowAPI?.dragging()||posterAPI?.dragging()||bubbleDragging||coffeeAPI?.dragging()||stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||rainDragging||spinDragging||ferrisDragging||extraChairDragging||loftNewDragging||hexRackDragging||laohaoDragging||dragRug||rug2API?.dragging());
 }
 document.getElementById('objectShopRotate').addEventListener('click',e=>{
  const btn=e.target.closest('[data-rotate]');if(!btn)return;
@@ -5499,6 +5503,7 @@ function refreshUnifiedCatalog(){
  if(cabinetColorOpen&&(!cabinetColorOpen.trigger.getClientRects().length||cabinetColorOpen.select.disabled))cabinetColorClose();
  for(const b of document.querySelectorAll('[data-inline-rug-rotate]'))b.disabled=!rugEnabled||rugKind!==b.dataset.inlineRugRotate||!rug?.visible;
  for(const card of root.querySelectorAll('.inline-product'))card._catalogSelected?.();
+ rug2API?.sync();
 }
 
 function setupUnifiedCatalog(){
@@ -5873,5 +5878,106 @@ function createStoryzTV(){
 try{storyzTVAPI=createStoryzTV();if(room)void storyzTVAPI.roomReady();}catch(e){console.error('STORYZ TV initialization:',e);}
 
 try{setupUnifiedCatalog();}catch(e){console.error('Direct catalog initialization:',e);}
+
+/* Two independent rug instances; never resize original models. */
+function createRug2API(){
+ const key='cabinet1_rug_slot2_v1';
+ let q={kind:null,enabled:false,group:null,epoch:0,x:null,z:null,a:0},drag=null,notice='';
+ try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&rugVariants[saved.kind]){q.kind=saved.kind;q.enabled=!!saved.enabled;q.x=Number.isFinite(saved.x)?saved.x:null;q.z=Number.isFinite(saved.z)?saved.z:null;q.a=Number.isFinite(saved.a)?saved.a:0}}catch(e){}
+ const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();
+ const count=()=>Number(rugEnabled)+Number(q.enabled);
+ const has=id=>q.enabled&&q.kind===id;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify({kind:q.kind,enabled:q.enabled,x:q.x,z:q.z,a:q.a}))}catch(e){}};
+ function sync(){
+  for(const card of document.querySelectorAll('[data-rug-card]')){
+   const id=card.dataset.rugCard,n=Number(rugEnabled&&rugKind===id)+Number(has(id));
+   const row=card.querySelector('.rug-quantity-row');if(!row)continue;
+   row.querySelector('[data-rug-minus]').disabled=n===0;
+   row.querySelector('[data-rug-plus]').disabled=count()>=2;
+   row.querySelector('[data-rug-qty]').textContent=n+' шт.';
+   row.querySelector('[data-rug-2-controls]').hidden=!has(id);
+   for(const b of row.querySelectorAll('[data-rug2-turn],[data-rug2-reset]'))b.disabled=!q.group;
+   card.classList.toggle('rug-in-room',n>0);
+  }
+  const msg=document.getElementById('rugMultiStatus');if(msg)msg.textContent='Ковры в кабинете: '+count()+' / 2'+(notice?' · '+notice:'');
+ }
+ function notify(msg){notice=msg;sync();}
+ function changed(){save();syncUnifiedRugChecks();renderCart();sync();}
+ function release(g){if(!g)return;scene.remove(g);g.traverse(o=>{if(!o.isMesh)return;o.geometry?.dispose();for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}})}
+ function endDrag(e){if(!drag)return;if(e&&drag.id!==e.pointerId)return;try{canvas.releasePointerCapture(drag.id)}catch(err){}drag=null;controls.enabled=true;canvas.style.cursor='';save()}
+ function setEnabled(v){if(v)return;if(!q.enabled)return;q.epoch++;endDrag();release(q.group);q.group=null;q.enabled=false;notice='';changed()}
+ function fits(x,z,a){const d=rugVariants[q.kind];return !!d&&roomFootprintFits(x,z,a,d.w/2,d.d/2)}
+ function best(a0=0){
+  const d=rugVariants[q.kind];let best=null;
+  for(const a of [a0,a0+Math.PI/2])for(let x=.025;x<=3.365;x+=.05)for(let z=.025;z<=4.685;z+=.05){
+   if(!fits(x,z,a))continue;
+   const overlap=rug?.visible&&desksOverlap({x,z,a,w:d.w/2,d:d.d/2},{x:rug.position.x,z:rug.position.z,a:rug.rotation.y,w:rugHalfWidth,d:rugHalfDepth});
+   const score=(overlap?1000:0)+Math.hypot(x-1.8,z-3.1)+(a===a0?0:.1);
+   if(!best||score<best.score)best={x,z,a,score};
+  }
+  return best;
+ }
+ function place(x,z,a,persist=true){
+  if(!q.group||!fits(x,z,a))return false;
+  const hit=new THREE.Raycaster(new THREE.Vector3(x,6,z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true)[0];
+  q.x=x;q.z=z;q.a=a;q.group.position.set(x,(hit?.point.y||0)+.004,z);q.group.rotation.y=a;
+  if(persist)save();return true;
+ }
+ function rotate(deg){if(!q.group)return;const a=q.a+THREE.MathUtils.degToRad(deg);
+  if(place(q.x,q.z,a))return;
+  for(let r=.05;r<=1.5;r+=.05)for(let i=0;i<32;i++)if(place(q.x+r*Math.cos(i*Math.PI/16),q.z+r*Math.sin(i*Math.PI/16),a))return;
+  notify('Нет места для поворота второго ковра.');
+ }
+ async function load(){
+  if(!q.enabled||!room||q.group)return;const epoch=++q.epoch,kind=q.kind,d=rugVariants[kind];
+  try{
+   const parts=await Promise.all(d.files.map(async f=>{const r=await fetch(f);if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}));
+   const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}
+   if(String.fromCharCode(...bytes.slice(0,4))!=='glTF')throw Error('Повреждён GLB');
+   const g=await loader.parseAsync(bytes.buffer,'');if(epoch!==q.epoch||!q.enabled){release(g.scene);return}
+   q.group=g.scene;q.group.name=d.title+' | rug 2';q.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of(Array.isArray(o.material)?o.material:[o.material]))if(m){m.side=THREE.DoubleSide;m.needsUpdate=true}}});
+   const p=q.x!==null&&q.z!==null&&fits(q.x,q.z,q.a)?{x:q.x,z:q.z,a:q.a}:best();
+   if(!p)throw Error('Размер ковра не помещается в комнате');
+   scene.add(q.group);place(p.x,p.z,p.a);notice='';changed();
+  }catch(e){if(epoch!==q.epoch)return;release(q.group);q.group=null;q.enabled=false;notice='Второй ковёр не установлен: '+e.message;changed();console.error(e)}
+ }
+ function add(id){
+  if(!rugVariants[id]||count()>=2){notify('Не более двух ковров.');return}
+  if(!rugEnabled){if(rugKind!==id)selectRug(id);setRugEnabled(true);return}
+  q.kind=id;q.enabled=true;q.x=null;q.z=null;q.a=0;notice='Загрузка второго ковра…';changed();if(room)void load();
+ }
+ function remove(id){if(has(id))setEnabled(false);else if(rugEnabled&&rugKind===id)setRugEnabled(false)}
+ function pointer(e){const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(mouse,camera)}
+ document.addEventListener('pointerdown',e=>{
+  if(e.target!==canvas||e.button!==0||!q.group?.visible||anyFurnitureDragging())return;
+  if(hitObjectShop(e.clientX,e.clientY)?.id!=='rug2-'+q.kind)return;
+  pointer(e);plane.constant=-q.group.position.y;if(!ray.ray.intersectPlane(plane,point))return;
+  e.preventDefault();e.stopImmediatePropagation();hideObjectShop();controls.enabled=false;animation=null;
+  drag={id:e.pointerId,dx:q.x-point.x,dz:q.z-point.z};canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+ },true);
+ document.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pointer(e);if(ray.ray.intersectPlane(plane,point))dragToContact(q.group,fits,place,point.x+drag.dx,point.z+drag.dz,q.a)},true);
+ document.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId){e.stopImmediatePropagation();endDrag(e)}},true);
+ document.addEventListener('pointercancel',endDrag,true);
+ function install(){
+  const section=document.querySelector('[data-group="rugs"]');if(!section)return;
+  const msg=document.createElement('p');msg.id='rugMultiStatus';msg.setAttribute('role','status');msg.style.cssText='font-size:12px;margin:6px 0 12px;color:inherit';section.querySelector('h3')?.after(msg);
+  for(const card of section.querySelectorAll('[data-rug-card]')){
+   const id=card.dataset.rugCard, row=document.createElement('div');row.className='rug-quantity-row';row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0';
+   function button(label,attr,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute(attr,'');b.style.cssText='min-height:32px;min-width:32px;cursor:pointer';b.addEventListener('click',fn);return b}
+   const qty=document.createElement('span');qty.setAttribute('data-rug-qty','');qty.setAttribute('aria-live','polite');
+   const minus=button('−','data-rug-minus',()=>remove(id)),plus=button('+','data-rug-plus',()=>add(id));minus.setAttribute('aria-label','Убрать один ковёр');plus.setAttribute('aria-label','Добавить ковёр');
+   row.append(minus,qty,plus);
+   const second=document.createElement('div');second.setAttribute('data-rug-2-controls','');second.style.cssText='flex-basis:100%;font-size:12px';
+   const label=document.createElement('span');label.textContent='Второй экземпляр: ';second.append(label);
+   for(const d of [-90,-45,45,90])second.append(button((d>0?'+':'')+d+'°','data-rug2-turn',()=>rotate(d)));
+   second.append(button('Сброс','data-rug2-reset',()=>{const p=best();if(p)place(p.x,p.z,p.a)}));row.append(second);
+   (card.querySelector('.inline-card-inner')||card).append(row);
+  }
+  sync();
+ }
+ return {install,sync,notify,has,add,setEnabled,enabled:()=>q.enabled,dragging:()=>!!drag,rotate,roomReady:load,groups:()=>q.group?[['rug2-'+q.kind,q.group]]:[],items:()=>q.enabled?[{id:'rug2-'+q.kind,qty:1,category:'Ковёр',...rugVariants[q.kind]}]:[]};
+}
+
+try{rug2API=createRug2API();rug2API.install();syncUnifiedRugChecks();if(room)void rug2API.roomReady();renderCart();}catch(e){console.error('Rug slot initialization:',e);}
 function refreshPlacementBadges(){refreshUnifiedCatalog();}
 </script></body></html>
