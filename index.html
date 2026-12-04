@@ -457,9 +457,13 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <style>
 /* Direct product cards: a single responsive layout, no detached settings panel. */
 #catalogSettings{display:none!important}
-#furnitureCategory[data-active-group="all"]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;grid-auto-rows:1fr}
+#furnitureCategory[data-active-group="all"]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;grid-auto-rows:auto}
 #furnitureCategory .inline-product{display:flex!important;flex-direction:column;position:relative;min-width:0!important;width:100%;height:auto!important;min-height:var(--inline-card-height,0px);padding:8px!important;overflow:visible!important;margin:0!important;border-radius:9px!important;line-height:1.3}
 #furnitureCategory .inline-product>[hidden],#furnitureCategory .inline-product [hidden]{display:none!important}
+#furnitureCategory .inline-product:has(input:checked){border-color:#ffffff32;background:#ffffff09}
+#furnitureCategory .inline-product:has(.inline-primary input:checked),#furnitureCategory .inline-product:has(.inline-seat .inline-check input:checked){border-color:#b7e2c5;background:#294038}
+#furnitureCategory .inline-product .inline-card-inner{flex:0 0 auto}
+
 #furnitureCategory .inline-card-inner{display:flex;flex-direction:column;min-width:0;gap:5px;width:100%}
 #furnitureCategory .inline-product .table-mini{margin:0!important;min-width:0}
 #furnitureCategory .inline-product .table-mini img,#furnitureCategory .inline-product .table-mini-placeholder,#furnitureCategory .inline-product #blindSwatch{width:100%!important;height:108px!important;max-height:108px!important;object-fit:contain!important;background-color:#fff;border-radius:6px!important}
