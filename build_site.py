@@ -511,7 +511,7 @@ def build() -> None:
     build_pipe_v3(ROOT, OUT, pipe_html)
 
     # Publish exact cabinet dependencies, including poster thumbnails and Bubble Mart chunks.
-    for folder in ("postermarkt-v1", "bubble-mart-40"):
+    for folder in ("postermarkt-v1", "bubble-mart-40", "nature-approved", "club-v3"):
         source = ROOT / "assets" / folder
         if not source.is_dir():
             raise FileNotFoundError(source)
@@ -521,6 +521,13 @@ def build() -> None:
             if path.is_file() and path.suffix.lower() in (".js", ".glb", ".jpg", ".jpeg", ".webp", ".png", ".bin", ".json"):
                 shutil.copyfile(path, target / path.name)
         print("Published cabinet assets:", folder, len(list(target.iterdir())))
+    for color, expected in (("orange", "5177278ed19d01fef4f80065b6676be3d16e1e829e26d7235c49d1f826049f9b"), ("green", "f670c09370172302796e7c7a689bf618b533550175661aa8be1bd5594a09db7d")):
+        path = OUT / "assets" / "nature-approved" / (color + ".glb")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("Nature GLB hash mismatch: " + color)
+    for name in ("club.js", "geometry.json", "fabric.json"):
+        if not (OUT / "assets" / "club-v3" / name).is_file():
+            raise FileNotFoundError("Club V3: " + name)
     # Fail deployment instead of silently publishing broken catalog URLs.
     poster_script = OUT / "assets" / "postermarkt-v1" / "posters.js"
     poster_specs = json.loads(re.search(r"const specs=(\[.*?\]);", poster_script.read_text(encoding="utf-8")).group(1))
