@@ -718,6 +718,26 @@ def build() -> None:
         target.write_bytes(raw)
         print("Published approved curtain rod V5:", key, spec["sha256"])
     shutil.copyfile(ROOT / rod_manifest_path, OUT / rod_manifest_path)
+    # Oskar Studio Office V2: restore the verified Blender GLB from transfer chunks.
+    import gzip
+    office_dir = ROOT / "assets" / "oskar-studio-office-v2"
+    office_out = OUT / office_dir.relative_to(ROOT)
+    office_out.mkdir(parents=True, exist_ok=True)
+    office_zip = b"".join((office_dir / f"part{i:02d}.gzchunk").read_bytes() for i in range(10))
+    if len(office_zip) != 5603446 or hashlib.sha256(office_zip).hexdigest() != "f20fde0ae1b58f59d5c10fcb659c9be2e5c90cb8bd37c0da468c58f98be30064":
+        raise ValueError("Oskar V2 transfer checksum mismatch")
+    office = gzip.decompress(office_zip)
+    if len(office) != 9484096 or hashlib.sha256(office).hexdigest() != "82a2c9943485801a76294e7a8724d6ef9a92627720892a0e785d172015bf2f1b":
+        raise ValueError("Oskar V2 model checksum mismatch")
+    if office[:4] != b"glTF" or struct.unpack_from("<II", office, 4) != (2, len(office)):
+        raise ValueError("Oskar V2 invalid GLB header")
+    office_json_len, office_json_type = struct.unpack_from("<I4s", office, 12)
+    office_doc = json.loads(office[20:20+office_json_len])
+    if office_json_type != b"JSON" or len(office_doc.get("meshes", [])) != 446 or len(office_doc.get("images", [])) != 19 or not any(n.get("name") == "OSKAR_DECOR_ROOT" for n in office_doc.get("nodes", [])):
+        raise ValueError("Oskar V2 geometry or accessories mismatch")
+    (office_out / "office.glb").write_bytes(office)
+    shutil.copyfile(office_dir / "preview.html", office_out / "preview.html")
+    print("Published verified Oskar Studio Office V2: 446 meshes, 19 images, 9484096 bytes")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
