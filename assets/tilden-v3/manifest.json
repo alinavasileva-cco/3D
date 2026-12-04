@@ -1,0 +1,58 @@
+{
+  "name": "COSMO Tilden CB-0398A",
+  "status": "user-approved V3 reconstruction; not independently verified photorealism",
+  "dimensions_m": [
+    1.547,
+    0.301,
+    2.251
+  ],
+  "parts": [
+    {
+      "file": "part-0.bin",
+      "sha": "0391a38b6740aa2e787b76607d459453b83ca645",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-1.bin",
+      "sha": "470172343c28d4040b3670c7d700ed4095114f23",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-2.bin",
+      "sha": "f9a9362700170740c55c941468323eebeb9cf24e",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-3.bin",
+      "sha": "fea418878d11208cffebad548477af8f9e09fcc4",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-4.bin",
+      "sha": "59728ef4818306154ae0c60da91de726b3e10cfb",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-5.bin",
+      "sha": "304125aeb121de6a1ba59695aae804a8ca55eb1b",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-6.bin",
+      "sha": "703008e740c13fa9cae4ac2f991ab6d7c9cb5ccd",
+      "bytes": 1200000
+    },
+    {
+      "file": "part-7.bin",
+      "sha": "ecb1938b960b44b372b1cb975740006020bc8343",
+      "bytes": 910844
+    }
+  ],
+  "bytes": 9310844,
+  "sha256": "5a1af337d1e45ceb17364d05464993b9b4208e1c0b54600c5104d7f44e52cef8",
+  "source": "https://www.cosmorelax.ru/catalog/stellazhi/stellazh_cb_0398a_dveri_shpon_orekha_mdf_shpon_orekha_mdf_orekh_karkas_alyuminiy_chyernyy_/#421256",
+  "contents": {
+    "books": 58,
+    "magazines": 27
+  }
+}
