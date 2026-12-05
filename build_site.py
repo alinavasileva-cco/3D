@@ -783,6 +783,25 @@ def build() -> None:
     if hashlib.sha256(b"".join((tilden_out / name).read_bytes() for name in tilden_names)).hexdigest() != tilden_expected_hash:
         raise ValueError("Tilden V3 published GLB differs from source")
     print("Published verified COSMO Tilden V3: 8 GLB parts, original WEBP, manifest; SHA256", tilden_expected_hash)
+    # Assets used by the active catalog, including user-selectable finishes.
+    storyz_collection = Path("assets/storyz-tv-20261204")
+    collection_spec = json.loads((ROOT / storyz_collection / "manifest.json").read_text())
+    collection = storyz_collection / "collection.glb"
+    if hashlib.sha256((ROOT / collection).read_bytes()).hexdigest() != collection_spec["sha256"]:
+        raise ValueError("STORYZ collection checksum mismatch")
+    catalog_files = [
+        collection, storyz_collection / "manifest.json",
+        Path("assets/ferris-v2/preview.jpg"),
+        Path("assets/storyz-bs3/finishes-20261204.json"),
+        *(Path("assets/jay157-approved") / f"{fill}.json"
+          for fill in ("mixed", "botanical", "lego", "library")),
+    ]
+    for relative in catalog_files:
+        source, target = ROOT / relative, OUT / relative
+        if relative.suffix == ".json":
+            json.loads(source.read_text(encoding="utf-8"))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
