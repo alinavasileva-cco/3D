@@ -802,6 +802,9 @@ def build() -> None:
             json.loads(source.read_text(encoding="utf-8"))
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
+    previews = Path("assets/catalog-previews")
+    shutil.copyfile(ROOT / previews / "catalog.js", OUT / previews / "catalog.js")
+    shutil.copytree(ROOT / previews / "web", OUT / previews / "web")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
