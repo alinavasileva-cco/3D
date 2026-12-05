@@ -77,13 +77,13 @@ def run(package, render=True):
     sc.cycles.use_denoising=True;sc.cycles.max_bounces=12;sc.cycles.diffuse_bounces=6;sc.cycles.glossy_bounces=6;sc.cycles.transmission_bounces=8;sc.cycles.transparent_max_bounces=16
     sc.render.resolution_x,sc.render.resolution_y={"test":(960,720),"hd":(1920,1440),"4k":(3840,2880)}[mode]
     sc.render.resolution_percentage=100;sc.render.image_settings.file_format="PNG";sc.render.image_settings.color_mode="RGB";sc.render.image_settings.color_depth="8";sc.render.image_settings.compression=15
-    sc.view_settings.view_transform="AgX";sc.view_settings.exposure=.15
+    sc.view_settings.view_transform="AgX";sc.view_settings.exposure=-.45
     world=bpy.data.worlds.new("Cabinet daylight");sc.world=world;world.use_nodes=True
     nodes=world.node_tree.nodes;links=world.node_tree.links;nodes.clear()
-    output=nodes.new("ShaderNodeOutputWorld");ambient=nodes.new("ShaderNodeBackground");ambient.inputs["Color"].default_value=(.68,.78,1,1);ambient.inputs["Strength"].default_value=.18
+    output=nodes.new("ShaderNodeOutputWorld");ambient=nodes.new("ShaderNodeBackground");ambient.inputs["Color"].default_value=(.68,.78,1,1);ambient.inputs["Strength"].default_value=.10
     env=nodes.new("ShaderNodeTexEnvironment");env.image=bpy.data.images.load(str(out/"forest_background.png"),check_existing=True)
     bg=nodes.new("ShaderNodeBackground");bg.inputs["Strength"].default_value=.65;links.new(env.outputs[0],bg.inputs["Color"])
-    lp=nodes.new("ShaderNodeLightPath");mix=nodes.new("ShaderNodeMixShader");links.new(lp.outputs["Is Camera Ray"],mix.inputs[0]);links.new(ambient.outputs[0],mix.inputs[1]);links.new(bg.outputs[0],mix.inputs[2]);links.new(mix.outputs[0],output.inputs[0])
+    lp=nodes.new("ShaderNodeLightPath");mix=nodes.new("ShaderNodeMixShader");visible=nodes.new("ShaderNodeMath");visible.operation="MAXIMUM";links.new(lp.outputs["Is Camera Ray"],visible.inputs[0]);links.new(lp.outputs["Is Transmission Ray"],visible.inputs[1]);links.new(visible.outputs[0],mix.inputs[0]);links.new(ambient.outputs[0],mix.inputs[1]);links.new(bg.outputs[0],mix.inputs[2]);links.new(mix.outputs[0],output.inputs[0])
     def area(name,loc,target,power,sx,sy,color):
         d=bpy.data.lights.new(name,"AREA");d.energy=power;d.shape="RECTANGLE";d.size=sx;d.size_y=sy;d.color=color
         o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
@@ -92,8 +92,8 @@ def run(package, render=True):
     if light["mode"]=="evening":
         ambient.inputs["Strength"].default_value=.035;bg.inputs["Strength"].default_value=.08
     else:
-        area("Daylight through existing north window",(1.585,-.26,1.52),(1.585,-3,1.10),410 if light["mode"]=="day" else 260,1.53,1.97,(1,.94,.87) if light["mode"]=="day" else (.87,.94,1))
-        area("Existing window sky spill",(1.585,-.16,2.25),(1.585,-2.5,1.7),75,1.55,.55,(.8,.9,1))
+        area("Daylight through existing north window",(1.585,-.26,1.52),(1.585,-3,1.10),220 if light["mode"]=="day" else 150,1.53,1.97,(1,.94,.87) if light["mode"]=="day" else (.87,.94,1))
+        area("Existing window sky spill",(1.585,-.16,2.25),(1.585,-2.5,1.7),38,1.55,.55,(.8,.9,1))
     # Preserve the selected on/off state of actual point/spot fixtures.
     for i,l in enumerate(light["source"]):
         if not l.get("visible") or l["type"] not in ("PointLight","SpotLight") or l["intensity"]<=0:continue
