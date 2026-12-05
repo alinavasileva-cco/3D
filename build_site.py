@@ -738,6 +738,19 @@ def build() -> None:
     (office_out / "office.glb").write_bytes(office)
     shutil.copyfile(office_dir / "preview.html", office_out / "preview.html")
     print("Published verified Oskar Studio Office V2: 446 meshes, 19 images, 9484096 bytes")
+    # Approved exact floor lamp GLBs and local product images.
+    lamp_src = ROOT / "assets" / "floor-lamps-20261205"
+    lamp_out = OUT / lamp_src.relative_to(ROOT)
+    lamp_out.mkdir(parents=True, exist_ok=True)
+    lamp_manifest = json.loads((lamp_src / "product.json").read_text(encoding="utf-8"))
+    for name, spec in lamp_manifest["files"].items():
+        raw = (lamp_src / name).read_bytes()
+        if len(raw) != spec["size"] or hashlib.sha256(raw).hexdigest() != spec["sha256"]:
+            raise ValueError("Floor lamp checksum mismatch: " + name)
+        if name.endswith(".glb") and (raw[:4] != b"glTF" or struct.unpack_from("<II", raw, 4) != (2, len(raw))):
+            raise ValueError("Invalid floor lamp GLB: " + name)
+        (lamp_out / name).write_bytes(raw)
+    shutil.copyfile(lamp_src / "product.json", lamp_out / "product.json")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 

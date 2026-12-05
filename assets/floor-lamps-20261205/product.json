@@ -1,0 +1,94 @@
+{
+  "products": [
+    {
+      "id": "floor-mushroom-413810",
+      "card": "floorMushroomCard",
+      "title": "Modern Mushroom",
+      "size": "Ø48 × 170 см",
+      "sku": "41.381-0",
+      "colors": [
+        {
+          "key": "black",
+          "label": "Чёрный",
+          "model": "mushroom.glb",
+          "photo": "mushroom.jpg",
+          "url": "https://loft-concept.ru/catalog/product/dizaynerskiy-chernyy-torsher-modern-mushroom-floor-lamp/"
+        }
+      ]
+    },
+    {
+      "id": "floor-treetops-414960",
+      "card": "floorTreetopsCard",
+      "title": "Treetops Memphis",
+      "size": "Г80 × В160 см",
+      "sku": "41.496-0",
+      "colors": [
+        {
+          "key": "multi",
+          "label": "Мультиколор",
+          "model": "treetops-v4.glb",
+          "photo": "treetops.jpg",
+          "url": "https://loft-concept.ru/catalog/product/dizaynerskiy-torsher-treetops-floor-lamp-memphis-group/"
+        }
+      ]
+    },
+    {
+      "id": "floor-soniah-415000",
+      "card": "floorSoniahCard",
+      "title": "Soniah Medium",
+      "size": "Ш40 × В120 см",
+      "sku": "41.500-0 / 41.501-0",
+      "colors": [
+        {
+          "key": "white",
+          "label": "Белый",
+          "model": "soniah-white.glb",
+          "photo": "soniah-white.jpg",
+          "url": "https://loft-concept.ru/catalog/product/dizaynerskiy-torsher-soniah-medium-floor-lamp-by-faina/"
+        },
+        {
+          "key": "black",
+          "label": "Чёрный",
+          "model": "soniah-black.glb",
+          "photo": "soniah-black.jpg",
+          "url": "https://loft-concept.ru/catalog/product/lampa-soniah-medium-floor-lamp-by-faina-black/"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "mushroom.glb": {
+      "size": 119860,
+      "sha256": "29a96ba59a1fea8b060251c4d91bf1592a9521f3efdb3ae425b6ff5fdfebe33b"
+    },
+    "mushroom.jpg": {
+      "size": 55337,
+      "sha256": "ba7f838422f7d8a821dcbaa249125b345e785dea716bf0f9a60a5b01423c08d9"
+    },
+    "treetops-v4.glb": {
+      "size": 461812,
+      "sha256": "0f9c246c0325c8a82651c7f27f0e9ab5e96e3daf16095e9019500a509d18c27f"
+    },
+    "treetops.jpg": {
+      "size": 71873,
+      "sha256": "968cc189c4e8e58fe5f2c8cb863e5188b1883e5664480d923a2a0f296e6e21a2"
+    },
+    "soniah-white.glb": {
+      "size": 1946856,
+      "sha256": "898f4e5d34593c39634377213670c9aeef50d247dd6fd45aaf2bd05c123a5c96"
+    },
+    "soniah-white.jpg": {
+      "size": 60787,
+      "sha256": "4e45bc7ce87b371ba1b269b2d1c2b29cf680cc603b61c41bb9209e1a63b789e8"
+    },
+    "soniah-black.glb": {
+      "size": 1946888,
+      "sha256": "352436566415da73c8fad12a786837a78765fd0d976176312a8a23d766b03dc5"
+    },
+    "soniah-black.jpg": {
+      "size": 184742,
+      "sha256": "967a226349ccb646964fdb405500196ca734c1d439a382c939abc3b47d367348"
+    }
+  },
+  "note": "Approved preview models; width of Treetops and depth of Soniah estimated. Treetops V4."
+}
