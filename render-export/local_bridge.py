@@ -38,16 +38,22 @@ def verify_package(p):
         if z.testzip() is not None:raise ValueError("Archive CRC mismatch")
         m=json.loads(z.read("scene_manifest.json"))
         if m["schema"]!="cabinet-cycles-v1" or m["options"]["quality"] not in ("test","hd","4k"):raise ValueError("Invalid manifest")
+        for e in m["parts"]+m["files"]:
+            if e["file"] not in names or e["file"]=="scene_manifest.json":raise ValueError("Invalid manifest entry")
         cams=json.loads(z.read("cameras.json"))
         if not 1<=len(cams)<=80:raise ValueError("Invalid camera count")
         return len(cams)
 def run_job(j):
     try:
         count=verify_package(j["dir"]/"scene.zip")
-        with LOCK:j["expected"]=count;j["state"]="rendering"
+        with LOCK:
+            if j["state"]=="cancelled":return
+            j["expected"]=count;j["state"]="rendering"
         with (j["dir"]/"blender.log").open("wb") as f:
             p=subprocess.Popen([str(BLENDER),"-b","--factory-startup","--python-exit-code","3","--python",str(IMPORTER),"--",str(j["dir"]/"scene.zip")],stdout=f,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
-            with LOCK:j["process"]=p
+            with LOCK:
+                j["process"]=p
+                if j["state"]=="cancelled":p.terminate()
             code=p.wait()
         with LOCK:
             status=job_status(j)
@@ -68,7 +74,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def reply(self,status,data,ctype="application/json"):
         if isinstance(data,dict):data=json.dumps(data,ensure_ascii=False).encode()
         elif isinstance(data,str):data=data.encode()
-        self.send_response(status);self.cors();self.send_header("Content-Type",ctype);self.send_header("Cache-Control","no-store");self.send_header("Content-Length",str(len(data)));self.end_headers()
+        self.send_response(status);self.cors();self.send_header("Content-Type",ctype);self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.send_header("X-Frame-Options","DENY");self.send_header("Referrer-Policy","no-referrer");self.send_header("Content-Length",str(len(data)));self.end_headers()
         try:self.wfile.write(data)
         except (BrokenPipeError,ConnectionResetError):pass
     def auth(self):
