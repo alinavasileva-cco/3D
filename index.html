@@ -236,6 +236,10 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #objectShopLink{display:block;padding:11px 10px;font:700 13px/1.2 Inter,Arial,sans-serif;border-radius:7px;background:#d5ebdc;color:#1a3a29;text-align:center;text-decoration:none}
 #objectShopLink:hover{background:#b9dbcb}
 #objectShopClose{position:absolute;right:12px;top:12px;border:none;border-radius:6px;width:30px;height:30px;font-size:23px;line-height:1;background:#ffffffeb;color:#243a2d;cursor:pointer}
+#objectShopRemove{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:8px 0 0;padding:10px 8px;min-height:40px;border:1px solid #d64545;border-radius:7px;background:#fff0f0;color:#a82020;font:700 13px/1.2 Inter,Arial,sans-serif;cursor:pointer;box-sizing:border-box}
+#objectShopRemove span{font-size:21px;line-height:1;font-weight:800;color:#c02626}
+#objectShopRemove:hover{background:#ffdddd;border-color:#b91c1c}
+#objectShopRemove:focus-visible{outline:2px solid #b91c1c;outline-offset:2px}
 @media(max-width:850px){
  #inspector{width:min(360px,calc(100vw - 20px));max-width:calc(100vw - 20px)}
  #furnitureCategory .table-mini img{height:152px!important}
@@ -954,6 +958,7 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
  <a id="objectShopLink" href="#" target="_blank" rel="noopener noreferrer">Перейти в магазин ↗</a>
  <div id="objectShopNoShop" hidden>Ссылка на магазин не подтверждена</div>
  <div id="objectShopRotate" hidden aria-label="Быстрый поворот"><button type="button" data-rotate="-90" aria-label="Повернуть влево на 90 градусов">↶90°</button><button type="button" data-rotate="-45" aria-label="Повернуть влево на 45 градусов">↶45°</button><button type="button" data-rotate="45" aria-label="Повернуть вправо на 45 градусов">↷45°</button><button type="button" data-rotate="90" aria-label="Повернуть вправо на 90 градусов">↷90°</button></div>
+ <button type="button" id="objectShopRemove" aria-label="Убрать выбранный предмет из кабинета" title="Убрать только этот экземпляр"><span aria-hidden="true">×</span> Убрать из кабинета</button>
 </aside>
 
 <script>
@@ -4604,6 +4609,9 @@ function cartItemsSelected(){
  const chessItem=chessAPI?.cartItem();if(chessItem)chosen.push(chessItem);const nessiItem=nessiAPI?.cartItem();if(nessiItem)chosen.push(nessiItem);
  return enrichCatalogCart(chosen);
 }
+function removeCabinetItem(id){
+  return floorLampsAPI?.has(id)?floorLampsAPI.remove(id):id==='chess-v3'?chessAPI?.setEnabled(false):id==='nessi-v2'?nessiAPI?.setEnabled(false):id==='tilden-v3'?tildenAPI?.setEnabled(false):id.startsWith('nature-')?natureAPI?.remove(id):id.startsWith('rug2-')?rug2API?.setEnabled(false):id.startsWith('storyz-tv-')?storyzTVAPI?.setEnabled(id,false):id==='pipe-2152838'?pipeAPI?.setEnabled(false):id.startsWith('poster-')?posterAPI?.setEnabled(id,false):id==='bubble-mart-40'?setBubbleSlot(0,false):id==='bubble-mart-40-2'?setBubbleSlot(1,false):Object.hasOwn(extraChairSlots,id)?extraChairSet(id,false):id==='mushroom-010088'?mushroomAPI?.setEnabled(false):id==='smeg-ecf02'?coffeeAPI?.setEnabled(false):id==='workspace-v4'?workspaceSetEnabled(false):id==='laohao-6244280677'?setLaohaoEnabled(false):id==='loft-new-v4'?setLoftNewEnabled(false):id==='jay157-filled-v2'?setJay157Enabled(false):id==='hex-rack-6268717879'?setHexRackEnabled(false):id==='library-v6'?setLibraryEnabled(false):id==='stologram-custom-v1'?setStologramEnabled(false):id==='table-01-v4'?setTableEnabled(false):id==='preppy-v9'?setPreppyEnabled(false):id==='oskar-v1'?setOskarEnabled(false):id==='neptun-v2'?setNeptunEnabled(false):id==='fillis-v4'?setFillisEnabled(false):id==='ferris-v2'?setFerrisEnabled(false):id==='spin-v6'?setSpinEnabled(false):id==='rain-116'?setRainEnabled(false):id==='storyz-bs3'?setStoryzEnabled(false):id==='smeg-fab5lor6-v15'?setSmegEnabled(false):id==='decoo-858-v4'?setBlindEnabled(false):id==='rod-v5'?setRodV5Enabled(false):id==='linen-v7'?setLinenV7Enabled(false):id==='rug-'+rugKind?setRugEnabled(false):undefined;
+}
 function renderCart(){
  invalidateLayout();
  const items=cartItemsSelected();
@@ -4627,7 +4635,7 @@ function renderCart(){
   const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):(['stologram-custom-v1','library-v6','decoo-858-v4'].includes(item.id)?'По расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
-  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>floorLampsAPI?.has(item.id)?floorLampsAPI.remove(item.id):item.id==='chess-v3'?chessAPI?.setEnabled(false):item.id==='nessi-v2'?nessiAPI?.setEnabled(false):item.id==='tilden-v3'?tildenAPI?.setEnabled(false):item.id.startsWith('nature-')?natureAPI?.remove(item.id):item.id.startsWith('rug2-')?rug2API?.setEnabled(false):item.id.startsWith('storyz-tv-')?storyzTVAPI?.setEnabled(item.id,false):item.id==='pipe-2152838'?pipeAPI?.setEnabled(false):item.id.startsWith('poster-')?posterAPI?.setEnabled(item.id,false):item.id==='bubble-mart-40'?setBubbleSlot(0,false):item.id==='bubble-mart-40-2'?setBubbleSlot(1,false):Object.hasOwn(extraChairSlots,item.id)?extraChairSet(item.id,false):item.id==='mushroom-010088'?mushroomAPI?.setEnabled(false):item.id==='smeg-ecf02'?coffeeAPI?.setEnabled(false):item.id==='workspace-v4'?workspaceSetEnabled(false):item.id==='laohao-6244280677'?setLaohaoEnabled(false):item.id==='loft-new-v4'?setLoftNewEnabled(false):item.id==='jay157-filled-v2'?setJay157Enabled(false):item.id==='hex-rack-6268717879'?setHexRackEnabled(false):item.id==='library-v6'?setLibraryEnabled(false):item.id==='stologram-custom-v1'?setStologramEnabled(false):item.id==='table-01-v4'?setTableEnabled(false):item.id==='preppy-v9'?setPreppyEnabled(false):item.id==='oskar-v1'?setOskarEnabled(false):item.id==='neptun-v2'?setNeptunEnabled(false):item.id==='fillis-v4'?setFillisEnabled(false):item.id==='ferris-v2'?setFerrisEnabled(false):item.id==='spin-v6'?setSpinEnabled(false):item.id==='rain-116'?setRainEnabled(false):item.id==='storyz-bs3'?setStoryzEnabled(false):item.id==='smeg-fab5lor6-v15'?setSmegEnabled(false):item.id==='decoo-858-v4'?setBlindEnabled(false):item.id==='rod-v5'?setRodV5Enabled(false):item.id==='linen-v7'?setLinenV7Enabled(false):setRugEnabled(false));body.appendChild(remove);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>removeCabinetItem(item.id));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;document.getElementById('clearCartQuick').disabled=count===0;
@@ -4813,7 +4821,7 @@ function hitObjectShop(clientX,clientY){
  const candidates=[
   ['workspace-v4',workspaceModels.get(workspaceWidth)],['chess-v3',chessAPI?.group()],['nessi-v2',nessiAPI?.group()],['tilden-v3',tildenAPI?.group()],['pipe-2152838',pipeAPI?.group()],['mushroom-010088',mushroomAPI?.group()],['bonrow-844227',bonrowAPI?.group()],...(floorLampsAPI?.groups()||[]),['bubble-mart-40',bubble],['bubble-mart-40-2',bubble2],['smeg-ecf02',coffeeAPI?.group()],['table-01-v4',table],['stologram-custom-v1',stologram],['preppy-v9',preppy],['oskar-v1',oskar],
   ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],['rain-116',rain],['spin-v6',spin],['ferris-v2',ferris],['library-v6',library],['loft-new-v4',loftNew],['jay157-filled-v2',jay157],['hex-rack-6268717879',hexRack],['laohao-6244280677',laohao],['decoo-858-v4',blind],
-  ['rug-'+rugKind,rug],...(rug2API?.groups()||[]),...Object.values(extraChairSlots).map(q=>[q.id,q.group]),...(posterAPI?.groups()||[]),...(storyzTVAPI?.groups()||[])
+  ['rug-'+rugKind,rug],...(rug2API?.groups()||[]),...Object.values(extraChairSlots).map(q=>[q.id,q.group]),...(posterAPI?.groups()||[]),...(storyzTVAPI?.groups()||[]),['rod-v5',rodV5Object],['linen-v7',linenV7Object],...(natureAPI?.groups()||[])
  ];
  let nearest=null;
  for(const [id,group] of candidates){
@@ -4887,6 +4895,13 @@ document.addEventListener('pointerup',e=>{
 },true);
 document.addEventListener('pointercancel',()=>{objectShopTouchStart=null;hideObjectShop();},true);
 document.getElementById('objectShopClose').addEventListener('click',hideObjectShop);
+document.getElementById('objectShopRemove').addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  const id=objectShopCurrentId;
+  if(!id||!cartItemsSelected().some(item=>item.id===id)){hideObjectShop();return;}
+  removeCabinetItem(id);
+  hideObjectShop();
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideObjectShop();});
 document.addEventListener('change',e=>{
  if(e.target.matches('#furnitureCategory input[type="checkbox"],#rugVisible,#catalogSettings select'))hideObjectShop();
