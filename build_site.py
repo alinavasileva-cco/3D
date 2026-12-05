@@ -219,6 +219,21 @@ def build() -> None:
     if not preview.startswith(bytes.fromhex("ffd8ff")):
         raise ValueError("WorkSpace V4 preview is not a JPEG")
     (workspace_dest / "preview.jpg").write_bytes(preview)
+    # A1 HOME accessory overlay: preserve original V4, validate the separate web asset.
+    accessory = (workspace_root / "accessories-v1.glb").read_bytes()
+    accessory_hash = "0c48f5eccd9f259a3f7bda16411fb2ff1ab0a83db9f71427863209c4817fda87"
+    if len(accessory) != 2912544 or hashlib.sha256(accessory).hexdigest() != accessory_hash:
+        raise ValueError("WorkSpace accessory overlay checksum mismatch")
+    if accessory[:4] != b"glTF" or struct.unpack_from("<II", accessory, 4) != (2, len(accessory)):
+        raise ValueError("WorkSpace accessory overlay GLB header invalid")
+    accessory_jlen, accessory_jtype = struct.unpack_from("<I4s", accessory, 12)
+    accessory_doc = json.loads(accessory[20:20+accessory_jlen])
+    accessory_modules = [n["extras"] for n in accessory_doc.get("nodes", []) if "module_id" in n.get("extras", {})]
+    if accessory_jtype != b"JSON" or len(accessory_doc.get("meshes", [])) != 88 or len(accessory_modules) != 21 or sum(n.get("minimal") is True for n in accessory_modules) != 11:
+        raise ValueError("WorkSpace accessory overlay composition mismatch")
+    (workspace_dest / "accessories-v1.glb").write_bytes(accessory)
+    print("Published WorkSpace accessory overlay: 21 modules, 11 minimal, SHA256 " + accessory_hash)
+
 
     (OUT / "cabinet_room.glb").write_bytes(model)
     # Assemble the separate photorealistic table HTML, without altering the room tour.
