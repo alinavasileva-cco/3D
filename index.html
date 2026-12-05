@@ -621,6 +621,8 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 <div class="eyebrow">THE CASE · 3D INTERIOR</div>
 <div class="title">КАБИНЕТ 1.0</div>
 <p class="subtitle">Реальная 3D-геометрия комнаты из Blender. Интерактивный просмотр на Three.js.</p>
+<label for="renderQuality" class="label">Качество изображения</label>
+<select id="renderQuality"><option value="fast">Быстрый</option><option value="balanced">Баланс</option><option value="maximum" selected>Максимальный</option></select>
 <div class="label">Точки просмотра</div>
 <div class="buttons">
 <button class="active" data-view="entrance">От входа</button><button data-view="diagonal">Диагональ</button>
@@ -948,6 +950,30 @@ controls.enableDamping=true;controls.dampingFactor=.085;
 controls.maxPolarAngle=Math.PI-.05;controls.minDistance=.18;controls.maxDistance=14;controls.enablePan=true;
 const hemi=new THREE.HemisphereLight(0xf8f4e9,0x6f716d,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff6e9,1.95);sun.position.set(-1.2,3.4,-4.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-4.1;sun.shadow.camera.right=4.1;sun.shadow.camera.top=3.5;sun.shadow.camera.bottom=-3.5;sun.shadow.camera.near=.2;sun.shadow.camera.far=22;sun.shadow.bias=-.000045;sun.shadow.normalBias=.0035;sun.target.position.set(1.6,.8,2.3);sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
+const qualitySelect = document.getElementById('renderQuality');
+function applyQuality(mode) {
+ const dpr = window.devicePixelRatio || 1;
+ const cap = {fast:1, balanced:1.25, maximum:1.75}[mode];
+ const size = mode === 'fast' ? 1024 : 2048;
+ renderer.setPixelRatio(Math.min(dpr,cap));
+ if (sun.shadow.mapSize.x !== size) {
+  sun.shadow.mapSize.set(size,size);
+  sun.shadow.map?.dispose();
+  sun.shadow.map = null;
+ }
+ invalidateLayout();
+}
+qualitySelect.addEventListener('change', () => {
+ applyQuality(qualitySelect.value);
+ try { localStorage.setItem('cabinet-render-quality',qualitySelect.value); } catch {}
+});
+try {
+ const saved = localStorage.getItem('cabinet-render-quality');
+ if (['fast','balanced','maximum'].includes(saved)) {
+  qualitySelect.value = saved;
+  applyQuality(saved);
+ }
+} catch {}
 const fill=new THREE.DirectionalLight(0xd7ebff,.95);fill.position.set(3,4,6);scene.add(fill);
 // A single pending frame covers all changes received in the same event loop.
 let pendingFrame = 0;
