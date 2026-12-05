@@ -751,6 +751,38 @@ def build() -> None:
             raise ValueError("Invalid floor lamp GLB: " + name)
         (lamp_out / name).write_bytes(raw)
     shutil.copyfile(lamp_src / "product.json", lamp_out / "product.json")
+    # COSMO Tilden V3: publish the exact approved split GLB and catalog photo.
+    tilden_src = ROOT / "assets" / "tilden-v3"
+    tilden_out = OUT / tilden_src.relative_to(ROOT)
+    tilden_manifest = json.loads((tilden_src / "manifest.json").read_text(encoding="utf-8"))
+    tilden_expected_hash = "5a1af337d1e45ceb17364d05464993b9b4208e1c0b54600c5104d7f44e52cef8"
+    tilden_names = [f"part-{i}.bin" for i in range(8)]
+    if [p["file"] for p in tilden_manifest["parts"]] != tilden_names:
+        raise ValueError("Tilden V3 manifest part order mismatch")
+    tilden_parts = []
+    for spec in tilden_manifest["parts"]:
+        raw = (tilden_src / spec["file"]).read_bytes()
+        blob = hashlib.sha1(f"blob {len(raw)}".encode("ascii") + bytes([0]) + raw).hexdigest()
+        if len(raw) != spec["bytes"] or blob != spec["sha"]:
+            raise ValueError("Tilden V3 part mismatch: " + spec["file"])
+        tilden_parts.append(raw)
+    tilden_glb = b"".join(tilden_parts)
+    if len(tilden_glb) != 9_310_844 or hashlib.sha256(tilden_glb).hexdigest() != tilden_expected_hash:
+        raise ValueError("Tilden V3 approved GLB checksum mismatch")
+    if tilden_glb[:4] != b"glTF" or struct.unpack_from("<II", tilden_glb, 4) != (2, len(tilden_glb)):
+        raise ValueError("Tilden V3 GLB header invalid")
+    tilden_photo = (tilden_src / "original.webp").read_bytes()
+    photo_blob = hashlib.sha1(f"blob {len(tilden_photo)}".encode("ascii") + bytes([0]) + tilden_photo).hexdigest()
+    if tilden_photo[:4] != b"RIFF" or tilden_photo[8:12] != b"WEBP" or photo_blob != "5cdaf664f1de75042ae6117f30ae0f71e8037007":
+        raise ValueError("Tilden V3 original photo invalid")
+    tilden_out.mkdir(parents=True, exist_ok=True)
+    for name, raw in zip(tilden_names, tilden_parts):
+        (tilden_out / name).write_bytes(raw)
+    (tilden_out / "original.webp").write_bytes(tilden_photo)
+    shutil.copyfile(tilden_src / "manifest.json", tilden_out / "manifest.json")
+    if hashlib.sha256(b"".join((tilden_out / name).read_bytes() for name in tilden_names)).hexdigest() != tilden_expected_hash:
+        raise ValueError("Tilden V3 published GLB differs from source")
+    print("Published verified COSMO Tilden V3: 8 GLB parts, original WEBP, manifest; SHA256", tilden_expected_hash)
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
