@@ -4942,7 +4942,7 @@ function endExtraChairDrag(e){if(!extraChairDragging||extraChairDragging.id!==e.
 document.addEventListener('pointerup',endExtraChairDrag,true);document.addEventListener('pointercancel',endExtraChairDrag,true);
 
 function animate(){
- requestAnimationFrame(animate);const dt=clock.getDelta();
+ requestAnimationFrame(animate);const dt=clock.getDelta();if(window.cabinetExportFreeze)return;
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
  updateMovement(dt);controls.update();
  // Render independently from optional furniture updates; one accessory cannot blank the room.
@@ -6515,7 +6515,7 @@ function cabinetRenderPending(){
  return !window.cabinetBoot.ready||!window.cabinetBoot.frame||anyFurnitureDragging()||Boolean([bubbleLoading,jay157Loading,hexRackLoading,laohaoLoading,libraryLoading,blindLoading,ferrisLoading,storyzLoading,rainLoading,spinLoading,smegLoading,tableLoading,stologramLoading,preppyLoading,oskarLoading,neptunLoading,fillisLoading].some(Boolean)||workspacePending.size);
 }
 import('./render-export/cabinet-export.js').then(m=>{
- const ctx={THREE,scene,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes};
+ const ctx={THREE,scene,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes,freeze:v=>{window.cabinetExportFreeze=Boolean(v)}};
  m.installCabinetExport(ctx);
  window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:(opts,onProgress=()=>{},writer=null)=>m.exportPackage(ctx,opts,onProgress,writer)};
 }).catch(e=>{const b=document.getElementById('cabinetCyclesExport');if(b){b.disabled=true;b.title='Ошибка загрузки модуля: '+e.message;}console.error('Cabinet Cycles export initialization',e);});
