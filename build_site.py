@@ -824,6 +824,16 @@ def build() -> None:
         raise ValueError("Miami Lux differs from approved WENGE model")
     shutil.copyfile(miami_src / "product.json", miami_out / "product.json")
     print("Published Miami Lux 143 with two approved upholstery materials")
+    render_export_dir = OUT / "render-export"
+    render_export_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("cabinet-export.js", "import_render.py", "local_bridge.py", "README.md"):
+        source = ROOT / "render-export" / name
+        if not source.is_file() or source.stat().st_size == 0:
+            raise ValueError(f"Missing render export file: {source}")
+        destination = render_export_dir / name
+        shutil.copyfile(source, destination)
+        if source.read_bytes() != destination.read_bytes():
+            raise ValueError(f"Render export copy mismatch: {name}")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
