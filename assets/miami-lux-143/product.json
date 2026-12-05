@@ -1,0 +1,114 @@
+{
+  "product": {
+    "id": "miami-lux-143",
+    "card": "miamiLuxCard",
+    "title": "Miami Lux 143 · SK Design",
+    "size": "143 × 83 × 81 см",
+    "sku": "Miami Lux 143",
+    "category": "Диван",
+    "base": "assets/miami-lux-143/",
+    "colors": [
+      {
+        "key": "latte",
+        "label": "Букле Латте",
+        "hex": "#75726F",
+        "model": "miami.glb",
+        "photo": "latte-original.jpg",
+        "url": "https://skdesign.ru/product/divan-miami-lux-dvuxmestnyj?configurationId=17b52710-0ba1-11ee-a219-00505699dabd&productId=9e8bf922-5f50-11ed-bbb7-005056abfb9b",
+        "material": 1
+      },
+      {
+        "key": "velutto54",
+        "label": "Велутто 54",
+        "hex": "#46535E",
+        "model": "miami.glb",
+        "photo": "velutto54-render.png",
+        "url": "https://skdesign.ru/product/divan-miami-lux-dvuxmestnyj?configurationId=635ab305-1ce0-11ee-a21c-00505699dabd&productId=9e8bf922-5f50-11ed-bbb7-005056abfb9b",
+        "material": 2
+      }
+    ]
+  },
+  "dimensions_m": [
+    1.43,
+    0.83,
+    0.81
+  ],
+  "finish": "Дуб, тонировка венге",
+  "notes": "Точный согласованный GLB; для Велутто 54 фото карточки — рендер модели с венге, ссылка производителя ведет на комплектацию с натуральным дубом. Цена не подтверждена.",
+  "files": {
+    "latte-original.jpg": {
+      "size": 513623,
+      "sha256": "1d0d671f83391e86e7cafe9e24f92660813b6a45953a4a64005f3c9b7143c847"
+    },
+    "latte-render.png": {
+      "size": 499751,
+      "sha256": "f08bbb087822e1eebcc5af85167931830ab1d1d7e21483ae6ed478487735d4ed"
+    },
+    "latte-sample.webp": {
+      "size": 148810,
+      "sha256": "1a147a8d31fea3713831f324e7e9fbd36c5c12bb4ce8e84de0b38e99f0f8f87e"
+    },
+    "velutto54-render.png": {
+      "size": 486960,
+      "sha256": "04e7e9f6fc7b71d9a515ceb881e1dd94d1261745404f35dbb0fe3e90bf1201c0"
+    },
+    "velutto54-sample.webp": {
+      "size": 31060,
+      "sha256": "a0691c4863a9aebd707a96817d7fe5688868ca6bdc344009d9741085e759a2a2"
+    }
+  },
+  "model": {
+    "size": 4726332,
+    "sha256": "5ef67c2386ccebba74e6d5477052d7163a9fec8f90e655d51192b55fc9c516fb"
+  },
+  "parts": [
+    {
+      "file": "part-00.bin",
+      "size": 600000,
+      "sha256": "61dd92b93c1754a663c7ba76e7d8c817b8f33df6b4f546e3e064de5961545781",
+      "git_sha": "4fa4b6257fe5707afb424423c159c4cf5524a950"
+    },
+    {
+      "file": "part-01.bin",
+      "size": 600000,
+      "sha256": "fa7410edb6b30d7bd3d51f8046c6ad84ebc6ea213b488ae0cec8ccbab3b05864",
+      "git_sha": "7a10f9707b43928ae41f37cf93cddee6e20b4259"
+    },
+    {
+      "file": "part-02.bin",
+      "size": 600000,
+      "sha256": "dcf6e5b59944b0eee2ef0270bff0a2237120c1417f176364f7e53813d99d72f2",
+      "git_sha": "f9633d6a5e9727296f6250b5f0d8c8371020ac4c"
+    },
+    {
+      "file": "part-03.bin",
+      "size": 600000,
+      "sha256": "5fa84c56da8b712d0ef3ad24f74c626330118124bb771cb78fc00f1613c422c6",
+      "git_sha": "39e3739ec5bb81b938cddf4b7998ef81c5186f8b"
+    },
+    {
+      "file": "part-04.bin",
+      "size": 600000,
+      "sha256": "22a07e62bb85f6b6a6999e832a20d32d8ce7bacddd0d33836454db2ec67a9010",
+      "git_sha": "66c51a34d30a65c63dcfd13903de881058d7304f"
+    },
+    {
+      "file": "part-05.bin",
+      "size": 600000,
+      "sha256": "7215e21e82be691d52e2cba2f44fe2ed3d66a3c6aec1beab7c37a53f553f2fcd",
+      "git_sha": "581b9199accf19ef58e3953916e0621bee33d834"
+    },
+    {
+      "file": "part-06.bin",
+      "size": 600000,
+      "sha256": "3ba2a482d8ad05b3a263122d373ed9da0852e45730221db6fdfe02330d5cfdcc",
+      "git_sha": "1ab6942252657bead0e149ffb439fe69955f4f8d"
+    },
+    {
+      "file": "part-07.bin",
+      "size": 526332,
+      "sha256": "f1a243b3f6c87b9b53abb7f3040c21f2b00c6d7180bc7bed52c7cf0dfb1617f1",
+      "git_sha": "1834b84f7e1fdc695e391aa30ce6ef9b4f397f70"
+    }
+  ]
+}
