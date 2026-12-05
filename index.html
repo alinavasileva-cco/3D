@@ -904,6 +904,7 @@ window.addEventListener('unhandledrejection',function(e){if(!window.cabinetBoot.
 </script>
 <script type="module">
 import * as THREE from 'three';
+import {modelBytes} from './assets/model-loading.js';
 import {setCatalogPhoto, scheduleCatalogPreview, catalogPreviewCache} from './assets/catalog-previews/catalog.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -1338,7 +1339,7 @@ function loftNewPlace(x,z,a,persist=true){if(!loftNew||!loftNewFits(x,z,a))retur
 function loftNewFind(){const candidates=[loftNewPlacement,{x:1.04,z:.25,a:0},{x:3.115,z:2.8,a:-Math.PI/2},{x:1.2,z:4.435,a:Math.PI},{x:.25,z:1.5,a:Math.PI/2}];for(const p of candidates)if(loftNewAutoFits(p.x,p.z,p.a)&&loftNewPlace(p.x,p.z,p.a,false))return true;for(let z=.25;z<=4.435;z+=.18)for(let x=.375;x<=2.99;x+=.18)if(loftNewAutoFits(x,z,0)&&loftNewPlace(x,z,0,false))return true;return false;}
 async function loftNewTexture(i){if(!loftNewTextureCache.has(i)){const promise=new THREE.TextureLoader().loadAsync(loftNewSwatches[i].file).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t;}).catch(e=>{loftNewTextureCache.delete(i);throw e;});loftNewTextureCache.set(i,promise);}return loftNewTextureCache.get(i);}
 async function loftNewApply(){loftNewSync();loftNewSave();renderCart();if(!loftNew)return;const ticket=++loftNewColorId,group=loftNew,wi=loftNewWood,mi=loftNewMetal;try{const tex=await loftNewTexture(wi);if(ticket!==loftNewColorId||group!==loftNew)return;group.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.name.includes('American walnut amber')){m.map=tex;m.color.setRGB(1,1,1);m.needsUpdate=true;}if(m.name.includes('Black powdercoat')){if(loftNewSwatches[mi].name.includes('Белый'))m.color.set(loftNewSwatches[mi].hex||'#eeeeee');else m.color.setRGB(.008,.008,.009);m.needsUpdate=true;}}});}catch(e){loftNewMessage('Не удалось сменить отделку: '+e.message);}}
-async function loadLoftNew(){if(!room||!loftNewEnabled)return;const id=++loftNewLoadId,h=loftNewSize;loftNewMessage('Загрузка ЛОФТ НЬЮ…');try{const res=await fetch(loftNewBase+'LOFT_NEW_'+h+'_V4.glb');if(!res.ok)throw Error('HTTP '+res.status);const bytes=await res.arrayBuffer();const expected=h==='180'?7250340:7290916;if(bytes.byteLength!==expected||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполный GLB');const model=(await loader.parseAsync(bytes,'')).scene;if(id!==loftNewLoadId||!loftNewEnabled)return;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});const group=new THREE.Group();group.name='SK Design · ЛОФТ НЬЮ V4 · с наполнением';group.add(model);if(loftNew)scene.remove(loftNew);loftNew=group;scene.add(group);if(!loftNewFind())throw Error('Нет свободного места для стеллажа');await loftNewApply();}catch(e){if(id!==loftNewLoadId)return;if(loftNew){scene.remove(loftNew);loftNew=null;}loftNewEnabled=false;loftNewMessage('Не удалось поставить ЛОФТ НЬЮ: '+e.message);console.error('LOFT NEW',e);}finally{if(id===loftNewLoadId){loftNewSync();loftNewSave();renderCart();}}}
+async function loadLoftNew(){if(!room||!loftNewEnabled)return;const id=++loftNewLoadId,h=loftNewSize;loftNewMessage('Загрузка ЛОФТ НЬЮ…');try{const bytes=await modelBytes(loftNewBase+'LOFT_NEW_'+h+'_V4.glb');const expected=h==='180'?7250340:7290916;if(bytes.byteLength!==expected||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполный GLB');const model=(await loader.parseAsync(bytes,'')).scene;if(id!==loftNewLoadId||!loftNewEnabled)return;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});const group=new THREE.Group();group.name='SK Design · ЛОФТ НЬЮ V4 · с наполнением';group.add(model);if(loftNew)scene.remove(loftNew);loftNew=group;scene.add(group);if(!loftNewFind())throw Error('Нет свободного места для стеллажа');await loftNewApply();}catch(e){if(id!==loftNewLoadId)return;if(loftNew){scene.remove(loftNew);loftNew=null;}loftNewEnabled=false;loftNewMessage('Не удалось поставить ЛОФТ НЬЮ: '+e.message);console.error('LOFT NEW',e);}finally{if(id===loftNewLoadId){loftNewSync();loftNewSave();renderCart();}}}
 function setLoftNewEnabled(v){loftNewEnabled=!!v;if(!v){++loftNewLoadId;if(loftNew)loftNew.visible=false;loftNewMessage('Стеллаж убран');}else if(room){void loadLoftNew();}else loftNewMessage('После загрузки комнаты…');loftNewSync();loftNewSave();renderCart();}
 function rotateLoftNew(d){if(!loftNew?.visible)return;const a=loftNewPlacement.a+THREE.MathUtils.degToRad(d);if(loftNewPlace(loftNewPlacement.x,loftNewPlacement.z,a))return;for(let r=.01;r<.65;r+=.01)for(let t=0;t<Math.PI*2;t+=Math.PI/8)if(loftNewPlace(loftNewPlacement.x+r*Math.cos(t),loftNewPlacement.z+r*Math.sin(t),a))return;loftNewMessage('Для поворота отодвинь стеллаж от стены.');}
 
@@ -1419,7 +1420,7 @@ async function loadJay157(){
  if(jay157){jay157.visible=jay157Enabled;if(jay157Enabled&&!jay157Find()){jay157Enabled=false;jay157.visible=false;jay157Message('Нет свободного места для стеллажа.');}jay157Sync();jay157Save();renderCart();return;}
  if(jay157Loading)return jay157Loading;
  jay157Message('Загрузка стеллажа с декором…');
- jay157Loading=(async()=>{try{const res=await fetch(jay157Asset);if(!res.ok)throw Error('HTTP '+res.status);const bytes=await res.arrayBuffer();if(bytes.byteLength!==291516||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполный GLB');
+ jay157Loading=(async()=>{try{const bytes=await modelBytes(jay157Asset);if(bytes.byteLength!==291516||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполный GLB');
  const model=(await loader.parseAsync(bytes,'')).scene,bb=new THREE.Box3().setFromObject(model),sz=bb.getSize(new THREE.Vector3());if(Math.abs(sz.x-1.57)>.003||Math.abs(sz.y-1.75)>.003||Math.abs(sz.z-.33)>.003)throw Error('Габариты стеллажа не совпадают');
  let count=0;model.traverse(o=>{if(o.isMesh){count++;o.castShadow=true;o.receiveShadow=true;if(o.material.name==='JAY Wood'&&!jay157Wood.includes(o.material))jay157Wood.push(o.material)}});if(count!==19||!jay157Wood.length)throw Error('Состав стеллажа изменился');
  jay157Model=model;jay157DecorGroup=await makeJay157Fill(jay157Fill);jay157DecorGroup.visible=jay157DecorVisible;model.add(jay157DecorGroup);
@@ -1471,8 +1472,7 @@ async function loadHexRack(){
  if(hexRackLoading)return hexRackLoading;
  hexRackMessage('Загрузка стеллажа с книгами…');
  hexRackLoading=(async()=>{try{
- const res=await fetch(hexRackAsset);if(!res.ok)throw Error('HTTP '+res.status);
- const bytes=await res.arrayBuffer();if(bytes.byteLength!==3079912||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполный GLB');
+ const bytes=await modelBytes(hexRackAsset);if(bytes.byteLength!==3079912||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполный GLB');
  const model=(await loader.parseAsync(bytes,'')).scene,box=new THREE.Box3().setFromObject(model),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
  if(Math.abs(sz.x-.46)>.002||Math.abs(sz.y-1.26)>.002||Math.abs(sz.z-.40)>.002)throw Error('Габариты стеллажа не совпадают');
  let count=0;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}if(/^Publication_?\s?\d+/.test(o.name))count++;});
@@ -1567,8 +1567,7 @@ async function loadLibrary(){
  libraryMessage('Загрузка библиотеки V6…');
  libraryLoading=(async()=>{
   try{
-   const res=await fetch('assets/library-v6/K06_V6_EGGER_WEB.glb');if(!res.ok)throw Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();if(bytes.byteLength!==406008||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполная GLB-модель');
+   const bytes=await modelBytes('assets/library-v6/K06_V6_EGGER_WEB.glb');if(bytes.byteLength!==406008||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неполная GLB-модель');
    const g=await loader.parseAsync(bytes,'');
    const group=g.scene,wood=new Set();let count=0;
    group.traverse(o=>{if(!o.isMesh)return;count++;o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&/EGGER H1180/i.test(m.name))wood.add(m);});
@@ -1787,7 +1786,7 @@ async function exactWindowBytes(files,size,digest,signal) {
  return data;
 }
 async function fetchWindowBytes(files,size,digest,signal){
- const pieces=await Promise.all(files.map(async file=>{const response=await fetch(file,{signal});if(!response.ok)throw Error(file+': HTTP '+response.status);return new Uint8Array(await response.arrayBuffer());}));
+ const pieces=await Promise.all(files.map(async file=>{return new Uint8Array(await modelBytes(file,{signal}));}));
  const bytes=new Uint8Array(size);let offset=0;
  for(const part of pieces){if(offset+part.length>size)throw Error('Неверная длина GLB');bytes.set(part,offset);offset+=part.length;}
  if(offset!==size||new TextDecoder().decode(bytes.subarray(0,4))!=='glTF')throw Error('Неверный исходный GLB');
@@ -2013,9 +2012,7 @@ async function loadFerris(){
  ferrisMessage('Загрузка 3D-модели Ferris V2…');
  ferrisLoading=(async()=>{
   try{
-   const res=await fetch('assets/ferris-v2/ferris.glb');
-   if(!res.ok)throw new Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();
+   const bytes=await modelBytes('assets/ferris-v2/ferris.glb');
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
    const gltf=await loader.parseAsync(bytes,'');
    const box=new THREE.Box3().setFromObject(gltf.scene);
@@ -2246,9 +2243,7 @@ async function loadStoryz(){
  storyzMessage('Загрузка 3D-модели STORYZ BS3 The Studio…');
  storyzLoading=(async()=>{
   try{
-   const res=await fetch('assets/storyz-bs3/storyz-bs3.glb');
-   if(!res.ok)throw new Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();
+   const bytes=await modelBytes('assets/storyz-bs3/storyz-bs3.glb');
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
    const gltf=await loader.parseAsync(bytes,'');
    const box=new THREE.Box3().setFromObject(gltf.scene);
@@ -2430,9 +2425,7 @@ async function loadRain(){
  rainMessage('Загрузка 3D-модели RAIN Salon Tron…');
  rainLoading=(async()=>{
   try{
-   const res=await fetch('assets/rain-116/rain.glb');
-   if(!res.ok)throw new Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();
+   const bytes=await modelBytes('assets/rain-116/rain.glb');
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
    const gltf=await loader.parseAsync(bytes,'');
    const box=new THREE.Box3().setFromObject(gltf.scene);
@@ -2636,9 +2629,7 @@ async function loadSpin(){
  spinMessage('Загрузка 3D-модели SPIN SK DESIGN…');
  spinLoading=(async()=>{
   try{
-   const res=await fetch('assets/spin-v6/spin.glb');
-   if(!res.ok)throw new Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();
+   const bytes=await modelBytes('assets/spin-v6/spin.glb');
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
    const gltf=await loader.parseAsync(bytes,'');
    const box=new THREE.Box3().setFromObject(gltf.scene);
@@ -2982,9 +2973,7 @@ async function loadSmeg(){
  smegMessage('Загрузка 3D-модели SMEG FAB5LOR6…');
  smegLoading=(async()=>{
   try{
-   const res=await fetch('assets/dimension-audit-20261202/smeg.glb');
-   if(!res.ok)throw new Error('HTTP '+res.status);
-   const bytes=await res.arrayBuffer();
+   const bytes=await modelBytes('assets/dimension-audit-20261202/smeg.glb');
    if(new TextDecoder().decode(new Uint8Array(bytes,0,4))!=='glTF')throw new Error('Недопустимый GLB');
    const gltf=await loader.parseAsync(bytes,'');
    const box=new THREE.Box3().setFromObject(gltf.scene);
@@ -3238,9 +3227,7 @@ async function loadTable(){
  tableMessage('Загрузка оригинальной модели V4…');
  tableLoading=(async()=>{
   try{
-   const response=await fetch('table-01-v4.glb');
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.arrayBuffer();
+   const data=await modelBytes('table-01-v4.glb');
    if(String.fromCharCode(...new Uint8Array(data,0,4))!=='glTF')throw new Error('неверный формат модели');
    const gltf=await loader.parseAsync(data,'');
    const bounds=new THREE.Box3().setFromObject(gltf.scene);
@@ -3441,9 +3428,7 @@ async function loadStologram(){
  const requestedSize=stologramSize;
  stologramLoading=(async()=>{
   try{
-   const response=await fetch(stologramSizes[requestedSize].file);
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.arrayBuffer();
+   const data=await modelBytes(stologramSizes[requestedSize].file);
    if(String.fromCharCode(...new Uint8Array(data,0,4))!=='glTF')throw new Error('неверный формат модели');
    const gltf=await loader.parseAsync(data,'');
    const bounds=new THREE.Box3().setFromObject(gltf.scene);
@@ -4668,9 +4653,7 @@ async function loadRoom(){
  document.getElementById('status').style.display='flex';
  let loaded=0;
  const parts=await Promise.all(roomParts.map(async path=>{
-  const res=await fetch(path);
-  if(!res.ok)throw new Error('Не удалось получить '+path+' ('+res.status+')');
-  const bytes=new Uint8Array(await res.arrayBuffer());
+  const bytes=new Uint8Array(await modelBytes(path,{priority:1}));
   loaded+=bytes.byteLength;
   document.getElementById('statusText').textContent='Загружено '+(loaded/1e6).toFixed(1)+' МБ модели';
   document.getElementById('fill').style.width=Math.round(loaded/10104552*100)+'%';
@@ -4961,9 +4944,9 @@ async function extraChairTemplate(q,color){
   const spec=q.kind==='alef'?alefSpecs[color]:null;
   let bytes;
   if(spec){
-   for(const url of [spec.file,spec.src])try{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);const a=await r.arrayBuffer();if(a.byteLength!==spec.bytes)throw Error('Размер файла отличается');const digest=await crypto.subtle.digest('SHA-256',a);if([...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')!==spec.sha)throw Error('Контрольная сумма отличается');bytes=a;break;}catch(e){console.warn('ALEFJALL source',e);}
+   for(const url of [spec.file,spec.src])try{const a=await modelBytes(url);if(a.byteLength!==spec.bytes)throw Error('Размер файла отличается');const digest=await crypto.subtle.digest('SHA-256',a);if([...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')!==spec.sha)throw Error('Контрольная сумма отличается');bytes=a;break;}catch(e){console.warn('ALEFJALL source',e);}
    if(!bytes)throw Error('Заводская модель недоступна');
-  }else{const r=await fetch(q.kind==='spin'?'assets/spin-v6/spin.glb':'assets/ferris-v2/ferris.glb');if(!r.ok)throw Error('HTTP '+r.status);bytes=await r.arrayBuffer();}
+  }else{bytes=await modelBytes(q.kind==='spin'?'assets/spin-v6/spin.glb':'assets/ferris-v2/ferris.glb');}
   const gltf=await loader.parseAsync(bytes,''),g=gltf.scene,b=new THREE.Box3().setFromObject(g),sz=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());
   const expected=spec?[.675,.845,.685]:q.kind==='spin'?[.80,.73,.82]:[.630,1.22,.680];
   if([sz.x,sz.y,sz.z].some((v,i)=>!Number.isFinite(v)||Math.abs(v-expected[i])>.004))throw Error('Габариты отличаются от проверенной модели');
@@ -4990,7 +4973,7 @@ function extraChairSet(id,yes){const q=extraChairSlots[id];if(!q)return;q.enable
 function extraChairItems(){return Object.values(extraChairSlots).filter(q=>q.enabled&&q.group?.visible).map(q=>{
  if(q.kind==='club'){const v=clubSpecs[Number(q.color)];return {id:q.id,qty:1,category:'Кресло',title:'Club · Kave Home · '+v.label,sku:v.sku+' · Ш79 × Г105 см',amount:null,photo:clubPhoto,url:clubURL,priceNote:'Ссылка магазина на терракотовый вариант'};}
   if(q.kind==='spin'){const v=spinVariants[Number(q.color)];return {id:q.id,qty:1,category:'Кресло',title:'SPIN · '+v.material+' '+v.code,sku:'SK-00033861 · Ш80 × Г82 × В73 см',amount:v.price,photo:v.photo,url:v.url};}
- if(q.kind==='ferris')return {id:q.id,qty:1,category:'Кресло',title:'Ferris · TopChairs · '+ferrisColors[q.color].label,sku:'УТ000039421 · Ш63 × Г68 × В122 см',amount:55000,photo:document.getElementById('ferrisOriginal').src,url:"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/"};
+ if(q.kind==='ferris')return {id:q.id,qty:1,category:'Кресло',title:'Ferris · TopChairs · '+ferrisColors[q.color].label,sku:'УТ000039421 · Ш63 × Г68 × В122 см',amount:55000,photo:document.getElementById('ferrisOriginal').dataset.catalogSrc || document.getElementById('ferrisOriginal').src,url:"https://spb.zamm.ru/catalog/kresla_i_stulya/kresla_dlya_domashnego_ofisa/kreslo_topchairs_ferris/kreslo_topchairs_ferris_kreslo_rukovoditelya_topchairs_ferris_korichnevoe/"};
  const a=alefSpecs[q.color];return {id:q.id,qty:1,category:'Кресло',title:q.label+' · '+a.label,sku:a.sku+' · модель IKEA',amount:null,photo:catalogPreviewCache.get(a.file)||(q.color===extraChairSlots.alef1.color?document.querySelector('#alefjallCard img')?.getAttribute('src'):null),url:a.url,priceNote:'Соответствие Z260 не подтверждено'};
 });}
 async function initExtraChairs(){for(const q of Object.values(extraChairSlots))if(q.enabled)await extraChairApply(q);}
@@ -5234,7 +5217,7 @@ function installCoffee(THREE,env,variants,photo,supportHeight){
  async function load(){
   if(group||pending||error)return pending;
   pending=(async()=>{try{
-   const r=await fetch('assets/smeg-ecf02/ecf02.glb');if(!r.ok)throw Error('HTTP '+r.status);const bytes=await r.arrayBuffer();
+   const bytes=await modelBytes('assets/smeg-ecf02/ecf02.glb');
    if(bytes.byteLength!==842056||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неверный GLB');
    const g=(await env.loader.parseAsync(bytes,'')).scene,b=new THREE.Box3().setFromObject(g),s=b.getSize(new THREE.Vector3());
    if(Math.abs(b.min.y)>.002||Math.abs(s.y-.33065)>.003||s.x<.149||s.x>.18||s.z<.329||s.z>.42)throw Error('Габариты GLB не совпали с контрольной моделью');
@@ -5988,7 +5971,7 @@ function installPipe(THREE,env){
   if(loading)return loading;
   error='';sync();
   loading=(async()=>{try{
-   const res=await fetch(asset);if(!res.ok)throw Error('HTTP '+res.status);const bytes=await res.arrayBuffer();
+   const bytes=await modelBytes(asset);
    if(bytes.byteLength!==5214784||new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('Неверный GLB');
    const model=(await env.loader.parseAsync(bytes,'')).scene;
    const source=model.getObjectByName('PIPE_V3_MODEL_ROOT');const shelf=model.getObjectByName('Original shelf')||model.getObjectByName('Original_shelf');
@@ -6338,7 +6321,7 @@ function createNessiV2(){
   if(!room||!st.enabled)return;
   if(group){if(find()){group.visible=true;await finish()}else{st.enabled=false;group.visible=false;msg('Нет свободного места для NESSI.')}sync();save();renderCart();return;}
   if(loading)return loading;const ticket=++epoch;
-  loading=(async()=>{try{msg('Загрузка NESSI V2…');const r=await fetch(base+'nessi-v2.glb');if(!r.ok)throw Error('HTTP '+r.status);const b=await r.arrayBuffer();if(b.byteLength!==193328||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('Некорректный GLB');
+  loading=(async()=>{try{msg('Загрузка NESSI V2…');const b=await modelBytes(base+'nessi-v2.glb');if(b.byteLength!==193328||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('Некорректный GLB');
    const m=(await loader.parseAsync(b,'')).scene;if(ticket!==epoch||!st.enabled)return;
    m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m),dim=box.getSize(new THREE.Vector3());if(Math.abs(dim.x-1.55)>.001||Math.abs(dim.z-.72)>.001||Math.abs(dim.y-.75)>.001)throw Error('Габариты NESSI не совпадают');
    const g=new THREE.Group();g.name='SK Design NESSI 155 · V2';g.add(m);m.position.set(-(box.min.x+box.max.x)/2,-box.min.y,-(box.min.z+box.max.z)/2);woods.length=0;let count=0;
@@ -6515,7 +6498,7 @@ function power(q){if(q.light)q.light.intensity=q.on&&q.lit?32:0;for(const m of q
 function place(q,x,z){if(z<.08||z>4.605||x<(z>=2.83?.67:.08)||x>3.285||slots.some(o=>o!==q&&o.on&&Math.hypot(x-o.x,z-o.z)<.15))return false;q.x=x;q.z=z;if(q.g)q.g.position.set(x,2.647,z);return true;}
 function sync(){el('natureCount').textContent=slots.filter(q=>q.on).length+' / 2';el('natureAdd').disabled=slots.every(q=>q.on);for(const q of slots){el('natureSlot'+q.i).hidden=!q.on;el('natureColor'+q.i).value=q.color;el('naturePower'+q.i).textContent=q.lit?'Выключить свет':'Включить свет';el('naturePower'+q.i).setAttribute('aria-pressed',String(q.lit));el('natureX'+q.i).value=q.x;el('natureZ'+q.i).value=q.z;el('natureShop'+q.i).href=vs[q.color][2];power(q);}el('naturePreview').src=base+(slots.find(q=>q.on)?.color||'orange')+'.png';save();}
 function dispose(q){if(q.g){scene.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose()}})}q.g=null;q.light=null;q.bulbs=[];}
-async function load(q){const t=++q.serial;dispose(q);if(!q.on)return;el('natureStatus').textContent='Загрузка…';try{const r=await fetch(base+q.color+'.glb');if(!r.ok)throw Error('HTTP '+r.status);const b=await r.arrayBuffer();if(b.byteLength!==1272364||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('GLB');const m=(await loader.parseAsync(b,'')).scene;if(t!==q.serial||!q.on)return;m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m);if(Math.abs(box.max.y-box.min.y-1.15)>.003)throw Error('Размер GLB');const g=new THREE.Group();g.name='Nature '+vs[q.color][0]+' '+(q.i+1);g.add(m);m.position.set(-(box.min.x+box.max.x)/2,-box.max.y,-(box.min.z+box.max.z)/2);g.updateMatrixWorld(true);let center=new THREE.Vector3(0,-1.03,0);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(/Frosted bulb envelope/i.test(o.name)){center=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());o.material=o.material.clone();if(o.material.emissive){o.material.emissive.setHex(0xffd3a0);q.bulbs.push(o.material)}}}});q.light=new THREE.PointLight(0xffd3a0,0,5,2);q.light.position.copy(center);g.add(q.light);q.g=g;g.position.set(q.x,2.647,q.z);scene.add(g);sync();renderCart();el('natureStatus').textContent='Светильник закреплён на потолке';}catch(e){if(t===q.serial){q.on=false;dispose(q);sync();renderCart();el('natureStatus').textContent='Ошибка Nature: '+e.message;console.error(e)}}}
+async function load(q){const t=++q.serial;dispose(q);if(!q.on)return;el('natureStatus').textContent='Загрузка…';try{const b=await modelBytes(base+q.color+'.glb');if(b.byteLength!==1272364||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('GLB');const m=(await loader.parseAsync(b,'')).scene;if(t!==q.serial||!q.on)return;m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m);if(Math.abs(box.max.y-box.min.y-1.15)>.003)throw Error('Размер GLB');const g=new THREE.Group();g.name='Nature '+vs[q.color][0]+' '+(q.i+1);g.add(m);m.position.set(-(box.min.x+box.max.x)/2,-box.max.y,-(box.min.z+box.max.z)/2);g.updateMatrixWorld(true);let center=new THREE.Vector3(0,-1.03,0);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(/Frosted bulb envelope/i.test(o.name)){center=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());o.material=o.material.clone();if(o.material.emissive){o.material.emissive.setHex(0xffd3a0);q.bulbs.push(o.material)}}}});q.light=new THREE.PointLight(0xffd3a0,0,5,2);q.light.position.copy(center);g.add(q.light);q.g=g;g.position.set(q.x,2.647,q.z);scene.add(g);sync();renderCart();el('natureStatus').textContent='Светильник закреплён на потолке';}catch(e){if(t===q.serial){q.on=false;dispose(q);sync();renderCart();el('natureStatus').textContent='Ошибка Nature: '+e.message;console.error(e)}}}
 function remove(id){const q=slots.find(q=>'nature-'+(q.i+1)===id);if(!q)return;q.on=false;q.serial++;dispose(q);sync();renderCart()}
 for(const q of slots){const i=q.i,row=document.createElement('div');row.id='natureSlot'+i;row.innerHTML='<hr><strong>Светильник '+(i+1)+'</strong><div class="catalog-quick-colors"><label>Цвет</label><select class="catalog-quick-select" id="natureColor'+i+'"><option value="orange">Оранжевый V5</option><option value="green">Серо-зелёный V4</option></select></div><div class="buttons"><button type="button" id="naturePower'+i+'"></button><button type="button" id="natureRemove'+i+'">Убрать</button></div><label>Положение X <input type="range" min=".08" max="3.285" step=".025" id="natureX'+i+'"></label><label>Положение Z <input type="range" min=".08" max="4.605" step=".025" id="natureZ'+i+'"></label><a id="natureShop'+i+'" target="_blank" rel="noopener noreferrer">К товару ↗</a>';el('natureSlots').append(row);el('natureColor'+i).onchange=e=>{q.color=e.target.value;sync();load(q)};el('naturePower'+i).onclick=()=>{q.lit=!q.lit;sync()};el('natureRemove'+i).onclick=()=>remove('nature-'+(i+1));el('natureX'+i).oninput=e=>{place(q,+e.target.value,q.z);sync()};el('natureZ'+i).oninput=e=>{place(q,q.x,+e.target.value);sync()};}
 el('natureAdd').onclick=()=>{const q=slots.find(q=>!q.on);if(!q)return;q.on=true;if(!place(q,q.x,q.z)){outer:for(let x=.7;x<3.2;x+=.3)for(let z=.2;z<4.5;z+=.3)if(place(q,x,z))break outer;}sync();load(q)};
@@ -6539,7 +6522,7 @@ function catalogAuditPreviews(){
  scheduleCatalogPreview(document.querySelector('#alefjallCard .table-mini img'),alefSpecs[extraChairSlots.alef1.color].file);
 }
 
-window.cabinetCatalogAudit=()=>[...document.querySelectorAll('#furnitureCategory .catalog-grid > .furniture-preview')].map(card=>{const im=card.querySelector('.table-mini img');return {id:card.id||card.dataset.rugCard,title:card.querySelector('.table-mini strong')?.textContent||'',status:im?.dataset.previewStatus||'pending',loaded:!!im?.naturalWidth,source:im?.getAttribute('src')?.startsWith('data:')?'embedded':im?.getAttribute('src'),settings:!![...card.querySelectorAll('.catalog-settings-toggle')].find(e=>e.getClientRects().length)}});
+window.cabinetCatalogAudit=()=>[...document.querySelectorAll('#furnitureCategory .catalog-grid > .furniture-preview')].map(card=>{const im=card.querySelector('.table-mini img');return {id:card.id||card.dataset.rugCard,title:card.querySelector('.table-mini strong')?.textContent||'',status:im?.naturalWidth?'photo':im?.getAttribute('src')&&im.complete?'failed':'pending',loaded:!!im?.naturalWidth,source:im?.getAttribute('src')?.startsWith('data:')?'embedded':im?.getAttribute('src'),settings:!![...card.querySelectorAll('.catalog-settings-toggle')].find(e=>e.getClientRects().length)}});
 try{catalogAuditPreviews();}catch(e){console.error('Catalog preview audit',e)}
 
 </script></body></html>
