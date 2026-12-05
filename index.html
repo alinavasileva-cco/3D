@@ -746,7 +746,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
  <div id="workspaceMessage" role="status" style="font-size:10px;line-height:1.3;overflow-wrap:anywhere">Надстройка выключена.</div>
 </div>
 <div class="furniture-preview table-card" id="stologramCard" aria-label="Стол Stologram">
- <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><img class="catalog-model-preview" alt="3D-превью выбранного размера Stologram" loading="lazy" decoding="async"></a><div><strong>Подъёмный стол Stologram</strong><small><span id="stologramSizeLabel">1400 × 700 × 40 мм</span></small><span class="table-price-missing" title="Индивидуальная комплектация">По расчёту</span></div></div>
+ <div class="table-mini"><a href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer"><img class="catalog-model-preview" src="assets/catalog-previews/stologram.jpg" alt="3D-превью выбранного размера Stologram" loading="lazy" decoding="async"></a><div><strong>Подъёмный стол Stologram</strong><small><span id="stologramSizeLabel">1400 × 700 × 40 мм</span></small><span class="table-price-missing" title="Индивидуальная комплектация">По расчёту</span></div></div>
  <div class="catalog-card-links"><a class="catalog-product-link" href="https://stologram.ru/smart_table" target="_blank" rel="noopener noreferrer">К товару ↗</a></div>
 <label class="rug-check"><input id="stologramVisible" type="checkbox"><span>Поставить Stologram в кабинет</span></label>
  <div class="catalog-quick-colors"><label class="catalog-quick-label" for="stologramFinish">Цвет столешницы</label><select class="catalog-quick-select" id="stologramFinish"><option value="1">№1 Белёный</option><option value="2">№2 Молочный</option><option value="3">№3 Холодный серый</option><option value="4">№4 Серый жемчуг</option><option value="5">№5 Золотой дуб</option><option value="6">№6 Тик</option><option value="7">№7 Бук</option><option value="8">№8 Грецкий орех</option><option value="9">№9 Рустик</option><option value="10">№10 Тёмный дуб</option><option value="11">№11 Черешня</option><option value="12">№12 Махагон</option><option value="13">№13 Синий сапфир</option><option value="14">№14 Палисандр</option><option value="15">№15 Венге</option></select></div><button type="button" class="catalog-settings-toggle" data-settings="stologramCard" data-settings-title="Подъёмный стол Stologram" aria-controls="catalogSettings" aria-expanded="false">Настройки <span aria-hidden="true">▾</span></button>
@@ -1582,8 +1582,8 @@ function applyBlindVariant(group){
 }
 function syncBlindVariant(){
  const v=blindVariants[blindVariant],select=document.getElementById('blindVariant'),photo=document.getElementById('blindOriginalPhoto'),swatch=document.getElementById('blindSwatch'),review=document.getElementById('blindReview');
- select.value=blindVariant;photo.hidden=!v.photo;swatch.hidden=!!v.photo;document.getElementById('blindCatalogName').textContent='Жалюзи · '+v.name;
- if(v.photo)photo.src=v.photo;swatch.style.setProperty('--blind-tone',v.swatch);
+ select.value=blindVariant;photo.hidden=false;swatch.hidden=true;document.getElementById('blindCatalogName').textContent='Жалюзи · '+v.name;
+ if(v.photo){photo.dataset.previewKey='';photo.src=v.photo;}else queueMicrotask(()=>scheduleCatalogPreview(photo,v.file));swatch.style.setProperty('--blind-tone',v.swatch);
  swatch.setAttribute('aria-label','Приблизительный образец оттенка');document.getElementById('blindShopPhoto').href=v.url;document.getElementById('blindShopLink').href=v.url;
  review.hidden=true;select.title='Согласованная модель DECOO V5';
 }
@@ -3406,7 +3406,7 @@ async function changeStologramSize(value){
  stologramWood=[];stologramSize=value;
  syncStologramButtons();saveStologram();
  const image=document.querySelector('#stologramCard .table-mini img');
- if(image){image.removeAttribute('src');scheduleCatalogPreview(image,stologramAsset());}
+ if(image){if(!image.getAttribute('src'))image.src='assets/catalog-previews/stologram.jpg';scheduleCatalogPreview(image,stologramAsset());}
  if(stologramEnabled&&room)await loadStologram();
  renderCart();
 }
@@ -4342,25 +4342,34 @@ let catalogPreviewBusy=false;
 function scheduleCatalogPreview(img,path){
  if(!img||!path)return;
  img.dataset.previewKey=path;
- if(catalogPreviewCache.has(path)){img.src=catalogPreviewCache.get(path);return;}
+ if(catalogPreviewCache.has(path)){img.dataset.previewStatus='rendered';const uri=catalogPreviewCache.get(path);if(img.getAttribute('src')!==uri)img.src=uri;img.title='Рендер фактической 3D-модели';return;} img.dataset.previewStatus='queued';
  if(!catalogPreviewQueue.has(path))catalogPreviewQueue.set(path,new Set());
  catalogPreviewQueue.get(path).add(img);queueMicrotask(()=>void runCatalogPreviewQueue());
 }
 async function runCatalogPreviewQueue(){
- if(catalogPreviewBusy)return;catalogPreviewBusy=true;let r=null;
+ if(catalogPreviewBusy||!catalogPreviewQueue.size)return;catalogPreviewBusy=true;let r=null;
  try{
   r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
   r.setSize(300,240,false);r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.25;
   while(catalogPreviewQueue.size){
    const [path,images]=catalogPreviewQueue.entries().next().value;
-   let model=null;
+   let model=null,sharedPreview=false;
    try{
-    if(path===laohaoAsset){model=await makeLaohaoModel();}
+    if(path.startsWith('assets/alefjall-hd/')){
+     const spec=Object.values(alefSpecs).find(v=>v.file===path);if(!spec)throw Error('Неизвестная модель IKEA');let bytes;
+     for(const url of [spec.file,spec.src])try{const res=await fetch(url);if(!res.ok)throw Error('HTTP '+res.status);const data=await res.arrayBuffer();if(data.byteLength!==spec.bytes)throw Error('Размер модели IKEA');const sha=await crypto.subtle.digest('SHA-256',data);if(Array.from(new Uint8Array(sha),n=>n.toString(16).padStart(2,'0')).join('')!==spec.sha)throw Error('Контрольная сумма IKEA');bytes=data;break;}catch(e){console.warn('IKEA preview source',e);}
+     if(!bytes)throw Error('Модель IKEA недоступна');model=(await loader.parseAsync(bytes,'')).scene;
+    }
+    else if(path==='club:approved'){const mod=await import('./assets/club-v3/club.js');const template=await mod.makeClubTemplate(THREE);template.apply(template.g,0);model=template.g;}
+    else if(path.startsWith('bonrow:')){model=bonrowAPI?.previewModel();sharedPreview=true;}
+    else if(path==='mushroom:approved'){model=mushroomAPI?.previewModel();sharedPreview=true;}
+    else if(path===laohaoAsset){model=await makeLaohaoModel();}
     else if(path.startsWith('linen:')){const v=linenV7Specs[path.slice(6)];model=(await loader.parseAsync(await exactWindowBytes(v.files,v.bytes,v.sha256),'')).scene;}
     else if(path==='preppy:approved'){const parts=await Promise.all(preppyFiles.map(async p=>{const r=await fetch(p);if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer());}));const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}model=(await loader.parseAsync(bytes.buffer,'')).scene;}
     else {const res=await fetch(path);if(!res.ok)throw Error('HTTP '+res.status);const gltf=await loader.parseAsync(await res.arrayBuffer(),'');model=gltf.scene;
      if(path==='assets/library-v6/K06_V6_EGGER_WEB.glb'){const {createLivingCollection}=await import('./assets/library-v6/living-collection.js?v=110cb45c');model.add(createLivingCollection(THREE));}
     }
+    if(!model)throw Error('Модель для превью недоступна');
     const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
     if(box.isEmpty()||!size.toArray().every(Number.isFinite))throw Error('Invalid preview geometry');
     model.position.sub(center);model.updateMatrixWorld(true);
@@ -4380,10 +4389,10 @@ async function runCatalogPreviewQueue(){
    }catch(e){console.error('Catalog preview:',path,e);for(const im of images){if(im.dataset.previewKey!==path)continue;im.dataset.previewStatus='failed';im.title=String(e.message||e);if(!im.naturalWidth)im.alt='Превью недоступно: '+(im.closest('.table-mini')?.querySelector('strong')?.textContent||'модель');}}
    finally{
     catalogPreviewQueue.delete(path);
-    if(model){const textures=new Set(),materials=new Set(),geometries=new Set();model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat){materials.add(mat);for(const v of Object.values(mat))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
+    if(model&&!sharedPreview){const textures=new Set(),materials=new Set(),geometries=new Set();model.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);for(const mat of Array.isArray(o.material)?o.material:[o.material])if(mat){materials.add(mat);for(const v of Object.values(mat))if(v?.isTexture)textures.add(v);}});geometries.forEach(g=>g?.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
    }
   }
- }catch(e){console.error('Thumbnail renderer',e);catalogPreviewQueue.clear();}
+ }catch(e){console.error('Thumbnail renderer',e);for(const [path,images] of catalogPreviewQueue)for(const im of images){if(im.dataset.previewKey===path){im.dataset.previewStatus='failed';im.title='Рендер превью недоступен: '+String(e.message||e);}}catalogPreviewQueue.clear();}
  finally{r?.dispose();r?.forceContextLoss();catalogPreviewBusy=false;}
 }
 
@@ -4429,14 +4438,7 @@ function initFurnitureCatalog(){
   const id=btn.dataset.seatToggle,input=document.getElementById(id);
   btn.addEventListener('click',()=>input.click());syncSeatToggle(id);
  }
- const meta=catalogFurnitureMeta();
- for(const [cardId,data] of Object.entries(meta)){
-  const card=document.getElementById(cardId),img=card.querySelector('.table-mini img');
-  if(!img)continue;
-  img.addEventListener('error',()=>{if(!img.dataset.fallback){img.dataset.fallback='true';scheduleCatalogPreview(img,data.model);}});
-  if(img.classList.contains('catalog-model-preview'))scheduleCatalogPreview(img,data.model);
-  else if(img.complete&&!img.naturalWidth)scheduleCatalogPreview(img,data.model);
- }
+ // A single catalogAuditPreviews() owns thumbnail loading after all product cards initialize.
  for(const button of document.querySelectorAll('[data-furniture-group]'))button.addEventListener('click',()=>{
   const group=button.dataset.furnitureGroup;
   document.getElementById('furnitureCategory').dataset.activeGroup=group;
@@ -5293,7 +5295,7 @@ function installBonrow(){
  document.querySelectorAll('[data-bonrow-rotate]').forEach(b=>b.addEventListener('click',()=>rotate(Number(b.dataset.bonrowRotate))));
  el('bonrowTop').addEventListener('click',()=>setView('top'));el('bonrowReset').addEventListener('click',()=>{if(!place(initial.x,initial.z,initial.a))message('Нет места для исходного положения.');});
  function cartItem(){return st.enabled&&group?.visible?{id:'bonrow-844227',qty:1,category:'Торшер',title:'BONROW · '+variants[st.color].label,sku:'844227 · 180 × 38 × 210 см',amount:null,photo:variants[st.color].photo,url}:null;}
- sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag)};
+ sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag),previewModel:()=>{build();const copy=group.clone(true);copy.visible=true;copy.position.set(0,0,0);copy.rotation.set(0,0,0);return copy;}};
 }
 try{bonrowAPI=installBonrow();}catch(e){console.error('Lighting accessory:',e);}
 
@@ -5371,7 +5373,7 @@ function installMushroom(){
  document.querySelectorAll('[data-mushroom-rotate]').forEach(b=>b.addEventListener('click',()=>rotate(Number(b.dataset.mushroomRotate))));
  el('mushroomReset').addEventListener('click',()=>{if(group&&floorPlace())renderCart();});
  function cartItem(){return st.enabled&&group?.visible?{id,qty:1,category:'Освещение',title:'Mushroom Table Lamp · Brass',sku:'010088 · Ø26 × H25 см',amount:null,photo,url}:null;}
- sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag)};
+ sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,dragging:()=>Boolean(drag),previewModel:()=>{build();const copy=group.clone(true);copy.visible=true;copy.position.set(0,0,0);copy.rotation.set(0,0,0);return copy;}};
 }
 try{mushroomAPI=installMushroom();}catch(e){console.error('Mushroom Brass:',e);}
 
@@ -6447,28 +6449,46 @@ try{natureAPI=installNature();renderCart()}catch(e){console.error('Nature initia
 
 function catalogAuditPreviews(){
  const root=document.getElementById('furnitureCategory');if(!root)return;
- const meta=catalogFurnitureMeta();
  const explicit={
   nessiCard:()=> 'assets/nessi-v2/nessi-v2.glb',
   preppyCard:()=> 'preppy:approved',
-  loftNewCard:()=>loftNewBase+'LOFT_NEW_'+loftNewSize+'_V4.glb',
+  loftNewCard:()=> 'assets/loft-new-v4/LOFT_NEW_'+loftNewSize+'_V4.glb',
   pipeCard:()=> 'assets/pipe-2152838-v3/pipe.glb',
   jay157Card:()=>jay157Asset,
   ecf02Card:()=> 'assets/smeg-ecf02/ecf02.glb',
   blindCard:()=>blindVariants[blindVariant].file,
   rodV5Card:()=>rodV5Specs[rodV5Variant].file,
-  linenV7Card:()=> 'linen:'+linenV7Color
+  linenV7Card:()=> 'linen:'+linenV7Color,
+  stologramCard:()=>stologramAsset(),
+  alefjallCard:()=>alefSpecs[extraChairSlots.alef1.color].file,
+  laohaoCard:()=>laohaoAsset,
+  clubCard:()=> 'club:approved',
+  storyzT3Card:()=> 'assets/storyz-tv-20261204/collection.glb',
+  bonrowCard:()=> 'bonrow:'+(document.getElementById('bonrowColor')?.value||'black'),
+  mushroomCard:()=> 'mushroom:approved'
  };
+ const localPhotos={stologramCard:'assets/catalog-previews/stologram.jpg',ferrisCard:'assets/ferris-v2/preview.jpg',loftNewCard:'assets/loft-new-v4/preview.png'};
  for(const card of root.querySelectorAll('.catalog-grid > .furniture-preview')){
   const img=card.querySelector('.table-mini img');if(!img)continue;
-  const source=()=>img.id==='rodV5Preview'?rodV5Specs[rodV5Variant].file:img.id==='linenV7Preview'?'linen:'+linenV7Color:img.id==='blindOriginalPhoto'?blindVariants[blindVariant].file:explicit[card.id]?.()||catalogFurnitureMeta()[card.id]?.model||null;
-  const tryModel=()=>{const p=source();if(p&&img.dataset.previewKey!==p)scheduleCatalogPreview(img,p);else if(!p){img.dataset.previewStatus='failed';img.title='Недоступна фотография товара';}};
-  if(!img.dataset.auditBound){img.dataset.auditBound='1';img.loading='eager';img.addEventListener('load',()=>{if(img.naturalWidth&&img.dataset.previewStatus!=='rendered')img.dataset.previewStatus='photo';});img.addEventListener('error',tryModel);}
-  if(img.id==='rodV5Preview'||img.id==='linenV7Preview'||card.id==='libraryCard'||img.classList.contains('catalog-model-preview'))tryModel();
+  const source=()=>{try{return explicit[card.id]?.()||catalogFurnitureMeta()[card.id]?.model||null;}catch(e){console.warn('Catalog preview source',card.id,e);return null;}};
+  const tryModel=()=>{
+   const p=source(),local=localPhotos[card.id];
+   if(local&&!img.dataset.localFallback&&img.getAttribute('src')!==local){img.dataset.localFallback='1';img.src=local;return;}
+   if(img.getAttribute('src')?.startsWith('data:image/png')&&img.dataset.previewStatus==='rendered'&&!img.naturalWidth){img.dataset.previewStatus='failed';return;}
+   if(p){if(img.dataset.previewKey!==p||img.dataset.previewStatus!=='queued')scheduleCatalogPreview(img,p);}
+   else{img.dataset.previewStatus='failed';img.title='Недоступна фотография товара';}
+  };
+  if(!img.dataset.auditBound){
+   img.dataset.auditBound='1';img.loading='eager';
+   img.addEventListener('load',()=>{if(img.naturalWidth&&img.dataset.previewStatus!=='queued'&&!img.getAttribute('src')?.startsWith('data:image/png'))img.dataset.previewStatus='photo';});
+   img.addEventListener('error',tryModel);
+  }
+  if(img.id==='rodV5Preview'||img.id==='linenV7Preview'||(card.id==='blindCard'&&!blindVariants[blindVariant].photo))tryModel();
   else if(!img.getAttribute('src')||(img.complete&&!img.naturalWidth))tryModel();
-  else if(img.complete&&img.naturalWidth)img.dataset.previewStatus='photo';
+  else if(img.complete&&img.naturalWidth&&img.dataset.previewStatus!=='queued')img.dataset.previewStatus='photo';
  }
 }
+
 window.cabinetCatalogAudit=()=>[...document.querySelectorAll('#furnitureCategory .catalog-grid > .furniture-preview')].map(card=>{const im=card.querySelector('.table-mini img');return {id:card.id||card.dataset.rugCard,title:card.querySelector('.table-mini strong')?.textContent||'',status:im?.dataset.previewStatus||'pending',loaded:!!im?.naturalWidth,source:im?.getAttribute('src')?.startsWith('data:')?'embedded':im?.getAttribute('src'),settings:!![...card.querySelectorAll('.catalog-settings-toggle')].find(e=>e.getClientRects().length)}});
 try{catalogAuditPreviews();}catch(e){console.error('Catalog preview audit',e)}
 
