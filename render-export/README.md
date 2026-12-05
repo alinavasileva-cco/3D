@@ -1,0 +1,5 @@
+# Local Cabinet render
+
+Open http://127.0.0.1:8766/ after running local_bridge.py with the local Blender executable and output directory. Click the pairing link; allow Chrome local network access if requested. The token is stored in the browser tab session only. In the cabinet select «Фотореалистичный рендер», choose views / 4K / current lighting, and click «Создать фоторендеры». Images appear in the dialog and can be saved as original PNGs. The local service does not upload data to GitHub or the internet. ZIP download remains available separately. The bridge runs only on 127.0.0.1, requires the paired token and trusted origin, and executes only the installed importer, not code in uploaded packages. One render job at a time; each 4K view may take several minutes. Current ambient lighting is mapped to calibrated Cycles profiles, individual fixture settings are carried from the scene. The mapping is approximate, not measured photometry. Existing configuration and geometry are preserved.
+
+Start: python local_bridge.py --blender PATH_TO_BLENDER --root OUTPUT_DIRECTORY
