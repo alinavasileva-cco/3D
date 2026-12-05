@@ -824,6 +824,32 @@ def build() -> None:
         raise ValueError("Miami Lux differs from approved WENGE model")
     shutil.copyfile(miami_src / "product.json", miami_out / "product.json")
     print("Published Miami Lux 143 with two approved upholstery materials")
+    # Elan V5: copy only the accepted GLB parts and verified manufacturer photographs.
+    elan_src = ROOT / "assets" / "elan-v5"
+    elan_out = OUT / elan_src.relative_to(ROOT)
+    elan_names = [f"part-{i}.bin" for i in range(7)]
+    elan_parts = [(elan_src / name).read_bytes() for name in elan_names]
+    elan_glb = b"".join(elan_parts)
+    elan_sha = "fd1b5c622576cad58bb4adb6823a15230cc90a1b903c744d76d93345c74decae"
+    if len(elan_glb) != 9_881_688 or hashlib.sha256(elan_glb).hexdigest() != elan_sha:
+        raise ValueError("Elan V5 approved GLB checksum mismatch")
+    if elan_glb[:4] != b"glTF" or struct.unpack_from("<II", elan_glb, 4) != (2, len(elan_glb)):
+        raise ValueError("Elan V5 GLB header invalid")
+    elan_out.mkdir(parents=True, exist_ok=True)
+    for name, raw in zip(elan_names, elan_parts):
+        (elan_out / name).write_bytes(raw)
+    for name, expected_blob in (
+        ("original-beige.jpg", "36977294da1a18df985dd51b879d9bbb92f7d287"),
+        ("original-dark.jpg", "b849476ab10d1657f59e2b7aa0e83831b3f61be8"),
+    ):
+        raw = (elan_src / name).read_bytes()
+        blob = hashlib.sha1(f"blob {len(raw)}".encode("ascii") + bytes([0]) + raw).hexdigest()
+        if raw[:3] != bytes.fromhex("ffd8ff") or blob != expected_blob:
+            raise ValueError("Elan V5 original photograph mismatch: " + name)
+        (elan_out / name).write_bytes(raw)
+    if hashlib.sha256(b"".join((elan_out / name).read_bytes() for name in elan_names)).hexdigest() != elan_sha:
+        raise ValueError("Published Elan V5 parts differ from source")
+    print("Published accepted Elan V5: seven verified GLB parts, two original photographs; SHA256", elan_sha)
     render_export_dir = OUT / "render-export"
     render_export_dir.mkdir(parents=True, exist_ok=True)
     for name in ("cabinet-export.js", "import_render.py", "local_bridge.py", "README.md"):
