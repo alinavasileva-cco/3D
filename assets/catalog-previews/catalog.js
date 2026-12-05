@@ -1,4 +1,6 @@
 const photos = {
+  "assets/miami-lux-143/velutto54-render.png": "assets/catalog-previews/web/04e7e9f6fc7b71.webp",
+  "assets/miami-lux-143/latte-original.jpg": "assets/catalog-previews/web/1d0d671f83391e.webp",
   "assets/floor-lamps-20261205/soniah-black.jpg": "assets/catalog-previews/web/967a226349ccb6.webp",
   "assets/decoo-858/original.webp": "assets/catalog-previews/web/d703026960f80b.webp",
   "assets/postermarkt-v1/gory.jpg": "assets/catalog-previews/web/a079aaf6b8bad6.webp",

@@ -3640,11 +3640,7 @@ async function loadPreppy() {
   preppyMessage('Загрузка согласованной модели Preppy V9…');
   preppyLoading=(async()=>{
     try {
-      const parts=await Promise.all(preppyFiles.map(async path=>{
-        const res=await fetch(path,{cache:'force-cache'});
-        if(!res.ok) throw Error(path+': HTTP '+res.status);
-        return new Uint8Array(await res.arrayBuffer());
-      }));
+      const parts=await Promise.all(preppyFiles.map(async path=>new Uint8Array(await modelBytes(path))));
       const total=parts.reduce((n,part)=>n+part.byteLength,0);
       if(total!==preppyExpectedBytes) throw Error('Размер файла отличается от утверждённого GLB V9');
       const combined=new Uint8Array(total);let offset=0;
@@ -4153,8 +4149,7 @@ async function loadFillis(){
  fillisMessage('Загрузка модели Fillis V4…');
  fillisLoading=(async()=>{
   try{
-   const parts=await Promise.all(["assets/fillis-v4/part01.bin","assets/fillis-v4/part02.bin","assets/fillis-v4/part03.bin","assets/fillis-v4/part04.bin","assets/fillis-v4/part05.bin","assets/fillis-v4/part06.bin","assets/fillis-v4/part07.bin","assets/fillis-v4/part08.bin","assets/fillis-v4/part09.bin","assets/fillis-v4/part10.bin","assets/fillis-v4/part11.bin","assets/fillis-v4/part12.bin","assets/fillis-v4/part13.bin","assets/fillis-v4/part14.bin","assets/fillis-v4/part15.bin"].map(async path=>{const response=await fetch(path);if(!response.ok)throw new Error(path+' HTTP '+response.status);return new Uint8Array(await response.arrayBuffer());}));
- const data=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0));let offset=0;for(const part of parts){data.set(part,offset);offset+=part.byteLength;}
+   const data=new Uint8Array(await modelBytes('assets/fillis-v4/fillis-v4.glb'));
  if(data.byteLength!==10099580)throw new Error('неверная длина GLB V4');
  if(globalThis.crypto?.subtle){const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');if(sha!=='3d5947d1e36ae8ee1a5d384dfacd5af1b6ce6d20c3e609bd2995700bafb6f5be')throw new Error('контрольная сумма GLB V4 не совпадает');}
  const glb=data.buffer;
@@ -4604,10 +4599,7 @@ async function loadRug(){
  if(!rugEnabled)return;
  const version=++rugLoadVersion;
  try{
-  const parts=await Promise.all(rugFiles.map(async f=>{
-   const r=await fetch(f);if(!r.ok)throw new Error(f+': HTTP '+r.status);
-   return new Uint8Array(await r.arrayBuffer());
-  }));
+  const parts=await Promise.all(rugFiles.map(async path=>new Uint8Array(await modelBytes(path))));
   const data=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;
   for(const part of parts){data.set(part,at);at+=part.length}
   if((rugKind==='sanderson'&&data.length!==7033840)||String.fromCharCode(...data.slice(0,4))!=='glTF')throw new Error('GLB ковра повреждён');
@@ -6296,7 +6288,7 @@ function createNessiV2(){
  const selectedURL=()=>product+'&configurationId='+variants[st.finish].id;
  function msg(v){$('nessiMessage').textContent=v}
  function sync(){$('nessiVisible').checked=st.enabled;$('nessiDecor').checked=st.decor;$('nessiFinish').value=String(st.finish);$('nessiLink').href=selectedURL();$('nessiPhotoLink').href=selectedURL();const im=$('nessiPhoto'),src=st.finish===0?base+'original.jpg':media+variants[st.finish].photo;if(im.getAttribute('src')!==src)setCatalogPhoto(im,src);for(const b of document.querySelectorAll('[data-nessi-turn]'))b.disabled=!group?.visible;}
- $('nessiPhoto').addEventListener('error',()=>{if(!$('nessiPhoto').src.endsWith('/original.jpg'))$('nessiPhoto').src=base+'original.jpg'});
+ $('nessiPhoto').addEventListener('error',()=>{setCatalogPhoto($('nessiPhoto'),base+'original.jpg')});
  function save(){try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}}
  function grain(){if(!grainPromise)grainPromise=new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(Error('Не загрузилась исходная карта древесины'));im.src=base+'grain.png';});return grainPromise;}
  async function woodMap(f,underside){
@@ -6437,7 +6429,7 @@ function createRug2API(){
  async function load(){
   if(!q.enabled||!room||q.group)return;const epoch=++q.epoch,kind=q.kind,d=rugVariants[kind];
   try{
-   const parts=await Promise.all(d.files.map(async f=>{const r=await fetch(f);if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}));
+   const parts=await Promise.all(d.files.map(async f=>{return new Uint8Array(await modelBytes(f))}));
    const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}
    if(String.fromCharCode(...bytes.slice(0,4))!=='glTF')throw Error('Повреждён GLB');
    const g=await loader.parseAsync(bytes.buffer,'');if(epoch!==q.epoch||!q.enabled){release(g.scene);return}
