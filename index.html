@@ -949,6 +949,38 @@ controls.maxPolarAngle=Math.PI-.05;controls.minDistance=.18;controls.maxDistance
 const hemi=new THREE.HemisphereLight(0xf8f4e9,0x6f716d,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff6e9,1.95);sun.position.set(-1.2,3.4,-4.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-4.1;sun.shadow.camera.right=4.1;sun.shadow.camera.top=3.5;sun.shadow.camera.bottom=-3.5;sun.shadow.camera.near=.2;sun.shadow.camera.far=22;sun.shadow.bias=-.000045;sun.shadow.normalBias=.0035;sun.target.position.set(1.6,.8,2.3);sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
 const fill=new THREE.DirectionalLight(0xd7ebff,.95);fill.position.set(3,4,6);scene.add(fill);
+// A single pending frame covers all changes received in the same event loop.
+let pendingFrame = 0;
+let layoutDirty = true;
+function requestFrame() {
+ if (!document.hidden && !pendingFrame) pendingFrame = requestAnimationFrame(animate);
+}
+function invalidateLayout() {
+ layoutDirty = true;
+ renderer.shadowMap.needsUpdate = true;
+ requestFrame();
+}
+renderer.shadowMap.autoUpdate = false;
+controls.addEventListener('change', requestFrame);
+scene.addEventListener('childadded', invalidateLayout);
+scene.addEventListener('childremoved', invalidateLayout);
+THREE.DefaultLoadingManager.onLoad = invalidateLayout;
+window.addEventListener('resize', requestFrame);
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) {
+  cancelAnimationFrame(pendingFrame);
+  pendingFrame = 0;
+  pressed.clear();
+ } else requestFrame();
+});
+for (const event of ['click', 'input', 'change']) {
+ window.addEventListener(event, invalidateLayout, true);
+}
+window.addEventListener('keydown', requestFrame, true);
+window.addEventListener('keyup', requestFrame, true);
+window.addEventListener('pointermove', event => {
+ if (event.buttons && anyFurnitureDragging()) invalidateLayout();
+}, true);
 const clock=new THREE.Clock(),pressed=new Set(),meshes=[],floors=[];
 let ceiling=null,ceilingRequestedVisible=false;
 const wallMeshes=[];
@@ -965,6 +997,7 @@ window:{pos:[1.67,1.66,.85],look:[1.7,1.3,3.5]},
 top:{pos:[1.68,6.8,2.34],look:[1.68,.15,2.34]},
 center:{pos:[1.65,1.68,2.34],look:[1.7,1.5,.15]}};
 function setView(name,immediate=false){
+ requestFrame();
 const p=presets[name];if(!p)return;view=name;
 document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
 syncCeiling()
@@ -1270,7 +1303,7 @@ try{const q=JSON.parse(localStorage.getItem(loftNewKey));if(q){loftNewEnabled=q.
 if(new URLSearchParams(location.search).get('loftnew')==='1')loftNewEnabled=true;
 const loftNewTextureCache=new Map();
 function loftNewVariant(){return loftNewVariants.find(q=>q.h===Number(loftNewSize)&&q.colors.includes(loftNewSwatches[loftNewWood].name)&&q.colors.includes(loftNewSwatches[loftNewMetal].name));}
-function loftNewMessage(t){document.getElementById('loftNewMessage').textContent=t;}
+function loftNewMessage(t){invalidateLayout();document.getElementById('loftNewMessage').textContent=t;}
 function loftNewSave(){try{localStorage.setItem(loftNewKey,JSON.stringify({enabled:loftNewEnabled,h:loftNewSize,w:loftNewWood,m:loftNewMetal,...loftNewPlacement}));}catch(e){}}
 function loftNewSync(){const q=loftNewVariant();document.getElementById('loftNewVisible').checked=loftNewEnabled;document.getElementById('loftNewSize').value=loftNewSize;document.getElementById('loftNewWood').value=loftNewWood;document.getElementById('loftNewMetal').value=loftNewMetal;document.getElementById('loftNewWoodSwatch').src=loftNewSwatches[loftNewWood].file;document.getElementById('loftNewMetalSwatch').src=loftNewSwatches[loftNewMetal].file;document.getElementById('loftNewSizeText').textContent='75 × 50 × '+loftNewSize+' см · с наполнением';document.getElementById('loftNewPrice').textContent=Number.isFinite(q?.price)?formatPrice(q.price):'Цена уточняется';for(const id of ['loftNewLink','loftNewPhotoLink'])document.getElementById(id).href=loftNewURL+(q?.id||'f8644afc-de39-11ef-a2a7-00505699dabd');}
 function loftNewFits(x,z,a){return [x,z,a].every(Number.isFinite)&&roomFootprintFits(x,z,a,.375,.25);}
@@ -1343,7 +1376,7 @@ if(new URLSearchParams(location.search).get('jay157')==='1')jay157Enabled=true;
 const jay157Textures=new Map();
 function jay157Url(){return 'https://skdesign.ru/product/jay-157-simple?productId='+jay157Variants[jay157Finish][2];}
 function jay157Sync(){document.getElementById('jay157Visible').checked=jay157Enabled;document.getElementById('jay157Finish').value=String(jay157Finish);document.getElementById('jay157Swatch').src=jay157Base+jay157Variants[jay157Finish][4];document.getElementById('jay157Decor').checked=jay157DecorVisible;document.querySelectorAll('.jay157Shop').forEach(a=>a.href=jay157Url());document.getElementById('jay157Fill').value=jay157Fill;const price=document.querySelector('#jay157Card .table-price-missing');if(price)price.textContent=jay157Variants[jay157Finish][3].toLocaleString('ru-RU')+' ₽';}
-function jay157Message(t){document.getElementById('jay157Message').textContent=t;}
+function jay157Message(t){invalidateLayout();document.getElementById('jay157Message').textContent=t;}
 function jay157Save(){try{localStorage.setItem(jay157Storage,JSON.stringify({enabled:jay157Enabled,...jay157Placement,finish:jay157Finish,decor:jay157DecorVisible,fill:jay157Fill}));}catch(e){}}
 function jay157Texture(i){if(!jay157Textures.has(i)){jay157Textures.set(i,new THREE.TextureLoader().loadAsync(jay157Base+jay157Variants[i][4]).then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=false;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}).catch(e=>{jay157Textures.delete(i);throw e}));}return jay157Textures.get(i);}
 async function jay157Apply(i){if(!Number.isInteger(i)||!jay157Variants[i])return;const serial=++jay157Serial;try{if(jay157Wood.length){const t=await jay157Texture(i);if(serial!==jay157Serial)return;for(const m of jay157Wood){m.map=t;m.color.set(0xffffff);m.needsUpdate=true;}}jay157Finish=i;jay157Sync();jay157Save();renderCart();}catch(e){if(serial===jay157Serial){jay157Sync();jay157Message('Не удалось загрузить отделку: '+e.message);}}}
@@ -1491,7 +1524,7 @@ try{const saved=JSON.parse(localStorage.getItem(libraryStorage));if(saved){libra
 const libraryParams=new URLSearchParams(location.search);
 if(libraryParams.get('library')==='1'||libraryParams.get('layout')==='B')libraryEnabled=true;
 if(Object.hasOwn(libraryFinishes,libraryParams.get('finish')))libraryFinish=libraryParams.get('finish');
-function libraryMessage(msg){document.getElementById('libraryMessage').textContent=msg;}
+function libraryMessage(msg){invalidateLayout();document.getElementById('libraryMessage').textContent=msg;}
 function syncLibrary(){
  document.getElementById('libraryVisible').checked=libraryEnabled;
  for(const b of document.querySelectorAll('[data-library-finish]')){
@@ -1596,7 +1629,7 @@ document.getElementById('blindVariant').addEventListener('change',e=>{
 });
 const blindPoseParts=new WeakMap();
 try{const saved=localStorage.getItem(blindStorage);if(saved!==null)blindEnabled=saved==='true';}catch(e){}
-function blindMessage(s){document.getElementById('blindMessage').textContent=s;}
+function blindMessage(s){invalidateLayout();document.getElementById('blindMessage').textContent=s;}
 function syncBlind(){document.getElementById('blindVisible').checked=blindEnabled;syncBlindPose();}
 function saveBlind(){try{localStorage.setItem(blindStorage,String(blindEnabled));}catch(e){}}
 function windowAperture(){
@@ -1841,7 +1874,7 @@ let ferrisHalfWidth=.315,ferrisHalfDepth=.34,ferrisFloorY=0;
 let ferrisPlacement={...ferrisDefault},ferrisHasPlacement=false;
 const ferrisRay=new THREE.Raycaster(),ferrisMouse=new THREE.Vector2();
 const ferrisPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ferrisPoint=new THREE.Vector3();
-function ferrisMessage(s){document.getElementById('ferrisMessage').textContent=s}
+function ferrisMessage(s){invalidateLayout();document.getElementById('ferrisMessage').textContent=s}
 let ferrisColor='brown';
 const ferrisColors={brown:{label:'Коричневый',hex:null}};
 const ferrisOriginalColors=new WeakMap();
@@ -2098,7 +2131,7 @@ function storyzFinishChange(){
 
 const storyzRay=new THREE.Raycaster(),storyzMouse=new THREE.Vector2();
 const storyzPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),storyzPoint=new THREE.Vector3();
-function storyzMessage(s){document.getElementById('storyzMessage').textContent=s}
+function storyzMessage(s){invalidateLayout();document.getElementById('storyzMessage').textContent=s}
 function saveStoryz(){try{localStorage.setItem(storyzStorage,JSON.stringify({enabled:storyzEnabled,body:storyzCase,print:storyzPrint,...storyzPlacement}))}catch(e){}}
 function storyzFits(x,z,a){
  if(!roomFootprintFits(x,z,a,storyzHalfWidth,storyzHalfDepth))return false;
@@ -2274,7 +2307,7 @@ let rainVariant=0;
 const rainVariants=[{"name":"Горчичный","sku":"4473845085","photo":"assets/catalog-previews/web/6cc6ed6510dbea.webp","color":[0.24,0.174,0.003],"leather":false},{"name":"Белый","sku":"4473854728","photo":"assets/catalog-previews/web/b3e8faa93b8f77.webp","color":[0.419697,0.406099,0.375371],"leather":false},{"name":"Изумрудный","sku":"4473858735","photo":"assets/catalog-previews/web/b579cfbacc5bb1.webp","color":[0.010342,0.027822,0.017127],"leather":false},{"name":"Коричневый","sku":"4473854730","photo":"assets/catalog-previews/web/6e635a82779f04.webp","color":[0.139456,0.101973,0.076115],"leather":false},{"name":"Красный","sku":"4473870377","photo":"assets/catalog-previews/web/c971bbbc305664.webp","color":[0.210441,0.01318,0.017127],"leather":false},{"name":"Пыльная роза","sku":"4473850864","photo":"assets/catalog-previews/web/d991207087135f.webp","color":[0.181121,0.125445,0.132339],"leather":false},{"name":"Салатовый","sku":"4473908485","photo":"assets/catalog-previews/web/3e05737d7cfcd6.webp","color":[0.139456,0.178331,0.01318],"leather":false},{"name":"Серый","sku":"4473879701","photo":"assets/catalog-previews/web/4af0bcf7815b48.webp","color":[0.103989,0.106029,0.106029],"leather":false},{"name":"Синий","sku":"4473880982","photo":"assets/catalog-previews/web/b4c56a4b4e50d7.webp","color":[0.015745,0.09998,0.144317],"leather":false},{"name":"Сиреневый","sku":"4473850865","photo":"assets/catalog-previews/web/4999a7ad90e4bf.webp","color":[0.213514,0.125445,0.201372],"leather":false},{"name":"Фиолетовый","sku":"4473849729","photo":"assets/catalog-previews/web/46202ee5b55648.webp","color":[0.027822,0.005827,0.018578],"leather":false},{"name":"Чёрный","sku":"103536716486","photo":"assets/catalog-previews/web/b016e3d890a87b.webp","color":[0.01318,0.01318,0.011997],"leather":false},{"name":"Экокожа белая","sku":"4473862188","photo":"assets/catalog-previews/web/6aff0898d1a4e6.webp","color":[0.392751,0.388362,0.366841],"leather":true},{"name":"Экокожа серая","sku":"4473854727","photo":"assets/catalog-previews/web/e46fe3e3082777.webp","color":[0.207395,0.226063,0.207395],"leather":true},{"name":"Экокожа красная","sku":"4473845086","photo":"assets/catalog-previews/web/f271022ee7b407.webp","color":[0.266266,0.020886,0.020886],"leather":true}];
 const rainRay=new THREE.Raycaster(),rainMouse=new THREE.Vector2();
 const rainPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),rainPoint=new THREE.Vector3();
-function rainMessage(s){document.getElementById('rainMessage').textContent=s}
+function rainMessage(s){invalidateLayout();document.getElementById('rainMessage').textContent=s}
 function saveRain(){try{localStorage.setItem(rainStorage,JSON.stringify({enabled:rainEnabled,variant:rainVariant,...rainPlacement}))}catch(e){}}
 function rainFits(x,z,a){
  if(!roomFootprintFits(x,z,a,rainHalfWidth,rainHalfDepth))return false;
@@ -2478,7 +2511,7 @@ let spinVariant=0;
 const spinVariants=[{"id":"1d2d5659-1cd9-11ee-a21c-00505699dabd","name":"Кресло СПИН, 80 см, микровелюр (горчичный)","material":"Белла","code":"15","hex":"#f2dc85","price":77400,"photo":"assets/catalog-previews/web/c8e10901316b17.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/7a/05/6b/7a056b523bd83d31368189293507db91--w_100.webp","photo_median_rgb":[0.6039215922355652,0.44705885648727417,0.23137256503105164],"kind":"velour","color":[0.4286904966139066,0.238397573812271,0.030713443732993635],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5659-1cd9-11ee-a21c-00505699dabd"},{"id":"add36a09-b8eb-11ed-a1ff-00505699dabd","name":"Кресло СПИН, 80 см, букле (бежевый)","material":"Букле","code":"Беж","hex":"#69655d","price":103200,"photo":"assets/catalog-previews/web/5107800b1d800d.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/58/3a/15/583a15afdc988e37faae2b9e785fbd15--w_100.webp","photo_median_rgb":[0.6352941393852234,0.5803921818733215,0.5137255191802979],"kind":"boucle","color":[0.4960040670864732,0.4065403632856225,0.3115800973327126],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=add36a09-b8eb-11ed-a1ff-00505699dabd"},{"id":"ce3dcfca-ecb4-11ed-a214-00505699dabd","name":"Кресло СПИН, 80 см, букле (темно-коричневый)","material":"Букле","code":"Браун","hex":"#7f7b73","price":103200,"photo":"assets/catalog-previews/web/545dc0c242470f.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/cb/f5/2c/cbf52c02a54cdd21f4335083848a5546--w_100.webp","photo_median_rgb":[0.32156863808631897,0.30588236451148987,0.29411765933036804],"kind":"boucle","color":[0.11583215734298254,0.10458773882295017,0.09659075302568268],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=ce3dcfca-ecb4-11ed-a214-00505699dabd"},{"id":"c1a49456-8834-11ed-bbf0-005056abfb9b","name":"Кресло СПИН, 80 см, букле (белый)","material":"Букле","code":"Вайт","hex":"#b5b3ae","price":103200,"photo":"assets/catalog-previews/web/5965fa1c2c2cc7.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/d1/f4/d1/d1f4d1199ee1cc56339bdde7476cebe2--w_100.webp","photo_median_rgb":[0.847058892250061,0.8274510502815247,0.8000000715255737],"kind":"boucle","color":[0.94,0.8942535832611576,0.8289378172356365],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=c1a49456-8834-11ed-bbf0-005056abfb9b"},{"id":"e5bc8790-d60e-11ed-a211-00505699dabd","name":"Кресло СПИН, 80 см, букле (кофейный)","material":"Букле","code":"Латте","hex":"#75726f","price":103200,"photo":"assets/catalog-previews/web/ec514c235aba71.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/90/8c/80/908c80b4809827cc9e3713cbe65afcc8--w_100.webp","photo_median_rgb":[0.6392157077789307,0.6313725709915161,0.6274510025978088],"kind":"boucle","color":[0.502793711434073,0.4892682095069798,0.48258601626097114],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=e5bc8790-d60e-11ed-a211-00505699dabd"},{"id":"3a9d0c79-adbd-11ed-bc31-005056abfb9b","name":"Кресло СПИН, 80 см, велюр (бежевый)","material":"Велутто","code":"05","hex":"#a48e68","price":64500,"photo":"assets/catalog-previews/web/d9facd235eeb61.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/e1/54/4a/e1544a9302b888c78292e78f15e07462--w_100.webp","photo_median_rgb":[0.6392157077789307,0.572549045085907,0.5058823823928833],"kind":"velour","color":[0.502793711434073,0.3946004770828856,0.3013668701585512],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=3a9d0c79-adbd-11ed-bc31-005056abfb9b"},{"id":"6302ab37-d93c-11ed-a214-00505699dabd","name":"Кресло СПИН, 80 см, велюр (тепло-серый)","material":"Велутто","code":"08","hex":"#777675","price":64500,"photo":"assets/catalog-previews/web/b120ec2fc5b0ec.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/fd/eb/ed/fdebed3e933a828b833d395f3e977590--w_100.webp","photo_median_rgb":[0.4862745404243469,0.45098042488098145,0.4078431725502014],"kind":"velour","color":[0.2766976244014825,0.23535536768083,0.1900397537174943],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=6302ab37-d93c-11ed-a214-00505699dabd"},{"id":"034196dc-a3c3-11ed-bc21-005056abfb9b","name":"Кресло СПИН, 80 см, велюр (светло-серый)","material":"Велутто","code":"12","hex":"#6f757a","price":64500,"photo":"assets/catalog-previews/web/fcbd1bbe3a0337.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/13/fc/1e/13fc1ebf9da638dc798cd2608d5a097a--w_100.webp","photo_median_rgb":[0.46274513006210327,0.4941176772117615,0.5254902243614197],"kind":"velour","color":[0.24870335552447725,0.2864179355146026,0.3272736015510346],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=034196dc-a3c3-11ed-bc21-005056abfb9b"},{"id":"1d2d57a9-1cd9-11ee-a21c-00505699dabd","name":"Кресло СПИН, 80 см, велюр (холодный синий)","material":"Велутто","code":"54","hex":"#46535e","price":64500,"photo":"assets/catalog-previews/web/37735a395b94d5.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/d0/53/90/d05390f8e10338f777af28d3934f6f15--w_100.webp","photo_median_rgb":[0.11764706671237946,0.23137256503105164,0.3019607961177826],"kind":"velour","color":[0.017823183578760046,0.06003970827775632,0.10188082247151511],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d57a9-1cd9-11ee-a21c-00505699dabd"},{"id":"87e26f43-d2f6-11ed-a211-00505699dabd","name":"Кресло СПИН, 80 см, велюр (пыльно-оранжевый)","material":"Велутто","code":"55","hex":"#e1b9a9","price":64500,"photo":"assets/catalog-previews/web/825ba328e72a32.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/b1/01/83/b101832f0e555111633dc819aa232e8e--w_100.webp","photo_median_rgb":[0.545098066329956,0.30980393290519714,0.26274511218070984],"kind":"velour","color":[0.35443494690564104,0.10733615127552913,0.07705352285470303],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=87e26f43-d2f6-11ed-a211-00505699dabd"},{"id":"931755ee-b698-11ed-bc3d-005056abfb9b","name":"Кресло СПИН, 80 см, натуральная кожа (капучино)","material":"Кожа Суприм","code":"Гоби","hex":"#78716c","price":109700,"photo":"assets/catalog-previews/web/ca2cc85c68956c.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/45/f9/0d/45f90dd04af72b774a92d25d7c9f497e--w_100.webp","photo_median_rgb":[0.4901961088180542,0.4431372880935669,0.4078431725502014],"kind":"leather","color":[0.28153330890212974,0.2266944645669792,0.1900397537174943],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=931755ee-b698-11ed-bc3d-005056abfb9b"},{"id":"1d2d57e1-1cd9-11ee-a21c-00505699dabd","name":"Кресло СПИН, 80 см, натуральная кожа (мятный)","material":"Кожа Суприм","code":"Минт","hex":"#cbd9d5","price":109700,"photo":"assets/catalog-previews/web/74444aaa782295.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/63/88/f8/6388f8c96340b6a6b069cd63a0b8b84d--w_100.webp","photo_median_rgb":[0.32156863808631897,0.3764706254005432,0.34117648005485535],"kind":"leather","color":[0.11583215734298254,0.16057804002944484,0.13083864697796474],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d57e1-1cd9-11ee-a21c-00505699dabd"},{"id":"1d2d5691-1cd9-11ee-a21c-00505699dabd","name":"Кресло СПИН, 80 см, натуральная кожа (темно-синий)","material":"Кожа Суприм","code":"Моана","hex":"#979aaa","price":109700,"photo":"assets/catalog-previews/web/3ff0407168061f.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/95/80/85/9580856385289c8ac918396ff6428a9d--w_100.webp","photo_median_rgb":[0.1882353127002716,0.20784315466880798,0.2352941334247589],"kind":"leather","color":[0.040575800100305565,0.0488736980119502,0.062031889892971016],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5691-1cd9-11ee-a21c-00505699dabd"},{"id":"1d2d5739-1cd9-11ee-a21c-00505699dabd","name":"Кресло СПИН, 80 см, натуральная кожа (молочный)","material":"Кожа Суприм","code":"Натура","hex":"#fdf3c7","price":109700,"photo":"assets/catalog-previews/web/31aff42dc32053.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/25/5b/d4/255bd41ce3cbb99f7f587c9929566377--w_100.webp","photo_median_rgb":[0.8156863451004028,0.7882353663444519,0.7411764860153198],"kind":"leather","color":[0.8659072004937429,0.8018263831205488,0.6985952425825319],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=1d2d5739-1cd9-11ee-a21c-00505699dabd"},{"id":"f9cc865d-decd-11ed-a214-00505699dabd","name":"Кресло СПИН, 80 см, натуральная кожа (темно-серый)","material":"Кожа Суприм","code":"Неро","hex":"#a6a6a6","price":109700,"photo":"assets/catalog-previews/web/e03e6899a9910c.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/eb/6d/1e/eb6d1e28dd9a61b393709259756706fd--w_100.webp","photo_median_rgb":[0.2392157018184662,0.2392157018184662,0.2392157018184662],"kind":"leather","color":[0.06406210759009194,0.06406210759009194,0.06406210759009194],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=f9cc865d-decd-11ed-a214-00505699dabd"},{"id":"ed92d02e-c658-11ed-a206-00505699dabd","name":"Кресло СПИН, 80 см, велюр (сиреневый)","material":"Манхэттен","code":"22","hex":"#7a3046","price":90300,"photo":"assets/catalog-previews/web/edebe9ad645b95.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/42/b6/94/42b694a983c4c69a4d3def00265c9e77--w_100.webp","photo_median_rgb":[0.3490196168422699,0.22352942824363708,0.2666666805744171],"kind":"velour","color":[0.13714155721327953,0.0561686260950737,0.0793556359497494],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=ed92d02e-c658-11ed-a206-00505699dabd"},{"id":"6e4b7e27-e8e4-11ed-a214-00505699dabd","name":"Кресло СПИН, 80 см, шенилл (светло-серый)","material":"Марсель","code":"Фог","hex":"#a19692","price":77400,"photo":"assets/catalog-previews/web/1ed2d5c33e8ac1.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/44/ac/2e/44ac2e5b6f61b32d42f594c72835896e--w_100.webp","photo_median_rgb":[0.5568627715110779,0.501960813999176,0.5137255191802979],"kind":"chenille","color":[0.371340964929681,0.29633457652735373,0.3115800973327126],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=6e4b7e27-e8e4-11ed-a214-00505699dabd"},{"id":"4c771b68-d09b-11ee-a245-00505699dabd","name":"Кресло СПИН, 80 см, велюр (серо-бежевый)","material":"Премьер","code":"07","hex":"#93918c","price":77400,"photo":"assets/catalog-previews/web/49825c199bbefc.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/40/3d/a6/403da67cfa5b7bd088a004c9bb724e26--w_100.webp","photo_median_rgb":[0.6000000238418579,0.5529412031173706,0.5058823823928833],"kind":"velour","color":[0.43730289108708226,0.365654547820379,0.3013668701585512],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=4c771b68-d09b-11ee-a245-00505699dabd"},{"id":"6bb5e673-87a1-11ed-bbef-005056abfb9b","name":"Кресло СПИН, 80 см, велюр (травяной)","material":"Премьер","code":"17","hex":"#d3e3b0","price":77400,"photo":"assets/catalog-previews/web/fb90dbd6663443.webp","swatch":"https://storage.yandexcloud.net/skdesign/information_system/media/52/34/ff/5234ff260c395d9763c4c74d7c005445--w_100.webp","photo_median_rgb":[0.16470588743686676,0.2196078598499298,0.10588236153125763],"kind":"velour","color":[0.03178507629384379,0.0542893076336742,0.015046082146275196],"url":"https://skdesign.ru/product/spin?productId=19f1d358-5e75-11ed-bbb5-005056abfb9b&configurationId=6bb5e673-87a1-11ed-bbef-005056abfb9b"}];
 const spinRay=new THREE.Raycaster(),spinMouse=new THREE.Vector2();
 const spinPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),spinPoint=new THREE.Vector3();
-function spinMessage(s){document.getElementById('spinMessage').textContent=s}
+function spinMessage(s){invalidateLayout();document.getElementById('spinMessage').textContent=s}
 function saveSpin(){try{localStorage.setItem(spinStorage,JSON.stringify({enabled:spinEnabled,variant:spinVariant,...spinPlacement}))}catch(e){}}
 function spinFits(x,z,a){return [x,z,a].every(Number.isFinite)&&roomFootprintFits(x,z,a,spinHalfWidth,spinHalfDepth);}
 function spinAutoFits(x,z,a){
@@ -3001,7 +3034,7 @@ let tableFloorY=0,tableHalfWidth=.75,tableHalfDepth=.4,tableScale=1;
 let tablePlacement={...tableDefault};
 const tableRay=new THREE.Raycaster(),tableMouse=new THREE.Vector2();
 const tablePlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tablePoint=new THREE.Vector3();
-function tableMessage(value){document.getElementById('tableMessage').textContent=value}
+function tableMessage(value){invalidateLayout();document.getElementById('tableMessage').textContent=value}
 function saveTable(){
  try{localStorage.setItem(tableKey,JSON.stringify({enabled:tableEnabled,x:tablePlacement.x,z:tablePlacement.z,a:tablePlacement.a}))}catch(e){}
 }
@@ -3247,7 +3280,7 @@ let stologramFloorY=0,stologramHalfWidth=.7,stologramHalfDepth=.35,stologramScal
 let stologramPlacement={...stologramDefault};
 const stologramRay=new THREE.Raycaster(),stologramMouse=new THREE.Vector2();
 const stologramPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),stologramPoint=new THREE.Vector3();
-function stologramMessage(value){document.getElementById('stologramMessage').textContent=value}
+function stologramMessage(value){invalidateLayout();document.getElementById('stologramMessage').textContent=value}
 function saveStologram(){
  try{localStorage.setItem(stologramKey,JSON.stringify({enabled:stologramEnabled,x:stologramPlacement.x,z:stologramPlacement.z,a:stologramPlacement.a,finish:stologramFinish,size:stologramSize}))}catch(e){}
 }
@@ -3489,7 +3522,7 @@ let preppyPlacement = {...preppyDefault};
 const preppyRay = new THREE.Raycaster(), preppyMouse = new THREE.Vector2();
 const preppyPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const preppyPoint = new THREE.Vector3();
-function preppyMessage(message) { document.getElementById('preppyMessage').textContent = message; }
+function preppyMessage(message) {invalidateLayout(); document.getElementById('preppyMessage').textContent = message; }
 function savePreppy() {
   try { localStorage.setItem(preppyStorage, JSON.stringify({enabled:preppyEnabled,...preppyPlacement})); } catch (_) {}
 }
@@ -3659,7 +3692,7 @@ let oskarPlacement={...oskarDefault};
 const oskarRay=new THREE.Raycaster(),oskarMouse=new THREE.Vector2();
 const oskarPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 const oskarPoint=new THREE.Vector3();
-function oskarMessage(msg){document.getElementById('oskarMessage').textContent=msg}
+function oskarMessage(msg){invalidateLayout();document.getElementById('oskarMessage').textContent=msg}
 function saveOskar(){
  try{localStorage.setItem(oskarStorage,JSON.stringify({enabled:oskarEnabled,x:oskarPlacement.x,z:oskarPlacement.z,a:oskarPlacement.a}))}catch(e){}
 }
@@ -3841,7 +3874,7 @@ let neptunPlacement={...neptunDefault};
 const neptunRay=new THREE.Raycaster(),neptunMouse=new THREE.Vector2();
 const neptunPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 const neptunPoint=new THREE.Vector3();
-function neptunMessage(msg){document.getElementById('neptunMessage').textContent=msg}
+function neptunMessage(msg){invalidateLayout();document.getElementById('neptunMessage').textContent=msg}
 function saveNeptun(){
  try{localStorage.setItem(neptunStorage,JSON.stringify({enabled:neptunEnabled,x:neptunPlacement.x,z:neptunPlacement.z,a:neptunPlacement.a}))}catch(e){}
 }
@@ -4020,7 +4053,7 @@ let fillisPlacement={...fillisDefault};
 const fillisRay=new THREE.Raycaster(),fillisMouse=new THREE.Vector2();
 const fillisPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 const fillisPoint=new THREE.Vector3();
-function fillisMessage(msg){document.getElementById('fillisMessage').textContent=msg}
+function fillisMessage(msg){invalidateLayout();document.getElementById('fillisMessage').textContent=msg}
 function saveFillis(){
  try{localStorage.setItem(fillisStorage,JSON.stringify({enabled:fillisEnabled,x:fillisPlacement.x,z:fillisPlacement.z,a:fillisPlacement.a}))}catch(e){}
 }
@@ -4197,7 +4230,7 @@ let rugInit={x:1.75,z:2.30,a:0},rugStorage='cabinet1_matmi148107_v1';
 const rugRay=new THREE.Raycaster(),rugMouse=new THREE.Vector2(),rugPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),rugPoint=new THREE.Vector3();
 let rug=null,dragRug=null,rugFloorY=0,rugLoadVersion=0,rugKind='sanderson',rugHalfWidth=.7,rugHalfDepth=1,rugEnabled=true;
 let rug2API=null;
-function rugMessage(s){document.getElementById('rugMessage').textContent=s}
+function rugMessage(s){invalidateLayout();document.getElementById('rugMessage').textContent=s}
 function rugFits(x,z,a){
  if(!roomFootprintFits(x,z,a,rugHalfWidth,rugHalfDepth))return false;
  return true;
@@ -4442,6 +4475,7 @@ function cartItemsSelected(){
  return enrichCatalogCart(chosen);
 }
 function renderCart(){
+ invalidateLayout();
  const items=cartItemsSelected();
  const total=items.reduce((acc,item)=>acc+(Number.isFinite(item.amount)?item.amount*item.qty:0),0);
  const count=items.reduce((acc,item)=>acc+item.qty,0);
@@ -4614,7 +4648,7 @@ loadRoom().then(gltf=>{
 });
 
 // Schedule the first frame independently of subsequent optional accessory setup.
-requestAnimationFrame(animate);
+invalidateLayout();
 
 /* Product cards on 3D objects, for desktop hover and mobile tap.
    Only already selected, visible furniture and rugs are pickable.
@@ -4886,13 +4920,23 @@ function endExtraChairDrag(e){if(!extraChairDragging||extraChairDragging.id!==e.
 document.addEventListener('pointerup',endExtraChairDrag,true);document.addEventListener('pointercancel',endExtraChairDrag,true);
 
 function animate(){
- requestAnimationFrame(animate);const dt=clock.getDelta();
+ pendingFrame = 0;
+ const dt = clock.getDelta();
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
  updateMovement(dt);controls.update();
- // Render independently from optional furniture updates; one accessory cannot blank the room.
- try{renderer.render(scene,camera);window.cabinetBoot.frame=true;}catch(e){window.cabinetStartupError(e.message);return;}
- if(performance.now()-(animate.lastBadge||0)>300){animate.lastBadge=performance.now();try{refreshPlacementBadges();}catch(e){}}
+ if (layoutDirty) {
+  layoutDirty = false;
  for(const [name,tick] of [['workspace',workspaceTick],['SMEG',smegTick],['coffee',()=>coffeeAPI?.tick()],['Bubble Mart',bubbleTick],['BONROW',()=>bonrowAPI?.tick()],['Floor lamps',()=>floorLampsAPI?.tick()],['Mushroom Brass',()=>mushroomAPI?.tick()],['desk styling',()=>deskStylingAPI?.tick()]]){try{tick();}catch(e){if(!animate.reported)animate.reported=new Set();if(!animate.reported.has(name)){animate.reported.add(name);console.error(name+' update:',e);}}}
+  refreshPlacementBadges();
+ }
+ try {
+  renderer.render(scene,camera);
+  window.cabinetBoot.frame = true;
+ } catch (error) {
+  window.cabinetStartupError(error.message);
+  return;
+ }
+ if (animation || pressed.size) requestFrame();
 }
 jay157Sync();
 document.getElementById('jay157Visible').addEventListener('change',e=>setJay157Enabled(e.target.checked));
@@ -5107,7 +5151,7 @@ function installCoffee(THREE,env,variants,photo,supportHeight){
   if(!room)return;
   if(!group){if(!error){status('Загрузка 3D кофеварки…');void load()}return}
   if(drag)return;
-  const now=performance.now();if(!force&&now-last<100)return;last=now;
+  const now=performance.now();last=now;
   const list=hosts(),next=layout(list);if(!force&&next===sig)return;
   cache=new Map();sig=next;
   const h=hostBy(st.host);
@@ -5296,7 +5340,7 @@ function installMushroom(){
  function floorPlace(){scene.updateMatrixWorld(true);for(const [x,z] of [[initial.x,initial.z],[1.75,2.3],[1.3,1.4],[2.1,2.5]]){downRay.set(v(x,6,z),down);downRay.near=0;downRay.far=12;const hit=downRay.intersectObjects(floors,true).find(h=>up(h)&&support(h));if(hit&&attach(hit))return true;}return false;}
  function tick(){if(!room||!st.enabled)return;
   build();
-  if(!placed){if(performance.now()-lastSearch<300)return;lastSearch=performance.now();const h=findAt(st.x,st.y,st.z);if(h?attach(h):floorPlace()){renderCart();}else message('Нет подходящей опорной поверхности.');return;}
+  if(!placed){lastSearch=performance.now();const h=findAt(st.x,st.y,st.z);if(h?attach(h):floorPlace()){renderCart();}else message('Нет подходящей опорной поверхности.');return;}
   if(anchor){if(!anchor.host.parent||!visible(anchor.host)){if(group.visible){group.visible=false;sync();renderCart();}return;}
    anchor.host.updateWorldMatrix(true,false);const p=anchor.host.localToWorld(anchor.local.clone());const yaw=new THREE.Euler().setFromQuaternion(anchor.host.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
    const moved=group.position.distanceToSquared(v(p.x,p.y+.0005,p.z))>1e-10||Math.abs(yaw-anchor.lastYaw)>1e-6;
