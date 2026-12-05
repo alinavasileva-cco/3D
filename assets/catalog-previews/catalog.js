@@ -1,4 +1,6 @@
 const photos = {
+  "assets/elan-v5/original-dark.jpg": "assets/catalog-previews/web/28bfa7a5bd82f7.webp",
+  "assets/elan-v5/original-beige.jpg": "assets/catalog-previews/web/c368e0ea1aa932.webp",
   "assets/miami-lux-143/velutto54-render.png": "assets/catalog-previews/web/04e7e9f6fc7b71.webp",
   "assets/miami-lux-143/latte-original.jpg": "assets/catalog-previews/web/1d0d671f83391e.webp",
   "assets/floor-lamps-20261205/soniah-black.jpg": "assets/catalog-previews/web/967a226349ccb6.webp",
