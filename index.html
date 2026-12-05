@@ -634,7 +634,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 </div>
 <div id="status" style="display:none" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Загрузка 3D-модели…</span></div>
 <div id="progress" style="display:none"><div id="fill"></div></div>
-<div id="toolbar"><a href="cabinet_photo.png" target="_blank" rel="noopener">Фоторендер ↗</a><button id="full">На весь экран ⛶</button></div>
+<div id="toolbar"><button id="cabinetCyclesExport" type="button">Фотореалистичный рендер</button><a href="cabinet_photo.png" target="_blank" rel="noopener">Фоторендер ↗</a><button id="full">На весь экран ⛶</button></div>
 <aside id="inspector" aria-label="Каталог мебели, ковров и окна">
 <div class="ins-head" style="margin-bottom:9px">Выбор предметов</div>
 <div class="catalog-tabs" role="tablist" aria-label="Каталог и палитра"><button type="button" role="tab" id="tabFurniture" aria-controls="furnitureCategory" aria-selected="true" data-catalog-tab="furniture">Мебель</button><button type="button" role="tab" id="tabPalette" aria-controls="paletteCategory" aria-selected="false" data-catalog-tab="palette">Палитра</button></div><div id="catalogSettings" hidden><div class="catalog-settings-header"><strong id="catalogSettingsTitle"></strong><button type="button" id="catalogSettingsClose" aria-label="Свернуть настройки">Свернуть ×</button></div><div class="catalog-settings-content" data-settings-panel="tableCard" hidden><label class="rug-check"><input type="checkbox" data-desk-styling="eureka" checked><span>Наполнение стола</span></label><details style="font-size:11px;line-height:1.55;margin:5px 0 10px"><summary>Предметы и магазины</summary><div style="display:grid;gap:4px;padding-top:6px"><a href="https://re-store.ru/catalog/MWUC3/" target="_blank" rel="noopener noreferrer">iMac · restore:</a><a href="https://re-store.ru/catalog/MXK53/" target="_blank" rel="noopener noreferrer">Apple Magic Mouse</a><a href="https://re-store.ru/catalog/MK2A3/" target="_blank" rel="noopener noreferrer">Magic Keyboard</a><a href="https://tkano.ru/catalog/dekor-dlya-doma/stolovaya-posuda/kruzhka-belogo-tsveta-s-fakturnym-risunkom-iz-kollektsii-essential-350ml/" target="_blank" rel="noopener noreferrer">TKANO Essential · кружка</a><a href="https://tkano.ru/catalog/dekor-dlya-doma/stolovaya-posuda/kruzhka-bezhevogo-tsveta-s-avtorskim-printom-iz-kollektsii-freak-fruit-350ml/" target="_blank" rel="noopener noreferrer">TKANO Freak Fruit · кружка</a><a href="https://lemanapro.ru/rooms/rasteniya-dlya-domashnego-ofisa/" target="_blank" rel="noopener noreferrer">Лемана ПРО · растения</a><a href="https://shop.garagemca.org/ru/books/design/the-art-of-color-4169.html" target="_blank" rel="noopener noreferrer">Искусство цвета</a><a href="https://shop.garagemca.org/ru/books/design/graphic-design/5-48638.html" target="_blank" rel="noopener noreferrer">Модульные системы</a><a href="https://www.komus.ru/katalog/bumaga-i-bumazhnye-izdeliya/tetradi-i-bloknoty/biznes-tetradi-i-biznes-bloknoty/biznes-bloknot-deli-squared-notebook-a5-96-listov-70-g-kv-m-chernyj-v-kletku-na-sshivke/p/1741972/" target="_blank" rel="noopener noreferrer">Блокнот Deli A5</a><a href="https://nordihome.ru/shop/susig/" target="_blank" rel="noopener noreferrer">IKEA SUSIG · пробка</a><a href="https://stologram.ru/ozon" target="_blank" rel="noopener noreferrer">STOLOGRAM · органайзер</a><small>Визуальная комплектация по товарам, модели приближённые. Аксессуары отдельно не начисляются в корзине.</small></div></details>
@@ -4942,7 +4942,7 @@ function endExtraChairDrag(e){if(!extraChairDragging||extraChairDragging.id!==e.
 document.addEventListener('pointerup',endExtraChairDrag,true);document.addEventListener('pointercancel',endExtraChairDrag,true);
 
 function animate(){
- requestAnimationFrame(animate);const dt=clock.getDelta();
+ requestAnimationFrame(animate);const dt=clock.getDelta();if(window.cabinetExportFreeze)return;
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
  updateMovement(dt);controls.update();
  // Render independently from optional furniture updates; one accessory cannot blank the room.
@@ -5411,7 +5411,7 @@ function installApprovedFloorLamps(){
  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
  function cart(q){return q.enabled&&q.g?.visible?{id:q.c.id,qty:1,category:q.c.category||'Торшер',title:q.c.title+' · '+q.v.label,sku:q.c.sku+' · '+q.c.size,amount:null,photo:(q.c.base||base)+q.v.photo,url:q.v.url}:null;}
  for(const q of slots){const c=q.c.card;el(c+'Visible').addEventListener('change',e=>enabled(q,e.target.checked));el(c+'Color').addEventListener('change',e=>{const v=q.c.colors.find(v=>v.key===e.target.value);if(!v||v===q.v)return;q.v=v;q.epoch++;if(q.g)q.g.visible=false;sync(q);save();if(q.enabled)void load(q);renderCart();});document.querySelectorAll('[data-floor-rotate="'+c+'"]').forEach(b=>b.addEventListener('click',()=>rotate(q,Number(b.dataset.deg))));sync(q);}
- return {tick(){if(room)for(const q of slots)if(q.enabled&&!q.loading&&!q.g?.visible)void load(q)},items:()=>slots.map(cart).filter(Boolean),groups:()=>slots.map(q=>[q.c.id,q.g]),has:id=>slots.some(q=>q.c.id===id),rotate:(id,d)=>{const q=slots.find(q=>q.c.id===id);if(q)rotate(q,d)},dragging:()=>!!drag,remove:id=>{const q=slots.find(q=>q.c.id===id);if(q)enabled(q,false)},clear:()=>slots.forEach(q=>enabled(q,false))};
+ return {tick(){if(room)for(const q of slots)if(q.enabled&&!q.loading&&!q.g?.visible)void load(q)},items:()=>slots.map(cart).filter(Boolean),groups:()=>slots.map(q=>[q.c.id,q.g]),expected:()=>slots.filter(q=>q.enabled).map(q=>[q.c.id,q.g]),has:id=>slots.some(q=>q.c.id===id),rotate:(id,d)=>{const q=slots.find(q=>q.c.id===id);if(q)rotate(q,d)},dragging:()=>!!drag,remove:id=>{const q=slots.find(q=>q.c.id===id);if(q)enabled(q,false)},clear:()=>slots.forEach(q=>enabled(q,false))};
 }
 try{floorLampsAPI=installApprovedFloorLamps();}catch(e){console.error('Approved floor lamps:',e);}
 
@@ -6443,7 +6443,7 @@ function end(e){if(drag?.id!==e.pointerId)return;e.stopImmediatePropagation();dr
 document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
 function items(){return slots.filter(q=>q.on).map(q=>({id:'nature-'+(q.i+1),qty:1,category:'Освещение',title:'Nature · '+vs[q.color][0],sku:vs[q.color][1]+' · Ø13 × H115 см',amount:null,photo:base+q.color+'.png',url:vs[q.color][2]}))}
 sync();for(const q of slots)if(q.on)load(q);
-return {items,remove,clear:()=>slots.forEach(q=>remove('nature-'+(q.i+1))),dragging:()=>!!drag};
+return {items,remove,clear:()=>slots.forEach(q=>remove('nature-'+(q.i+1))),dragging:()=>!!drag,groups:()=>slots.map(q=>['nature-'+(q.i+1),q.g]),expected:()=>slots.filter(q=>q.on).map(q=>['nature-'+(q.i+1),q.g])};
 }
 try{natureAPI=installNature();renderCart()}catch(e){console.error('Nature initialization',e)}
 
@@ -6493,4 +6493,31 @@ function catalogAuditPreviews(){
 window.cabinetCatalogAudit=()=>[...document.querySelectorAll('#furnitureCategory .catalog-grid > .furniture-preview')].map(card=>{const im=card.querySelector('.table-mini img');return {id:card.id||card.dataset.rugCard,title:card.querySelector('.table-mini strong')?.textContent||'',status:im?.dataset.previewStatus||'pending',loaded:!!im?.naturalWidth,source:im?.getAttribute('src')?.startsWith('data:')?'embedded':im?.getAttribute('src'),settings:!![...card.querySelectorAll('.catalog-settings-toggle')].find(e=>e.getClientRects().length)}});
 try{catalogAuditPreviews();}catch(e){console.error('Catalog preview audit',e)}
 
+
+/* CABINET_CYCLES_EXPORT_V1: additive integration; no configuration writes. */
+function cabinetRenderGroups(){
+ const candidates=[
+  ['chess-v3',chessAPI?.group()],['nessi-v2',nessiAPI?.group()],['tilden-v3',tildenAPI?.group()],['pipe-2152838',pipeAPI?.group()],['mushroom-010088',mushroomAPI?.group()],['bonrow-844227',bonrowAPI?.group()],...(floorLampsAPI?.groups()||[]),['bubble-mart-40',bubble],['bubble-mart-40-2',bubble2],['smeg-ecf02',coffeeAPI?.group()],['table-01-v4',table],['stologram-custom-v1',stologram],['preppy-v9',preppy],['oskar-v1',oskar],
+  ['neptun-v2',neptun],['fillis-v4',fillis],['smeg-fab5lor6-v15',smeg],['storyz-bs3',storyz],['rain-116',rain],['spin-v6',spin],['ferris-v2',ferris],['library-v6',library],['loft-new-v4',loftNew],['jay157-filled-v2',jay157],['hex-rack-6268717879',hexRack],['laohao-6244280677',laohao],['decoo-858-v4',blind],
+  ['rug-'+rugKind,rug],...(rug2API?.groups()||[]),...Object.values(extraChairSlots).map(q=>[q.id,q.group]),...(posterAPI?.groups()||[]),...(storyzTVAPI?.groups()||[])
+ ];
+ candidates.push(['workspace-v4',workspaceModels.get(workspaceWidth)],['rod-v5',rodV5Object],['linen-v7',linenV7Object],...(natureAPI?.groups()||[]));
+ return candidates;
+}
+function cabinetRenderExpected(){
+ return [
+  ...Object.values(extraChairSlots).filter(q=>q.enabled).map(q=>[q.id,q.group]),
+  ...(workspaceEnabled&&stologramEnabled?[['workspace-v4',workspaceModels.get(workspaceWidth)]]:[]),
+  ...(smegEnabled?[['smeg-fab5lor6-v15',smeg]]:[]),
+  ...(natureAPI?.expected()||[]),...(floorLampsAPI?.expected()||[])
+ ];
+}
+function cabinetRenderPending(){
+ return !window.cabinetBoot.ready||!window.cabinetBoot.frame||anyFurnitureDragging()||Boolean([bubbleLoading,jay157Loading,hexRackLoading,laohaoLoading,libraryLoading,blindLoading,ferrisLoading,storyzLoading,rainLoading,spinLoading,smegLoading,tableLoading,stologramLoading,preppyLoading,oskarLoading,neptunLoading,fillisLoading].some(Boolean)||workspacePending.size);
+}
+import('./render-export/cabinet-export.js').then(m=>{
+ const ctx={THREE,scene,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes,freeze:v=>{window.cabinetExportFreeze=Boolean(v)}};
+ m.installCabinetExport(ctx);
+ window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:(opts,onProgress=()=>{},writer=null)=>m.exportPackage(ctx,opts,onProgress,writer)};
+}).catch(e=>{const b=document.getElementById('cabinetCyclesExport');if(b){b.disabled=true;b.title='Ошибка загрузки модуля: '+e.message;}console.error('Cabinet Cycles export initialization',e);});
 </script></body></html>
