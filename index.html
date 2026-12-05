@@ -1307,7 +1307,7 @@ function loftNewMessage(t){invalidateLayout();document.getElementById('loftNewMe
 function loftNewSave(){try{localStorage.setItem(loftNewKey,JSON.stringify({enabled:loftNewEnabled,h:loftNewSize,w:loftNewWood,m:loftNewMetal,...loftNewPlacement}));}catch(e){}}
 function loftNewSync(){const q=loftNewVariant();document.getElementById('loftNewVisible').checked=loftNewEnabled;document.getElementById('loftNewSize').value=loftNewSize;document.getElementById('loftNewWood').value=loftNewWood;document.getElementById('loftNewMetal').value=loftNewMetal;document.getElementById('loftNewWoodSwatch').src=loftNewSwatches[loftNewWood].file;document.getElementById('loftNewMetalSwatch').src=loftNewSwatches[loftNewMetal].file;document.getElementById('loftNewSizeText').textContent='75 × 50 × '+loftNewSize+' см · с наполнением';document.getElementById('loftNewPrice').textContent=Number.isFinite(q?.price)?formatPrice(q.price):'Цена уточняется';for(const id of ['loftNewLink','loftNewPhotoLink'])document.getElementById(id).href=loftNewURL+(q?.id||'f8644afc-de39-11ef-a2a7-00505699dabd');}
 function loftNewFits(x,z,a){return [x,z,a].every(Number.isFinite)&&roomFootprintFits(x,z,a,.375,.25);}
-function loftNewAutoFits(x,z,a){if(!loftNewFits(x,z,a))return false;const rect={x,z,a,w:.375,d:.25};const others=[hexRack,laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,bubble,bubble2,...Object.values(extraChairSlots).map(q=>q.group)];for(const o of others){if(!o?.visible)continue;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;}
+function loftNewAutoFits(x,z,a){if(!loftNewFits(x,z,a))return false;const rect={x,z,a,w:.375,d:.25};const others=[hexRack,laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,bubble,bubble2,...Object.values(extraChairSlots).map(q=>q.group)];for(const o of others){if(!o?.visible)continue;const b=obstacleBounds(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;}
 function loftNewPlace(x,z,a,persist=true){if(!loftNew||!loftNewFits(x,z,a))return false;const hits=new THREE.Raycaster(new THREE.Vector3(x,6,z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);if(!hits.length)return false;loftNew.position.set(x,hits[0].point.y,z);loftNew.rotation.y=a;loftNewPlacement={x,z,a};loftNewMessage('ЛОФТ НЬЮ · '+loftNewSize+' см · '+Math.round(THREE.MathUtils.radToDeg(a))+'°');if(persist)loftNewSave();return true;}
 function loftNewFind(){const candidates=[loftNewPlacement,{x:1.04,z:.25,a:0},{x:3.115,z:2.8,a:-Math.PI/2},{x:1.2,z:4.435,a:Math.PI},{x:.25,z:1.5,a:Math.PI/2}];for(const p of candidates)if(loftNewAutoFits(p.x,p.z,p.a)&&loftNewPlace(p.x,p.z,p.a,false))return true;for(let z=.25;z<=4.435;z+=.18)for(let x=.375;x<=2.99;x+=.18)if(loftNewAutoFits(x,z,0)&&loftNewPlace(x,z,0,false))return true;return false;}
 async function loftNewTexture(i){if(!loftNewTextureCache.has(i)){const promise=new THREE.TextureLoader().loadAsync(loftNewSwatches[i].file).then(t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t;}).catch(e=>{loftNewTextureCache.delete(i);throw e;});loftNewTextureCache.set(i,promise);}return loftNewTextureCache.get(i);}
@@ -1385,7 +1385,7 @@ function jay157AutoFits(x,z,a){
  if(!jay157Fits(x,z,a))return false;
  const rect={x,z,a,w:.785,d:.165};
  const others=[loftNew,hexRack,laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,bubble,bubble2,...Object.values(extraChairSlots).map(q=>q.group)];
- for(const o of others){if(!o?.visible)continue;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;
+ for(const o of others){if(!o?.visible)continue;const b=obstacleBounds(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;
 }
 function jay157Place(x,z,a,persist=true){if(!jay157||!jay157Fits(x,z,a))return false;const hits=new THREE.Raycaster(new THREE.Vector3(x,6,z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true);if(!hits.length)return false;jay157.position.set(x,hits[0].point.y,z);jay157.rotation.y=a;jay157Placement={x,z,a};jay157Message('ДЖЕЙ 157 · '+Math.round(THREE.MathUtils.radToDeg(a))+'°');if(persist)jay157Save();return true;}
 function jay157Find(){const candidates=[jay157Placement,{x:1.7,z:4.52,a:0},{x:1.7,z:.18,a:0},{x:3.18,z:2.0,a:Math.PI/2},{x:.18,z:1.2,a:Math.PI/2}];for(const p of candidates)if(jay157AutoFits(p.x,p.z,p.a)&&jay157Place(p.x,p.z,p.a,false))return true;for(const a of [0,Math.PI/2])for(let z=.165;z<4.685;z+=.12)for(let x=.165;x<3.365;x+=.12)if(jay157AutoFits(x,z,a)&&jay157Place(x,z,a,false))return true;return false;}
@@ -1423,7 +1423,7 @@ function hexRackAutoFits(x,z,a){
  if(!hexRackFits(x,z,a))return false;
  const rect={x,z,a,w:.23,d:.20};
  const others=[laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,...Object.values(extraChairSlots).map(q=>q.group)];
- for(const o of others){if(!o?.visible)continue;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}
+ for(const o of others){if(!o?.visible)continue;const b=obstacleBounds(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}
  return true;
 }
 function hexRackPlace(x,z,a,persist=true){
@@ -1484,7 +1484,7 @@ function laohaoAutoFits(x,z,a){
  if(!laohaoFits(x,z,a))return false;
  const rect={x,z,a:0,w:.22,d:.22};
  const others=[hexRack,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,...Object.values(extraChairSlots).map(q=>q.group)];
- for(const o of others){if(!o?.visible)continue;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}
+ for(const o of others){if(!o?.visible)continue;const b=obstacleBounds(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}
  return true;
 }
 function laohaoPlace(x,z,a,persist=true){
@@ -1723,8 +1723,45 @@ for(const button of document.querySelectorAll('[data-blind-mode]'))button.addEve
  if(blindNight||!blindEnabled)return;
  blindDayMode=button.dataset.blindMode;syncBlindPose();
 });
-async function exactWindowBytes(files,size,digest){
- const pieces=await Promise.all(files.map(async file=>{const response=await fetch(file);if(!response.ok)throw Error(file+': HTTP '+response.status);return new Uint8Array(await response.arrayBuffer());}));
+function disposeOwnedModel(root) {
+ if (!root) return;
+ root.removeFromParent();
+ const resources = new Set();
+ root.traverse(node => {
+  if (!node.isMesh) return;
+  resources.add(node.geometry);
+  for (const material of [].concat(node.material || [])) {
+   resources.add(material);
+   for (const value of Object.values(material)) if (value?.isTexture) resources.add(value);
+  }
+ });
+ for (const resource of resources) resource.dispose();
+}
+const windowByteCache = new Map();
+const windowByteLimit = 12 * 1024 * 1024;
+let windowByteSize = 0;
+async function exactWindowBytes(files,size,digest,signal) {
+ if (windowByteCache.has(digest)) {
+  const cached = windowByteCache.get(digest);
+  windowByteCache.delete(digest);
+  windowByteCache.set(digest,cached);
+  return cached;
+ }
+ const data = await fetchWindowBytes(files,size,digest,signal);
+ // Linen already retains its parsed template. Avoid retaining the source twice.
+ if (files.length === 1 && !windowByteCache.has(digest)) {
+  windowByteCache.set(digest,data);
+  windowByteSize += data.byteLength;
+  while (windowByteSize > windowByteLimit) {
+   const oldest = windowByteCache.keys().next().value;
+   windowByteSize -= windowByteCache.get(oldest).byteLength;
+   windowByteCache.delete(oldest);
+  }
+ }
+ return data;
+}
+async function fetchWindowBytes(files,size,digest,signal){
+ const pieces=await Promise.all(files.map(async file=>{const response=await fetch(file,{signal});if(!response.ok)throw Error(file+': HTTP '+response.status);return new Uint8Array(await response.arrayBuffer());}));
  const bytes=new Uint8Array(size);let offset=0;
  for(const part of pieces){if(offset+part.length>size)throw Error('Неверная длина GLB');bytes.set(part,offset);offset+=part.length;}
  if(offset!==size||new TextDecoder().decode(bytes.subarray(0,4))!=='glTF')throw Error('Неверный исходный GLB');
@@ -1745,9 +1782,9 @@ async function loadBlind(){
   try{
    const bytes=await exactWindowBytes([v.file],v.bytes,v.sha256);
    const gltf=await loader.parseAsync(bytes,'');
-   if(ticket!==blindLoadSerial||key!==blindVariant)return;
+   if(ticket!==blindLoadSerial||key!==blindVariant||!blindEnabled){disposeOwnedModel(gltf.scene);return;}
    const next=adaptBlind(gltf,windowAperture());next.name=v.name+' | V5';
-   if(blind)scene.remove(blind);
+   disposeOwnedModel(blind);
    blind=next;blindCurrentVariant=key;scene.add(blind);syncBlind();renderCart();
   }catch(error){if(ticket!==blindLoadSerial)return;console.error('DECOO V5',error);blindMessage('Не удалось загрузить жалюзи: '+error.message);if(blind)blind.visible=false;}
  })();
@@ -1821,16 +1858,19 @@ function rodV5Sync(){
  document.getElementById('rodV5Photo').href=v.source;document.getElementById('rodV5Link').href=v.source;
  const image=document.getElementById('rodV5Preview');image.alt='Карниз · '+v.name;queueMicrotask(()=>scheduleCatalogPreview(image,v.file));
 }
+let rodRequest;
 async function placeRodV5(){
+ rodRequest?.abort();
+ rodRequest = new AbortController();
  const ticket=++rodV5Serial,key=rodV5Variant,status=document.getElementById('rodV5Status');
  rodV5Sync();
- if(rodV5Object){scene.remove(rodV5Object);rodV5Object=null;}
+ if(rodV5Object){disposeOwnedModel(rodV5Object);rodV5Object=null;}
  if(!rodV5Enabled){status.textContent='Карниз скрыт';return;}
  if(!room){status.textContent='Карниз появится после загрузки комнаты';return;}
  status.textContent='Загрузка карниза V5…';
  try{
-  const v=rodV5Specs[key],bytes=await exactWindowBytes([v.file],v.bytes,v.sha256),gltf=await loader.parseAsync(bytes,'');
-  if(ticket!==rodV5Serial||key!==rodV5Variant||!rodV5Enabled)return;
+  const v=rodV5Specs[key],bytes=await exactWindowBytes([v.file],v.bytes,v.sha256,rodRequest.signal),gltf=await loader.parseAsync(bytes,'');
+  if(ticket!==rodV5Serial||key!==rodV5Variant||!rodV5Enabled){disposeOwnedModel(gltf.scene);return;}
   const frame=windowAperture(),group=new THREE.Group();group.name='Карниз V5 | '+v.name;group.add(gltf.scene);group.updateMatrixWorld(true);
   const factor=(frame.max.x-frame.min.x+.68)/1.5;
   let rails=0,brackets=0;
@@ -1916,7 +1956,7 @@ function ferrisAutoFits(x,z,a){
   if(item?.visible&&desksOverlap({x,z,a,w:ferrisHalfWidth,d:ferrisHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
  }
  if(library?.visible){
-  const b=new THREE.Box3().setFromObject(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
+  const b=obstacleBounds(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
   if(desksOverlap({x,z,a,w:ferrisHalfWidth,d:ferrisHalfDepth},{x:c.x,z:c.z,a:0,w:z0.x/2,d:z0.z/2}))return false;
  }
  return true;
@@ -2150,7 +2190,7 @@ function storyzFits(x,z,a){
   if(item?.visible&&desksOverlap({x,z,a,w:storyzHalfWidth,d:storyzHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
  }
  if(library?.visible){
-  const b=new THREE.Box3().setFromObject(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
+  const b=obstacleBounds(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
   if(desksOverlap({x,z,a,w:storyzHalfWidth,d:storyzHalfDepth},{x:c.x,z:c.z,a:0,w:z0.x/2,d:z0.z/2}))return false;
  }
  return true;
@@ -2327,7 +2367,7 @@ function rainFits(x,z,a){
   if(item?.visible&&desksOverlap({x,z,a,w:rainHalfWidth,d:rainHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
  }
  if(library?.visible){
-  const b=new THREE.Box3().setFromObject(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
+  const b=obstacleBounds(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
   if(desksOverlap({x,z,a,w:rainHalfWidth,d:rainHalfDepth},{x:c.x,z:c.z,a:0,w:z0.x/2,d:z0.z/2}))return false;
  }
  return true;
@@ -2532,7 +2572,7 @@ function spinAutoFits(x,z,a){
   if(item?.visible&&desksOverlap({x,z,a,w:spinHalfWidth,d:spinHalfDepth},{x:item.position.x,z:item.position.z,a:item.rotation.y,w:hw,d:hd}))return false;
  }
  if(library?.visible){
-  const b=new THREE.Box3().setFromObject(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
+  const b=obstacleBounds(library),c=b.getCenter(new THREE.Vector3()),z0=b.getSize(new THREE.Vector3());
   if(desksOverlap({x,z,a,w:spinHalfWidth,d:spinHalfDepth},{x:c.x,z:c.z,a:0,w:z0.x/2,d:z0.z/2}))return false;
  }
  return true;
@@ -3048,7 +3088,19 @@ function roomFootprintFits(x,z,a,w,d){
  return !desksOverlap({x,z,a,w,d},{x:.295,z:3.7975,a:0,w:.295,d:.8875});
 }
 /* Reach the contact point instead of rejecting an entire pointer step. */
-function dragToContact(item,fits,place,x,z,a){
+// Within one synchronous placement search only the proposed coordinates change.
+let placementBounds = null;
+function obstacleBounds(object) {
+ if (!placementBounds) return new THREE.Box3().setFromObject(object);
+ if (!placementBounds.has(object)) placementBounds.set(object, new THREE.Box3().setFromObject(object));
+ return placementBounds.get(object);
+}
+function dragToContact(item,fits,place,x,z,a) {
+ placementBounds = new Map();
+ try { moveToContact(item,fits,place,x,z,a); }
+ finally { placementBounds = null; }
+}
+function moveToContact(item,fits,place,x,z,a){
  if(fits(x,z,a)){place(x,z,a,false);return;}
  const startX=item.position.x,startZ=item.position.z;
  if(!fits(startX,startZ,a))return;
@@ -4840,7 +4892,7 @@ function extraChairFits(q,x,z,a,auto=false){
   for(const [item,w,d] of [[table,tableHalfWidth,tableHalfDepth],[stologram,stologramHalfWidth,stologramHalfDepth],[oskar,oskarHalfWidth,oskarHalfDepth],[preppy,preppyHalfWidth,preppyHalfDepth],[neptun,neptunHalfWidth,neptunHalfDepth],[fillis,fillisHalfWidth,fillisHalfDepth],[smegFloorObstacle(),smegHalfWidth,smegHalfDepth],[rain,rainHalfWidth,rainHalfDepth],[spin,spinHalfWidth,spinHalfDepth],[storyz,storyzHalfWidth,storyzHalfDepth]]){
    if(item?.visible&&desksOverlap(rect,{x:item.position.x,z:item.position.z,a:item.rotation.y,w,d}))return false;
   }
-  if(library?.visible){const b=new THREE.Box3().setFromObject(library),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}
+  if(library?.visible){const b=obstacleBounds(library),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}
  }
  return true;
 }
@@ -6002,7 +6054,7 @@ function createStoryzTV(){
  function fits(q,x,z,a){return roomFootprintFits(x,z,a,q.w/2,q.d/2);}
  function obstacles(q){
   const groups=[table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,loftNew,jay157,hexRack,laohao,bubble,bubble2,...Object.values(extraChairSlots).map(v=>v.group),...Array.from(slots.values()).filter(v=>v!==q).map(v=>v.group)];
-  return [...new Set(groups.filter(g=>g?.visible))].map(g=>{const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());return{x:c.x,z:c.z,a:0,w:size.x/2,d:size.z/2};});
+  return [...new Set(groups.filter(g=>g?.visible))].map(g=>{const b=obstacleBounds(g),c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());return{x:c.x,z:c.z,a:0,w:size.x/2,d:size.z/2};});
  }
  function place(q,x,z,a,persist=true){
   if(!q.group||!fits(q,x,z,a))return false;
@@ -6088,7 +6140,7 @@ function createTildenV3(){
  }
  function boxes(){
   const gs=[nessiAPI?.group(),table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,loftNew,jay157,hexRack,laohao,bubble,bubble2,...Object.values(extraChairSlots).map(v=>v.group),...(storyzTVAPI?.groups()||[]).map(v=>v[1])];
-  return [...new Set(gs.filter(v=>v?.visible&&v.isObject3D))].map(g=>{const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());return{x:c.x,z:c.z,a:0,w:z.x/2,d:z.z/2}});
+  return [...new Set(gs.filter(v=>v?.visible&&v.isObject3D))].map(g=>{const b=obstacleBounds(g),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());return{x:c.x,z:c.z,a:0,w:z.x/2,d:z.z/2}});
  }
  function fits(x,z,a){return [x,z,a].every(Number.isFinite)&&roomFootprintFits(x,z,a,w,d)&&!boxes().some(b=>desksOverlap({x,z,a,w,d},b));}
  function place(x,z,a,persist=true){
@@ -6233,7 +6285,7 @@ function createNessiV2(){
  }
  function boxes(){
   const gs=[tildenAPI?.group(),table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,loftNew,jay157,hexRack,laohao,bubble,bubble2,...Object.values(extraChairSlots).map(v=>v.group),...(storyzTVAPI?.groups()||[]).map(v=>v[1])];
-  return [...new Set(gs.filter(v=>v?.visible&&v.isObject3D))].map(g=>{const b=new THREE.Box3().setFromObject(g),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());return{x:c.x,z:c.z,a:0,w:z.x/2,d:z.z/2}});
+  return [...new Set(gs.filter(v=>v?.visible&&v.isObject3D))].map(g=>{const b=obstacleBounds(g),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());return{x:c.x,z:c.z,a:0,w:z.x/2,d:z.z/2}});
  }
  function fits(x,z,a){return [x,z,a].every(Number.isFinite)&&roomFootprintFits(x,z,a,w,d)&&!boxes().some(b=>desksOverlap({x,z,a,w,d},b));}
  function place(x,z,a,persist=true){if(!group||!fits(x,z,a))return false;const hit=new THREE.Raycaster(new THREE.Vector3(x,6,z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true)[0];if(!hit)return false;group.position.set(x,hit.point.y,z);group.rotation.y=a;Object.assign(st,{x,z,a});if(persist)save();return true;}
@@ -6284,7 +6336,7 @@ function createChessV3(){
  async function finish(i){if(!names[i])return;const ticket=++serial;q.finish=i;save();sync();if(!wood.length)return;try{const t=await map(i);if(ticket!==serial)return;for(const m of wood){m.map=t;m.color.set(0xffffff);m.roughness=.47;m.needsUpdate=true;}msg('Chess · '+names[i]);renderCart();}catch(e){msg('Ошибка отделки: '+e.message)}}
  // Model front is positive Z after glTF Y-up conversion. Include all foliage in footprint.
  function fits(x,z,a){const offset=.057;return roomFootprintFits(x+Math.sin(a)*offset,z+Math.cos(a)*offset,a,1.35,.208);}
- function autoFits(x,z,a){if(!fits(x,z,a))return false;const rect={x:x+Math.sin(a)*.057,z:z+Math.cos(a)*.057,a,w:1.35,d:.208};for(const o of [loftNew,jay157,hexRack,laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,bubble,bubble2,...Object.values(extraChairSlots).map(v=>v.group)]){if(!o?.visible)continue;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;}
+ function autoFits(x,z,a){if(!fits(x,z,a))return false;const rect={x:x+Math.sin(a)*.057,z:z+Math.cos(a)*.057,a,w:1.35,d:.208};for(const o of [loftNew,jay157,hexRack,laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,bubble,bubble2,...Object.values(extraChairSlots).map(v=>v.group)]){if(!o?.visible)continue;const b=obstacleBounds(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;}
  function place(x,z,a,persist=true){if(!group||!fits(x,z,a))return false;const hit=new THREE.Raycaster(new THREE.Vector3(x,6,z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true)[0];if(!hit)return false;group.position.set(x,hit.point.y,z);group.rotation.y=a;Object.assign(q,{x,z,a});msg('Chess · '+names[q.finish]+' · '+Math.round(THREE.MathUtils.radToDeg(a))+'°');if(persist)save();return true;}
  function find(){for(const p of [{x:q.x,z:q.z,a:q.a},{x:1.9775,z:4.529,a:Math.PI},{x:3.208,z:2.4,a:-Math.PI/2},{x:1.6825,z:.156,a:0}])if(autoFits(p.x,p.z,p.a)&&place(p.x,p.z,p.a,false))return true;for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2])for(let x=.16;x<3.22;x+=.12)for(let z=.16;z<4.53;z+=.12)if(autoFits(x,z,a)&&place(x,z,a,false))return true;return false;}
  async function load(){if(!q.enabled||!room)return;if(group){group.visible=true;if(!find()){group.visible=false;q.enabled=false;msg('Нет свободного места для Chess');}sync();save();renderCart();return;}if(loading)return loading;msg('Загрузка Chess с наполнением…');loading=(async()=>{try{const parts=await Promise.all(["chess.part01.bin", "chess.part02.bin", "chess.part03.bin", "chess.part04.bin", "chess.part05.bin", "chess.part06.bin", "chess.part07.bin", "chess.part08.bin", "chess.part09.bin"].map(async name=>{const r=await fetch(base+name);if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}));const all=new Uint8Array(parts.reduce((n,x)=>n+x.length,0));let pos=0;for(const x of parts){all.set(x,pos);pos+=x.length}const b=all.buffer;if(crypto.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(hash!=='ac0fa4e7a1ddbadc9c123f9636f37d2c8f71c2f162983c27df96b96f80fd58ad')throw Error('Контрольная сумма Chess не совпадает');}if(b.byteLength!==25684892||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('Неполная модель Chess');const h=await loader.parseAsync(b,'');const model=h.scene,bb=new THREE.Box3().setFromObject(model),sz=bb.getSize(new THREE.Vector3());if(Math.abs(sz.x-2.7)>.003||Math.abs(sz.y-2.36)>.003||Math.abs(sz.z-.414)>.005)throw Error('Габариты модели не совпадают');
