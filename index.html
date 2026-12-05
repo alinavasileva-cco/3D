@@ -456,6 +456,7 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
  #fixtureLightingDock{padding:5px 8px}
  #fixtureLightingDock .fixture-card{flex-basis:210px}
 }
+#panel .title{margin-bottom:18px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}</script>
 <style>
@@ -650,17 +651,14 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 <div class="panel" id="panel">
 <div class="eyebrow">THE CASE · 3D INTERIOR</div>
 <div class="title">КАБИНЕТ 1.0</div>
-<p class="subtitle">Реальная 3D-геометрия комнаты из Blender. Интерактивный просмотр на Three.js.</p>
 <div class="label">Точки просмотра</div>
 <div class="buttons">
 <button class="active" data-view="entrance">От входа</button><button data-view="diagonal">Диагональ</button>
 <button data-view="window">От окна</button><button data-view="top">Строго сверху</button>
 </div>
-<div class="section">
 <div class="section"><div class="label">Освещение</div><div class="buttons"><button id="dayMode" class="active" aria-pressed="true">Солнечный день</button><button id="rainyMode" aria-pressed="false">Дождливый день</button><button id="whiteNightMode" aria-pressed="false">Белые ночи</button><button id="nightMode" aria-pressed="false">Ночь</button></div></div>
-<div class="section"><div class="label">Прозрачность стен и двери</div><div class="wall-range"><input id="wallOpacity" type="range" min="0" max="100" value="50" step="5" aria-label="Прозрачность стен"><output id="wallOpacityValue">50%</output></div><p class="note">0% — стены и дверь видны; 100% — стены и дверь скрыты. Пол и окно не затрагиваются.</p>
-<div class="ceiling-row"><span>Потолок<small>Автоматически скрывается в виде сверху</small></span><button id="ceilingToggle" type="button" aria-pressed="false">Показать</button></div></div>
-</div>
+<div class="section"><div class="label">Прозрачность стен и двери</div><div class="wall-range"><input id="wallOpacity" type="range" min="0" max="100" value="50" step="5" aria-label="Прозрачность стен"><output id="wallOpacityValue">50%</output></div>
+<div class="ceiling-row"><span>Потолок</span><button id="ceilingToggle" type="button" aria-pressed="false">Показать</button></div></div>
 </div>
 <div id="status" style="display:none" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Загрузка 3D-модели…</span></div>
 <div id="progress" style="display:none"><div id="fill"></div></div>
