@@ -426,6 +426,36 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #catalogSettings .compact-options .unified-seat-actions button{padding:7px 10px;border:1px solid #ffffff55;border-radius:6px;background:#ffffff12;color:white}
 @media(max-width:500px){#furnitureCategory .furniture-preview.compact-product{height:202px!important}#furnitureCategory .compact-product .table-mini img,#furnitureCategory .compact-product .table-mini-placeholder,#furnitureCategory .compact-product #blindSwatch{height:84px!important;max-height:84px!important}}
 
+/* Non-modal fixture dock, with its own reserved viewport. */
+#fixtureLightingDock[hidden]{display:none!important}
+#fixtureLightingDock{position:fixed;inset:0 0 auto;z-index:28;background:#202529;color:#f5f6f7;border-bottom:1px solid #ffffff38;padding:7px 12px 9px;display:grid;gap:6px;max-height:40dvh;overflow:auto;scrollbar-width:thin}
+#fixtureLightingDock .fixture-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#fixtureLightingDock .fixture-head strong{font-size:13px;margin-right:auto}
+#fixtureLightingDock button,#fixtureLightingDock select{font:inherit;font-size:11px;background:#303a3d;color:#f5f6f7;border:1px solid #ffffff45;border-radius:6px;padding:5px 8px;cursor:pointer}
+#fixtureLightingDock button:disabled{opacity:.5;cursor:default}
+#fixtureLightingDock .fixture-list{display:flex;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;padding-bottom:3px;min-height:0}
+#fixtureLightingDock .fixture-card{flex:0 0 228px;display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:7px;border:1px solid #ffffff28;border-radius:9px;background:#171c1f;align-items:center}
+#fixtureLightingDock .fixture-thumb{width:58px;height:76px;object-fit:contain;background:#f2f2ef;border-radius:5px;display:block;color:#222;font-size:9px}
+#fixtureLightingDock .fixture-controls{display:grid;gap:3px;min-width:0;font-size:10px}
+#fixtureLightingDock .fixture-power{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;gap:4px;line-height:1.2}
+#fixtureLightingDock input{accent-color:#b3ddbd;cursor:pointer;margin:0}
+#fixtureLightingDock input[type=range]{width:100%;height:13px}
+#fixtureLightingDock select{width:100%;padding:2px 4px;font-size:10px}
+#fixtureLightingDock .fixture-empty{font-size:12px;color:#c5ceca;margin:8px 0}
+body.fixture-dock-open #canvas{position:absolute;top:var(--fixture-dock-height,0px);left:0;width:100%;height:calc(100% - var(--fixture-dock-height,0px))}
+body.fixture-dock-open #shade{top:var(--fixture-dock-height,0px)}
+body.fixture-dock-open #toggleSettings,body.fixture-dock-open #toggleCatalog{top:calc(var(--fixture-dock-height,0px) + 12px)}
+body.fixture-dock-open #panel{top:calc(var(--fixture-dock-height,0px) + 70px);max-height:calc(100dvh - var(--fixture-dock-height,0px) - 84px)}
+body.fixture-dock-open #toolbar{top:calc(var(--fixture-dock-height,0px) + 70px)}
+body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129px);max-height:calc(100dvh - var(--fixture-dock-height,0px) - 160px)!important}
+@media(max-width:850px){
+ body.fixture-dock-open #toggleSettings,body.fixture-dock-open #toggleCatalog{top:calc(var(--fixture-dock-height,0px) + 9px)}
+ body.fixture-dock-open #panel{top:calc(var(--fixture-dock-height,0px) + 58px);max-height:calc(100dvh - var(--fixture-dock-height,0px) - 74px)}
+ body.fixture-dock-open #toolbar{top:calc(var(--fixture-dock-height,0px) + 59px)}
+ body.fixture-dock-open #inspector{top:auto;max-height:calc(100dvh - var(--fixture-dock-height,0px) - 150px)!important}
+ #fixtureLightingDock{padding:5px 8px}
+ #fixtureLightingDock .fixture-card{flex-basis:210px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}</script>
 <style>
@@ -1008,15 +1038,15 @@ function syncCeiling(){
  button.setAttribute('aria-pressed',String(ceilingRequestedVisible&&!top));
 }
 function status(label,loaded=false){document.getElementById('statusText').textContent=label;document.getElementById('dot').classList.toggle('ready',loaded);if(loaded)document.getElementById('progress').style.display='none'}
-function resize(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight,false)}
+function resize(){const bounds=canvas.getBoundingClientRect(),w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 window.addEventListener('resize',resize);
 document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>setView(btn.dataset.view)));
 document.getElementById('full').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
-window.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)){pressed.add(e.code);e.preventDefault()}});
+window.addEventListener('keydown',e=>{if(e.target instanceof Element&&e.target.closest('#fixtureLightingDock'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].includes(e.code)){pressed.add(e.code);e.preventDefault()}});
 window.addEventListener('keyup',e=>pressed.delete(e.code));
 window.addEventListener('blur',()=>pressed.clear());
 canvas.addEventListener('dblclick',e=>{
-if(!room)return;pointer.x=2*e.clientX/window.innerWidth-1;pointer.y=1-2*e.clientY/window.innerHeight;
+if(!room)return;const bounds=canvas.getBoundingClientRect();pointer.x=2*(e.clientX-bounds.left)/bounds.width-1;pointer.y=1-2*(e.clientY-bounds.top)/bounds.height;
 raycaster.setFromCamera(pointer,camera);
 const hits=raycaster.intersectObjects(floors,true);
 if(!hits.length)return;
@@ -1115,7 +1145,7 @@ function updateHover(hit){
 }
 function nearestSurface(e){
  if(!room)return null;
- pointer.x=2*e.clientX/window.innerWidth-1;pointer.y=1-2*e.clientY/window.innerHeight;
+ const bounds=canvas.getBoundingClientRect();pointer.x=2*(e.clientX-bounds.left)/bounds.width-1;pointer.y=1-2*(e.clientY-bounds.top)/bounds.height;
  raycaster.setFromCamera(pointer,camera);
  const transparency=Number(document.getElementById('wallOpacity').value);
  const candidates=transparency>55?floors:[...wallMeshes,...floors];
@@ -5360,7 +5390,7 @@ function fixtureKelvin(k){
  const t=k/100,r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592),g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492),b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;
  return new THREE.Color().setRGB(...[r,g,b].map(x=>THREE.MathUtils.clamp(x/255,0,1)),THREE.SRGBColorSpace);
 }
-function fixtureDescriptor(id,name,active,target,set){return {id,name,active:!!active,lit:!!target.lit,brightness:target.brightness??100,kelvin:target.kelvin??3000,set};}
+function fixtureDescriptor(id,name,active,target,set,photo=''){return {id,name,active:!!active,lit:!!target.lit,brightness:target.brightness??100,kelvin:target.kelvin??3000,set,photo};}
 function fixtureApplyPoint(light,state,active,maxPower){if(!light)return;light.intensity=active&&state.lit?maxPower*(state.brightness??100)/100:0;light.visible=!!(active&&state.lit);light.color.copy(fixtureKelvin(state.kelvin??3000));}
 function fixtureApplyEmission(material,state,active,maxStrength){if(!material?.emissive)return;material.emissive.copy(fixtureKelvin(state.kelvin??3000));material.emissiveIntensity=active&&state.lit?maxStrength*(state.brightness??100)/100:0;}
 
@@ -5430,7 +5460,7 @@ function installBonrow(){
  document.querySelectorAll('[data-bonrow-rotate]').forEach(b=>b.addEventListener('click',()=>rotate(Number(b.dataset.bonrowRotate))));
  el('bonrowTop').addEventListener('click',()=>setView('top'));el('bonrowReset').addEventListener('click',()=>{if(!place(initial.x,initial.z,initial.a))message('Нет места для исходного положения.');});
  function cartItem(){return st.enabled&&group?.visible?{id:'bonrow-844227',qty:1,category:'Торшер',title:'BONROW · '+variants[st.color].label,sku:'844227 · 180 × 38 × 210 см',amount:null,photo:variants[st.color].photo,url}:null;}
- sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,lighting:()=>[fixtureDescriptor('bonrow-844227','BONROW',st.enabled&&group?.visible,st,next=>{fixtureUpdateSettings(st,next);sync();save();})],dragging:()=>Boolean(drag),previewModel:()=>{build();const copy=group.clone(true);copy.visible=true;copy.position.set(0,0,0);copy.rotation.set(0,0,0);return copy;}};
+ sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,lighting:()=>[fixtureDescriptor('bonrow-844227','BONROW',st.enabled&&group?.visible,st,next=>{fixtureUpdateSettings(st,next);sync();save();},variants[st.color].photo)],dragging:()=>Boolean(drag),previewModel:()=>{build();const copy=group.clone(true);copy.visible=true;copy.position.set(0,0,0);copy.rotation.set(0,0,0);return copy;}};
 }
 try{bonrowAPI=installBonrow();}catch(e){console.error('Lighting accessory:',e);}
 
@@ -5508,7 +5538,7 @@ function installMushroom(){
  document.querySelectorAll('[data-mushroom-rotate]').forEach(b=>b.addEventListener('click',()=>rotate(Number(b.dataset.mushroomRotate))));
  el('mushroomReset').addEventListener('click',()=>{if(group&&floorPlace())renderCart();});
  function cartItem(){return st.enabled&&group?.visible?{id,qty:1,category:'Освещение',title:'Mushroom Table Lamp · Brass',sku:'010088 · Ø26 × H25 см',amount:null,photo,url}:null;}
- sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,lighting:()=>[fixtureDescriptor(id,'Mushroom Brass',st.enabled&&group?.visible,st,next=>{fixtureUpdateSettings(st,next);sync();save();})],dragging:()=>Boolean(drag),previewModel:()=>{build();const copy=group.clone(true);copy.visible=true;copy.position.set(0,0,0);copy.rotation.set(0,0,0);return copy;}};
+ sync();return {tick,rotate,setEnabled,cartItem,group:()=>group,lighting:()=>[fixtureDescriptor(id,'Mushroom Brass',st.enabled&&group?.visible,st,next=>{fixtureUpdateSettings(st,next);sync();save();},photo)],dragging:()=>Boolean(drag),previewModel:()=>{build();const copy=group.clone(true);copy.visible=true;copy.position.set(0,0,0);copy.rotation.set(0,0,0);return copy;}};
 }
 try{mushroomAPI=installMushroom();}catch(e){console.error('Mushroom Brass:',e);}
 
@@ -5548,7 +5578,7 @@ function installApprovedFloorLamps(){
  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
  function cart(q){return q.enabled&&q.g?.visible?{id:q.c.id,qty:1,category:q.c.category||'Торшер',title:q.c.title+' · '+q.v.label,sku:q.c.sku+' · '+q.c.size,amount:null,photo:(q.c.base||base)+q.v.photo,url:q.v.url}:null;}
  for(const q of slots){const c=q.c.card;el(c+'Visible').addEventListener('change',e=>enabled(q,e.target.checked));el(c+'Color').addEventListener('change',e=>{const v=q.c.colors.find(v=>v.key===e.target.value);if(!v||v===q.v)return;q.v=v;q.epoch++;if(q.g)q.g.visible=false;sync(q);save();if(q.enabled)void load(q);renderCart();});document.querySelectorAll('[data-floor-rotate="'+c+'"]').forEach(b=>b.addEventListener('click',()=>rotate(q,Number(b.dataset.deg))));sync(q);}
- return {tick(){if(room)for(const q of slots)if(q.enabled&&!q.loading&&!q.g?.visible)void load(q)},items:()=>slots.map(cart).filter(Boolean),groups:()=>slots.map(q=>[q.c.id,q.g]),expected:()=>slots.filter(q=>q.enabled).map(q=>[q.c.id,q.g]),lighting:()=>slots.filter(q=>q.c.id.startsWith('floor-')).map(q=>fixtureDescriptor(q.c.id,q.c.title,q.enabled&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync(q);save();})),has:id=>slots.some(q=>q.c.id===id),rotate:(id,d)=>{const q=slots.find(q=>q.c.id===id);if(q)rotate(q,d)},dragging:()=>!!drag,remove:id=>{const q=slots.find(q=>q.c.id===id);if(q)enabled(q,false)},clear:()=>slots.forEach(q=>enabled(q,false))};
+ return {tick(){if(room)for(const q of slots)if(q.enabled&&!q.loading&&!q.g?.visible)void load(q)},items:()=>slots.map(cart).filter(Boolean),groups:()=>slots.map(q=>[q.c.id,q.g]),expected:()=>slots.filter(q=>q.enabled).map(q=>[q.c.id,q.g]),lighting:()=>slots.filter(q=>q.c.id.startsWith('floor-')).map(q=>fixtureDescriptor(q.c.id,q.c.title,q.enabled&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync(q);save();},(q.c.base||base)+q.v.photo)),has:id=>slots.some(q=>q.c.id===id),rotate:(id,d)=>{const q=slots.find(q=>q.c.id===id);if(q)rotate(q,d)},dragging:()=>!!drag,remove:id=>{const q=slots.find(q=>q.c.id===id);if(q)enabled(q,false)},clear:()=>slots.forEach(q=>enabled(q,false))};
 }
 try{floorLampsAPI=installApprovedFloorLamps();}catch(e){console.error('Approved floor lamps:',e);}
 
@@ -6580,7 +6610,7 @@ function end(e){if(drag?.id!==e.pointerId)return;e.stopImmediatePropagation();dr
 document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
 function items(){return slots.filter(q=>q.on).map(q=>({id:'nature-'+(q.i+1),qty:1,category:'Освещение',title:'Nature · '+vs[q.color][0],sku:vs[q.color][1]+' · Ø13 × H115 см',amount:null,photo:base+q.color+'.png',url:vs[q.color][2]}))}
 sync();for(const q of slots)if(q.on)load(q);
-return {items,remove,clear:()=>slots.forEach(q=>remove('nature-'+(q.i+1))),dragging:()=>!!drag,groups:()=>slots.map(q=>['nature-'+(q.i+1),q.g]),expected:()=>slots.filter(q=>q.on).map(q=>['nature-'+(q.i+1),q.g]),lighting:()=>slots.map(q=>fixtureDescriptor('nature-'+(q.i+1),'Nature · '+(q.i+1),q.on&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync();}))};
+return {items,remove,clear:()=>slots.forEach(q=>remove('nature-'+(q.i+1))),dragging:()=>!!drag,groups:()=>slots.map(q=>['nature-'+(q.i+1),q.g]),expected:()=>slots.filter(q=>q.on).map(q=>['nature-'+(q.i+1),q.g]),lighting:()=>slots.map(q=>fixtureDescriptor('nature-'+(q.i+1),'Nature · '+(q.i+1),q.on&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync();},base+q.color+'.png'))};
 }
 try{natureAPI=installNature();renderCart()}catch(e){console.error('Nature initialization',e)}
 
@@ -6635,26 +6665,32 @@ try{catalogAuditPreviews();}catch(e){console.error('Catalog preview audit',e)}
 function cabinetFixtureDescriptors(){return [...(bonrowAPI?.lighting()||[]),...(mushroomAPI?.lighting()||[]),...(floorLampsAPI?.lighting()||[]),...(natureAPI?.lighting()||[])];}
 function installCabinetFixturePanel(){
  const anchor=document.getElementById('nightMode')?.parentElement;if(!anchor)return;
- const b=document.createElement('button');b.type='button';b.id='fixtureLightingOpen';b.textContent='Управление светильниками';b.style.cssText='grid-column:1/-1;width:100%';anchor.append(b);
- const dialog=document.createElement('dialog');dialog.id='fixtureLightingDialog';dialog.style.cssText='width:min(440px,92vw);max-height:85vh;overflow:auto;background:#202529;color:#f5f6f7;border:1px solid #ffffff44;border-radius:14px;padding:18px;font:inherit;box-shadow:0 12px 60px #0009';
- const title=document.createElement('h3');title.textContent='Освещение · светильники';title.style.margin='0 0 12px';dialog.append(title);
- const all=document.createElement('div');all.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px';
- for(const [label,lit,id] of [['Включить все',true,'fixtureAllOn'],['Выключить все',false,'fixtureAllOff']]){const btn=document.createElement('button');btn.type='button';btn.id=id;btn.textContent=label;btn.onclick=()=>{for(const f of cabinetFixtureDescriptors())if(f.active)f.set({lit});refresh(true)};all.append(btn)}dialog.append(all);
- const list=document.createElement('div');dialog.append(list);
- const note=document.createElement('p');note.textContent='Яркость относительная, температура — визуальная имитация. Свет не меняет наличие светильника в комнате.';note.style.cssText='font-size:11px;opacity:.75';dialog.append(note);
- const close=document.createElement('button');close.type='button';close.textContent='Закрыть';close.onclick=()=>dialog.close();dialog.append(close);document.body.append(dialog);
+ const b=document.createElement('button');b.type='button';b.id='fixtureLightingOpen';b.textContent='Управление светильниками';b.style.cssText='grid-column:1/-1;width:100%';b.setAttribute('aria-controls','fixtureLightingDock');b.setAttribute('aria-expanded','false');anchor.append(b);
+ const dock=document.createElement('section');dock.id='fixtureLightingDock';dock.hidden=true;dock.setAttribute('aria-label','Управление светильниками');
+ const head=document.createElement('div');head.className='fixture-head';const title=document.createElement('strong');title.textContent='Светильники в кабинете';head.append(title);
+ const batch=[];
+ for(const [label,lit,id] of [['Включить все',true,'fixtureAllOn'],['Выключить все',false,'fixtureAllOff']]){const btn=document.createElement('button');btn.type='button';btn.id=id;btn.textContent=label;btn.onclick=()=>{for(const f of cabinetFixtureDescriptors())if(f.active)f.set({lit});refresh(true)};head.append(btn);batch.push(btn);}
+ const close=document.createElement('button');close.type='button';close.textContent='Свернуть ×';close.onclick=()=>setOpen(false);head.append(close);dock.append(head);
+ const list=document.createElement('div');list.className='fixture-list';list.setAttribute('aria-label','Настройки установленных светильников');dock.append(list);document.body.append(dock);
  let signature='',timer=null;
- function refresh(force=false){const fixtures=cabinetFixtureDescriptors().filter(f=>f.active),sig=fixtures.map(f=>[f.id,f.lit,f.brightness,f.kelvin].join(':')).join('|');if(!force&&(sig===signature||list.contains(document.activeElement)))return;signature=sig;list.replaceChildren();
- if(!fixtures.length){const p=document.createElement('p');p.textContent='Поставь светильник в комнату через каталог. Здесь появятся его настройки.';list.append(p);return;}
- for(const f of fixtures){const row=document.createElement('section');row.dataset.fixtureId=f.id;row.style.cssText='border-top:1px solid #ffffff25;padding:12px 0;display:grid;gap:8px';
- const label=document.createElement('label');label.style.cssText='display:flex;align-items:center;justify-content:space-between;font-weight:600';label.textContent=f.name;const check=document.createElement('input');check.type='checkbox';check.checked=f.lit;check.setAttribute('aria-label','Свет '+f.name);label.append(check);row.append(label);
- const bright=document.createElement('label');bright.textContent='Яркость · '+f.brightness+'%';const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.value=String(f.brightness);slider.disabled=!f.lit;slider.setAttribute('aria-label','Яркость '+f.name);slider.style.width='100%';
+ function layout(){if(dock.hidden)return;const h=Math.ceil(dock.getBoundingClientRect().height);if(document.body.style.getPropertyValue('--fixture-dock-height')!==h+'px'){document.body.style.setProperty('--fixture-dock-height',h+'px');resize();}}
+ function setOpen(open){if(open===!dock.hidden)return;dock.hidden=!open;document.body.classList.toggle('fixture-dock-open',open);b.setAttribute('aria-expanded',String(open));if(open){refresh(true);layout();timer=setInterval(()=>refresh(),600);close.focus({preventScroll:true});}else{clearInterval(timer);timer=null;document.body.style.removeProperty('--fixture-dock-height');resize();b.focus({preventScroll:true});}}
+ const observer=new ResizeObserver(layout);observer.observe(dock);
+ function fallbackImage(img,f){const cards={'bonrow-844227':'bonrowCard','mushroom-010088':'mushroomCard','floor-mushroom-413810':'floorMushroomCard','floor-treetops-414960':'floorTreetopsCard','floor-soniah-415000':'floorSoniahCard'};const card=document.getElementById(cards[f.id]||'');const source=card?.querySelector('.table-mini img');if(source?.naturalWidth&&source.src!==img.src){img.src=source.src;return;}img.removeAttribute('src');img.alt='Нет фото · '+f.name;}
+ function refresh(force=false){const fixtures=cabinetFixtureDescriptors().filter(f=>f.active),sig=JSON.stringify(fixtures.map(f=>[f.id,f.lit,f.brightness,f.kelvin,f.photo]));if(!force&&(sig===signature||list.contains(document.activeElement)))return;signature=sig;const scroll=list.scrollLeft;list.replaceChildren();for(const btn of batch)btn.disabled=!fixtures.length;
+ if(!fixtures.length){const p=document.createElement('p');p.className='fixture-empty';p.textContent='Добавь светильник из каталога — здесь появятся его превью и настройки.';list.append(p);return;}
+ for(const f of fixtures){const row=document.createElement('section');row.className='fixture-card';row.dataset.fixtureId=f.id;
+ const img=document.createElement('img');img.className='fixture-thumb';img.alt=f.name;img.addEventListener('error',()=>fallbackImage(img,f),{once:true});if(f.photo)img.src=f.photo;else fallbackImage(img,f);row.append(img);
+ const ctrl=document.createElement('div');ctrl.className='fixture-controls';const label=document.createElement('label');label.className='fixture-power';label.textContent=f.name;const check=document.createElement('input');check.type='checkbox';check.checked=f.lit;check.setAttribute('aria-label','Свет '+f.name);label.append(check);ctrl.append(label);
+ const bright=document.createElement('label');bright.textContent='Яркость · '+f.brightness+'%';const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.value=String(f.brightness);slider.disabled=!f.lit;slider.setAttribute('aria-label','Яркость '+f.name);
  const kelvin=document.createElement('select');kelvin.setAttribute('aria-label','Температура '+f.name);for(const n of [2700,3000,4000,6500])kelvin.add(new Option(n+' К',String(n)));kelvin.value=String(f.kelvin);kelvin.disabled=!f.lit;
  check.onchange=()=>{f.set({lit:check.checked});slider.disabled=kelvin.disabled=!check.checked;signature='';};slider.oninput=()=>{f.set({brightness:+slider.value});bright.textContent='Яркость · '+slider.value+'%';signature='';};kelvin.onchange=()=>{f.set({kelvin:+kelvin.value});signature='';};
- row.append(bright,slider,kelvin);list.append(row);
+ ctrl.append(bright,slider,kelvin);row.append(ctrl);list.append(row);
  }
+ list.scrollLeft=scroll;
  }
- b.onclick=()=>{refresh(true);dialog.showModal();timer=setInterval(()=>refresh(),600)};dialog.addEventListener('close',()=>{clearInterval(timer);timer=null});
+ b.onclick=()=>setOpen(dock.hidden);
+ dock.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setOpen(false);}});
 }
 try{installCabinetFixturePanel()}catch(e){console.error('Fixture lighting UI',e)}
 
