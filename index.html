@@ -4619,6 +4619,25 @@ async function loadRug(){
 }
 
 const roomParts=['cabinet_room.part01.bin','cabinet_room.part02.bin','cabinet_room.part03.bin','cabinet_room.part04.bin','cabinet_room.part05.bin'];
+// The build verifies the unpacked stream against the approved original bytes.
+async function loadApprovedBytes(base, digest, parts) {
+ if (typeof DecompressionStream === 'function') {
+  const packed = await fetch(base + digest + '.gz');
+  if (packed.ok) {
+   const stream = packed.body.pipeThrough(new DecompressionStream('gzip'));
+   return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+ }
+ const chunks = await Promise.all(parts.map(async name => {
+  const response = await fetch(base + name);
+  if (!response.ok) throw Error(name + ': HTTP ' + response.status);
+  return new Uint8Array(await response.arrayBuffer());
+ }));
+ const data = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+ let offset = 0;
+ for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.length; }
+ return data;
+}
 async function loadRoom(){
  document.getElementById('status').style.display='flex';
  let loaded=0;
@@ -6162,9 +6181,8 @@ function createTildenV3(){
   const ticket=++epoch;
   loading=(async()=>{try{
    msg('Загрузка согласованного стеллажа…');
-   const parts=await Promise.all(Array.from({length:8},(_,i)=>fetch(base+'part-'+i+'.bin').then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())})));
-   const size=parts.reduce((n,p)=>n+p.length,0);if(size!==bytesExpected)throw Error('Неполный GLB');
-   const all=new Uint8Array(size);let offset=0;for(const p of parts){all.set(p,offset);offset+=p.length}
+   const all = await loadApprovedBytes(base,hashExpected,Array.from({length:8},(_,i)=>'part-'+i+'.bin'));
+   if(all.length!==bytesExpected)throw Error('Неполный GLB');
    if(new DataView(all.buffer).getUint32(0,true)!==0x46546c67)throw Error('Неверный формат GLB');
    if(globalThis.crypto?.subtle){const h=await crypto.subtle.digest('SHA-256',all);if(Array.from(new Uint8Array(h),v=>v.toString(16).padStart(2,'0')).join('')!==hashExpected)throw Error('Контрольная сумма GLB не совпадает')}
    const m=(await loader.parseAsync(all.buffer,'')).scene;if(ticket!==epoch||!st.enabled)return;
@@ -6339,7 +6357,7 @@ function createChessV3(){
  function autoFits(x,z,a){if(!fits(x,z,a))return false;const rect={x:x+Math.sin(a)*.057,z:z+Math.cos(a)*.057,a,w:1.35,d:.208};for(const o of [loftNew,jay157,hexRack,laohao,table,stologram,preppy,oskar,neptun,fillis,smegFloorObstacle(),storyz,rain,spin,ferris,library,bubble,bubble2,...Object.values(extraChairSlots).map(v=>v.group)]){if(!o?.visible)continue;const b=obstacleBounds(o),c=b.getCenter(new THREE.Vector3()),d=b.getSize(new THREE.Vector3());if(!b.isEmpty()&&desksOverlap(rect,{x:c.x,z:c.z,a:0,w:d.x/2,d:d.z/2}))return false;}return true;}
  function place(x,z,a,persist=true){if(!group||!fits(x,z,a))return false;const hit=new THREE.Raycaster(new THREE.Vector3(x,6,z),new THREE.Vector3(0,-1,0),0,12).intersectObjects(floors,true)[0];if(!hit)return false;group.position.set(x,hit.point.y,z);group.rotation.y=a;Object.assign(q,{x,z,a});msg('Chess · '+names[q.finish]+' · '+Math.round(THREE.MathUtils.radToDeg(a))+'°');if(persist)save();return true;}
  function find(){for(const p of [{x:q.x,z:q.z,a:q.a},{x:1.9775,z:4.529,a:Math.PI},{x:3.208,z:2.4,a:-Math.PI/2},{x:1.6825,z:.156,a:0}])if(autoFits(p.x,p.z,p.a)&&place(p.x,p.z,p.a,false))return true;for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2])for(let x=.16;x<3.22;x+=.12)for(let z=.16;z<4.53;z+=.12)if(autoFits(x,z,a)&&place(x,z,a,false))return true;return false;}
- async function load(){if(!q.enabled||!room)return;if(group){group.visible=true;if(!find()){group.visible=false;q.enabled=false;msg('Нет свободного места для Chess');}sync();save();renderCart();return;}if(loading)return loading;msg('Загрузка Chess с наполнением…');loading=(async()=>{try{const parts=await Promise.all(["chess.part01.bin", "chess.part02.bin", "chess.part03.bin", "chess.part04.bin", "chess.part05.bin", "chess.part06.bin", "chess.part07.bin", "chess.part08.bin", "chess.part09.bin"].map(async name=>{const r=await fetch(base+name);if(!r.ok)throw Error('HTTP '+r.status);return new Uint8Array(await r.arrayBuffer())}));const all=new Uint8Array(parts.reduce((n,x)=>n+x.length,0));let pos=0;for(const x of parts){all.set(x,pos);pos+=x.length}const b=all.buffer;if(crypto.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(hash!=='ac0fa4e7a1ddbadc9c123f9636f37d2c8f71c2f162983c27df96b96f80fd58ad')throw Error('Контрольная сумма Chess не совпадает');}if(b.byteLength!==25684892||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('Неполная модель Chess');const h=await loader.parseAsync(b,'');const model=h.scene,bb=new THREE.Box3().setFromObject(model),sz=bb.getSize(new THREE.Vector3());if(Math.abs(sz.x-2.7)>.003||Math.abs(sz.y-2.36)>.003||Math.abs(sz.z-.414)>.005)throw Error('Габариты модели не совпадают');
+ async function load(){if(!q.enabled||!room)return;if(group){group.visible=true;if(!find()){group.visible=false;q.enabled=false;msg('Нет свободного места для Chess');}sync();save();renderCart();return;}if(loading)return loading;msg('Загрузка Chess с наполнением…');loading=(async()=>{try{const parts=Array.from({length:9},(_,i)=>'chess.part'+String(i+1).padStart(2,'0')+'.bin');const b=(await loadApprovedBytes(base,'ac0fa4e7a1ddbadc9c123f9636f37d2c8f71c2f162983c27df96b96f80fd58ad',parts)).buffer;if(crypto.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');if(hash!=='ac0fa4e7a1ddbadc9c123f9636f37d2c8f71c2f162983c27df96b96f80fd58ad')throw Error('Контрольная сумма Chess не совпадает');}if(b.byteLength!==25684892||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('Неполная модель Chess');const h=await loader.parseAsync(b,'');const model=h.scene,bb=new THREE.Box3().setFromObject(model),sz=bb.getSize(new THREE.Vector3());if(Math.abs(sz.x-2.7)>.003||Math.abs(sz.y-2.36)>.003||Math.abs(sz.z-.414)>.005)throw Error('Габариты модели не совпадают');
  let nBook=0,nDecor=0;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.name==='CHESS_WOOD_FINISH'&&!wood.includes(m))wood.push(m)}const u=o.userData;if(u.catalog_id||u.kind){const k=u.catalog_id?'b'+u.catalog_id:'d'+o.name;items.set(k,{node:o,origin:o.position.clone(),title:u.title||o.name.replaceAll('_',' ')});u.catalog_id?nBook++:nDecor++;}});
  if(nBook!==100||nDecor!==12||!wood.length)throw Error('Состав наполнения не совпадает: '+nBook+'/'+nDecor);const t=await map(q.finish);for(const m of wood){m.map=t;m.color.set(0xffffff);m.roughness=.47;m.needsUpdate=true}
  const select=$('chessItem');select.replaceChildren();for(const [k,o] of [...items].sort((a,b)=>(a[1].node.userData.catalog_id||1000)-(b[1].node.userData.catalog_id||1000))){select.add(new Option(o.title,k));edit(k)}itemSync();group=new THREE.Group();group.name='Dantone Home Chess 2700 V3';group.add(model);scene.add(group);group.visible=q.enabled;if(q.enabled&&!find())throw Error('Нет свободного места для Chess');if(!q.enabled)msg('Библиотека выключена');}catch(e){if(group)scene.remove(group);group=null;wood=[];items.clear();q.enabled=false;msg('Chess: '+e.message);console.error('Chess',e)}finally{loading=null;sync();save();renderCart();}})();return loading;}

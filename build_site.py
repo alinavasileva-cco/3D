@@ -805,6 +805,13 @@ def build() -> None:
     previews = Path("assets/catalog-previews")
     shutil.copyfile(ROOT / previews / "catalog.js", OUT / previews / "catalog.js")
     shutil.copytree(ROOT / previews / "web", OUT / previews / "web")
+    for folder, raw, digest in [(chess_dest, chess_raw, chess_sha256),
+                                (tilden_out, tilden_glb, tilden_expected_hash)]:
+        packed = gzip.compress(raw, compresslevel=6, mtime=0)
+        if hashlib.sha256(gzip.decompress(packed)).hexdigest() != digest:
+            raise ValueError(f"Lossless transfer checksum mismatch for {folder.name}")
+        (folder / f"{digest}.gz").write_bytes(packed)
+        print(f"{folder.name}: {len(raw):,} to {len(packed):,} bytes")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
