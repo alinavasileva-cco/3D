@@ -783,6 +783,32 @@ def build() -> None:
     if hashlib.sha256(b"".join((tilden_out / name).read_bytes() for name in tilden_names)).hexdigest() != tilden_expected_hash:
         raise ValueError("Tilden V3 published GLB differs from source")
     print("Published verified COSMO Tilden V3: 8 GLB parts, original WEBP, manifest; SHA256", tilden_expected_hash)
+    # Miami Lux 143: the exact approved GLB with two material variants, local previews.
+    miami_src = ROOT / "assets" / "miami-lux-143"
+    miami_out = OUT / miami_src.relative_to(ROOT)
+    miami_out.mkdir(parents=True, exist_ok=True)
+    miami_manifest = json.loads((miami_src / "product.json").read_text(encoding="utf-8"))
+    for name, spec in miami_manifest["files"].items():
+        raw = (miami_src / name).read_bytes()
+        if len(raw) != spec["size"] or hashlib.sha256(raw).hexdigest() != spec["sha256"]:
+            raise ValueError("Miami Lux asset checksum mismatch: " + name)
+        (miami_out / name).write_bytes(raw)
+    miami_parts = []
+    for spec in miami_manifest["parts"]:
+        raw = (miami_src / spec["file"]).read_bytes()
+        if len(raw) != spec["size"] or hashlib.sha256(raw).hexdigest() != spec["sha256"]:
+            raise ValueError("Miami Lux transfer part mismatch: " + spec["file"])
+        miami_parts.append(raw)
+    miami_glb = b"".join(miami_parts)
+    if len(miami_glb) != miami_manifest["model"]["size"] or hashlib.sha256(miami_glb).hexdigest() != miami_manifest["model"]["sha256"]:
+        raise ValueError("Miami Lux assembled model checksum mismatch")
+    (miami_out / "miami.glb").write_bytes(miami_glb)
+    if miami_glb[:4] != b"glTF" or struct.unpack_from("<II", miami_glb, 4) != (2, len(miami_glb)):
+        raise ValueError("Miami Lux invalid GLB header")
+    if hashlib.sha256(miami_glb).hexdigest() != "5ef67c2386ccebba74e6d5477052d7163a9fec8f90e655d51192b55fc9c516fb":
+        raise ValueError("Miami Lux differs from approved WENGE model")
+    shutil.copyfile(miami_src / "product.json", miami_out / "product.json")
+    print("Published Miami Lux 143 with two approved upholstery materials")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 
