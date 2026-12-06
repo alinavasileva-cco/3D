@@ -233,14 +233,14 @@ function restoreLayout(snapshot){
 }
 function installLayouts(readView,ready,shareSnapshot){
  const save=document.getElementById('saveLayout'),open=document.getElementById('openLayouts'),sd=document.getElementById('saveLayoutDialog'),od=document.getElementById('layoutDialog');
- const name=document.getElementById('layoutName'),saveNote=document.getElementById('saveLayoutNote'),list=document.getElementById('savedLayouts'),note=document.getElementById('layoutsNote'),load=document.getElementById('loadLayout'),share=document.getElementById('shareSavedLayout');
+ const name=document.getElementById('layoutName'),saveNote=document.getElementById('saveLayoutNote'),list=document.getElementById('savedLayouts'),note=document.getElementById('layoutsNote'),load=document.getElementById('loadLayout'),share=document.getElementById('shareSavedLayout'),remove=document.getElementById('deleteLayout');
  const refresh=()=>{
   const selected=list.value;list.replaceChildren();
   let entries;try{entries=readLayouts()}catch(e){note.textContent=e.message;entries=[]}
   list.add(new Option(entries.length?'Выбери расстановку':'Нет сохранённых расстановок',''));
   for(const x of entries)list.add(new Option(x.name,x.id));
   if(entries.some(x=>x.id===selected))list.value=selected;
-  load.disabled=share.disabled=!list.value;
+  load.disabled=share.disabled=remove.disabled=!list.value;
  };
  save.disabled=open.disabled=false;
  save.onclick=()=>{name.value='';saveNote.textContent='';sd.showModal();name.focus()};
@@ -252,15 +252,16 @@ function installLayouts(readView,ready,shareSnapshot){
    if(existing&&!confirm('Заменить сохранённую расстановку «'+title+'»?'))return;
    const snapshot=snapshotFor(readView),entry={id:existing?.id||crypto.randomUUID(),name:title,savedAt:new Date().toISOString(),snapshot};
    const next=existing?entries.map(x=>x.id===existing.id?entry:x):[entry,...entries];
-   localStorage.setItem(layoutsKey,JSON.stringify(next));sd.close();refresh();list.value=entry.id;load.disabled=share.disabled=false;
+   localStorage.setItem(layoutsKey,JSON.stringify(next));sd.close();refresh();list.value=entry.id;load.disabled=share.disabled=remove.disabled=false;
    note.textContent='Расстановка «'+title+'» сохранена.';od.showModal();
   }catch(e){saveNote.textContent=e.message||'Не удалось сохранить.'}
  });
  document.getElementById('cancelLayoutSave').onclick=()=>sd.close();
  open.onclick=()=>{note.textContent='Расстановки хранятся в этом браузере.';refresh();od.showModal()};
- list.onchange=()=>{load.disabled=share.disabled=!list.value;note.textContent=''};
+ list.onchange=()=>{load.disabled=share.disabled=remove.disabled=!list.value;note.textContent=''};
  const selected=()=>{const x=readLayouts().find(x=>x.id===list.value);if(!x)throw Error('Выбери сохранённую расстановку.');return x};
  load.onclick=()=>{try{const x=selected();if(!confirm('Открыть «'+x.name+'»? Несохранённые изменения текущей расстановки будут заменены.'))return;restoreLayout(x.snapshot)}catch(e){note.textContent=e.message||'Не удалось открыть.'}};
  share.onclick=()=>{try{void shareSnapshot(selected().snapshot)}catch(e){note.textContent=e.message}};
+ remove.onclick=()=>{try{const x=selected();if(!confirm('Удалить сохранённую расстановку «'+x.name+'»? Текущий интерьер не изменится.'))return;const entries=readLayouts();localStorage.setItem(layoutsKey,JSON.stringify(entries.filter(entry=>entry.id!==x.id)));refresh();note.textContent='Расстановка «'+x.name+'» удалена.'}catch(e){note.textContent=e.message||'Не удалось удалить.'}};
  document.getElementById('closeLayouts').onclick=()=>od.close();
 }
