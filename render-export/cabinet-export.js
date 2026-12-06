@@ -211,6 +211,12 @@ export function installCabinetExport(c){
  }catch(e){if(busy||galleryMode!=='cycles')return;status.textContent='Не удалось получить статус: '+e.message;clearInterval(timer);timer=null;cancel.hidden=true;render.disabled=busy||!connected||!count();}finally{polling=false}}
  function watch(){clearInterval(timer);timer=setInterval(()=>{if(d.open&&!busy)void poll()},2500);void poll()}
  d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('close',()=>{clearInterval(timer);timer=null});
+ // The product tour previews the actual render menu without contacting Blender or starting an export.
+ b.addEventListener('cabinet-tour-preview',e=>{
+  if(e.detail===false){if(d.dataset.cabinetTourPreview==='true'){d.inert=false;delete d.dataset.cabinetTourPreview;d.close();}return;}
+  if(d.open||!window.cabinetBoot?.ready)return;
+  populateViews();d.dataset.cabinetTourPreview='true';d.show();d.inert=true;
+ });
  b.addEventListener('click',async()=>{populateViews();f.elements.quality.value='4k';f.elements.browserQuality.value='4k';f.elements.browserFormat.value='png';f.elements.light.value='current';status.textContent='';prog.value=0;d.showModal();await connection();if(connected&&job&&galleryMode==='cycles')watch()});
  browser.onclick=async()=>{
   if(busy)return;
