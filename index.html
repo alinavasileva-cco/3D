@@ -230,6 +230,19 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #rugCategory .actions button#rugReset{grid-column:span 2;font-size:20px;line-height:1}
 #rugCategory .actions:has(#rugRotateLeft45:disabled){display:none}
 #objectShopCard[hidden]{display:none!important}
+#objectShopColors{display:grid;gap:6px;margin:6px 0}#objectShopColors[hidden],#objectShopFeedback[hidden]{display:none!important}
+#objectShopColors label{display:grid;gap:4px;font-size:11px;font-weight:600;color:#26382d}#objectShopColors select{box-sizing:border-box;width:100%;min-height:32px;padding:5px;border:1px solid #b9c9bd;border-radius:6px;background:#fff;color:#203027;font:inherit}
+#objectShopFeedback{font-size:11px;color:#8b4c23;margin:5px 0;line-height:1.35}
+#furnitureCategory .studio-primary-color{margin:3px 0;width:100%;min-width:0}#furnitureCategory .studio-primary-color .catalog-quick-slot{height:auto;min-height:0}
+#furnitureCategory .studio-direct-link{display:block;color:#dce7df;font-size:11px;text-align:left;text-decoration:none;padding:4px 2px;white-space:nowrap}#furnitureCategory .studio-direct-link:hover{text-decoration:underline}
+#furnitureCategory .studio-extra-item{width:100%;display:grid;gap:5px;min-width:0}#furnitureCategory .studio-extra-item[hidden],#furnitureCategory .studio-extra-color[hidden],#furnitureCategory .studio-extra-rotate[hidden],#furnitureCategory .studio-add-second[hidden]{display:none!important}
+#furnitureCategory .studio-add-second{width:100%;min-height:29px;font:inherit;font-size:11px;border:1px solid #ffffff35;border-radius:6px;background:#ffffff09;color:#e3e7e5;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}#furnitureCategory .studio-add-second[data-active=true]{border-color:#e07878;color:#ffb1b1}#furnitureCategory .studio-add-second:disabled{opacity:.5;cursor:default}
+#furnitureCategory .studio-extra-color{border-top:1px solid #ffffff20;padding-top:5px;display:grid;gap:3px}
+#furnitureCategory .studio-extra-color .inline-field>label{font-size:10px}
+#furnitureCategory .studio-extra-item .inline-field{min-width:0}
+#furnitureCategory .catalog-fold-card .studio-primary-color .cabinet-color-trigger{height:auto;min-height:32px}
+#furnitureCategory .studio-primary-color select:not(.cabinet-color-native){width:100%;min-width:0;font:inherit;font-size:11px}
+
 #objectShopCard{position:fixed;z-index:40;width:218px;max-width:calc(100vw - 18px);padding:9px;background:#f9faf8;color:#203027;border:1px solid #d6e4d9;border-radius:13px;box-shadow:0 12px 38px #0007;pointer-events:auto}
 #objectShopCard img{width:100%;height:159px;object-fit:contain;background:#fff;display:block;border-radius:8px}
 #objectShopPrice{font-size:16px;font-weight:750;margin:9px 0 8px;color:#203329}
@@ -1022,7 +1035,7 @@ window.cabinetStudioFilter=filter;
  <img id="objectShopPhoto" alt="">
  <div id="objectShopName"></div><div id="objectShopPrice"></div>
  <a id="objectShopLink" href="#" target="_blank" rel="noopener noreferrer">Перейти в магазин ↗</a>
- <div id="objectShopNoShop" hidden>Ссылка на магазин не подтверждена</div>
+ <div id="objectShopNoShop" hidden>Ссылка на магазин не подтверждена</div><div id="objectShopColors" hidden></div><div id="objectShopFeedback" role="status" aria-live="polite" hidden></div>
  <div id="objectShopRotate" hidden aria-label="Быстрый поворот"><button type="button" data-rotate="-90" aria-label="Повернуть влево на 90 градусов">↶90°</button><button type="button" data-rotate="-45" aria-label="Повернуть влево на 45 градусов">↶45°</button><button type="button" data-rotate="45" aria-label="Повернуть вправо на 45 градусов">↷45°</button><button type="button" data-rotate="90" aria-label="Повернуть вправо на 90 градусов">↷90°</button></div>
  <button type="button" id="objectShopRemove" aria-label="Убрать выбранный предмет из кабинета" title="Убрать только этот экземпляр"><span aria-hidden="true">×</span></button>
 </aside>
@@ -1241,7 +1254,7 @@ function setLightMode(mode){
  const profiles={day:{env:1,hemi:1.75,sun:2.4,fill:.75,lamps:[0,0],exposure:1.22,background:forest,sky:0xf8f4e9,sunColor:0xfff6e9},rainy:{env:.66,hemi:1.35,sun:.10,fill:.55,lamps:[0,0],exposure:1.10,background:new THREE.Color(0x929eaa),sky:0xd9e4ed,sunColor:0xe6edf4},whiteNight:{env:.37,hemi:.77,sun:.12,fill:.38,lamps:[5,3],exposure:1.05,background:new THREE.Color(0x788ba8),sky:0xbacbea,sunColor:0xe8c5b7},night:{env:.12,hemi:.34,sun:0,fill:.12,lamps:[24,17],exposure:.95,background:new THREE.Color(0x121a2a),sky:0xf8f4e9,sunColor:0xfff6e9}};
  const p=profiles[mode]||profiles.day;
  for(const [id,key] of Object.entries({dayMode:'day',rainyMode:'rainy',whiteNightMode:'whiteNight',nightMode:'night'})){const b=document.getElementById(id);b.classList.toggle('active',mode===key);b.setAttribute('aria-pressed',String(mode===key));}
- scene.background=p.background;scene.environment=forest;scene.environmentIntensity=p.env;hemi.color.setHex(p.sky);hemi.intensity=p.hemi;sun.color.setHex(p.sunColor);sun.intensity=p.sun;sun.castShadow=mode==='day';fill.intensity=p.fill;lamp1.intensity=0;lamp2.intensity=0;renderer.toneMappingExposure=p.exposure;blindNight=mode==='night';syncBlindPose();
+ scene.background=p.background;scene.environment=forest;scene.environmentIntensity=p.env;hemi.color.setHex(p.sky);hemi.intensity=p.hemi;sun.color.setHex(p.sunColor);sun.intensity=p.sun;sun.castShadow=mode==='day';fill.intensity=p.fill;lamp1.intensity=0;lamp2.intensity=0;renderer.toneMappingExposure=p.exposure;blindNight=mode==='night';syncBlindPose();invalidateLayout();
 }
 function setWallsTransparency(percent){
  const factor=1-Number(percent)/100;
@@ -4713,6 +4726,7 @@ function renderCart(){
  }
  document.getElementById('clearCart').disabled=count===0;document.getElementById('downloadEstimate').disabled=count===0;document.getElementById('googleEstimate').disabled=count===0;document.getElementById('openCart').setAttribute('aria-label','Открыть корзину · '+count+' товаров');
  if(typeof refreshUnifiedCatalog==='function'){try{refreshUnifiedCatalog();}catch(e){console.error('Catalog refresh:',e);}}
+ try{refreshObjectShop();}catch(e){console.error('Product card refresh:',e);}
 }
 function openCart(){
  document.getElementById('cartBackdrop').hidden=false;document.getElementById('closeCart').focus();
@@ -4854,6 +4868,7 @@ loadRoom().then(gltf=>{
  if(new URLSearchParams(location.search).get('storyz')==='1')document.getElementById('tabFurniture').click();
  if(new URLSearchParams(location.search).get('window')==='1'){document.getElementById('tabFurniture').click();document.querySelector('[data-furniture-group="window"]').click();setView('center',true);}
  const qs=new URLSearchParams(location.search);
+ // Ordinary cabinet always starts in daylight; explicit night links and saved/shared views remain supported.
  setLightMode(qs.get('night')==='1'?'night':'day');
  const wallsParam=qs.get('walls');
  const requestedTransparency=wallsParam===null||wallsParam.trim()===''?50:Number(wallsParam);
@@ -4890,7 +4905,7 @@ const objectShopPhoto=document.getElementById('objectShopPhoto');
 const objectShopPrice=document.getElementById('objectShopPrice');
 const objectShopLink=document.getElementById('objectShopLink');
 const objectShopRay=new THREE.Raycaster(),objectShopMouse=new THREE.Vector2();
-let objectShopCurrentId=null,objectShopTouchStart=null;
+let objectShopCurrentId=null,objectShopTouchStart=null,objectShopColorChange=false;
 function hideObjectShop(){objectShopCard.hidden=true;objectShopCurrentId=null;}
 function hitObjectShop(clientX,clientY){
  if(!room)return null;
@@ -4933,6 +4948,28 @@ function objectRotation(id){
  if(id==='hex-rack-6268717879')return rotateHexRack;
  return ({'table-01-v4':rotateTableBy,'stologram-custom-v1':rotateStologramBy,'preppy-v9':rotatePreppyBy,'oskar-v1':rotateOskarBy,'neptun-v2':rotateNeptunBy,'fillis-v4':rotateFillisBy,'smeg-fab5lor6-v15':rotateSmeg,'storyz-bs3':rotateStoryz,'rain-116':rotateRain,'spin-v6':rotateSpin,'ferris-v2':rotateFerris})[id]||null;
 }
+function objectShopColorSources(id){
+ const byId={'chess-v3':['chessFinish'],'nessi-v2':['nessiFinish'],'tilden-v3':['tildenFrameColor','tildenWoodColor','tildenShelfColor'],'pipe-2152838':['pipeFinish'],'bonrow-844227':['bonrowColor'],'smeg-ecf02':['ecf02Color'],'stologram-custom-v1':['stologramFinish'],'smeg-fab5lor6-v15':['smegColor'],'storyz-bs3':['storyzCaseColor','storyzPrint'],'rain-116':['rainColor'],'spin-v6':['spinColor'],'ferris-v2':['ferrisColor'],'library-v6':['unifiedLibraryColor'],'loft-new-v4':['loftNewWood','loftNewMetal'],'jay157-filled-v2':['jay157Finish'],'decoo-858-v4':['blindVariant'],'rod-v5':['rodV5Variant'],'linen-v7':['linenV7Color'],'floor-soniah-415000':['floorSoniahCardColor'],'miami-lux-143':['miamiLuxCardColor'],'storyz-tv-t3':['storyzT3CaseColor','storyzT3Print']};
+ let ids=byId[id]||[];
+ if(Object.hasOwn(extraChairSlots,id))ids=[id+'Color'];
+ if(/^nature-[12]$/.test(id))ids=['natureColor'+(Number(id.slice(-1))-1)];
+ const names={tildenFrameColor:'Цвет каркаса',tildenWoodColor:'Цвет фасадов',tildenShelfColor:'Цвет полок',loftNewWood:'Цвет дерева',loftNewMetal:'Цвет металла',storyzCaseColor:'Цвет корпуса',storyzPrint:'Принт фасада',storyzT3CaseColor:'Цвет корпуса',storyzT3Print:'Принт фасада'};
+ return ids.map(key=>({source:document.getElementById(key),label:names[key]||'Цвет'})).filter(x=>x.source?.tagName==='SELECT'&&x.source.options.length>1);
+}
+function objectShopFeedback(message=''){const el=document.getElementById('objectShopFeedback');el.textContent=message;el.hidden=!message;}
+function renderObjectShopColors(id){
+ const host=document.getElementById('objectShopColors'),sources=objectShopColorSources(id);
+ const signature=JSON.stringify(sources.map(({source})=>[source.id,source.value,Array.from(source.options,o=>[o.value,o.text,o.disabled])]));
+ if(host.dataset.signature===signature&&host.dataset.item===id)return;
+ host.dataset.signature=signature;host.dataset.item=id;host.replaceChildren();host.hidden=!sources.length;
+ for(const {source,label} of sources){
+  const field=document.createElement('label'),select=document.createElement('select');field.append(document.createTextNode(label));select.setAttribute('aria-label',label);
+  for(const opt of source.options){const choice=new Option(opt.text,opt.value);choice.disabled=opt.disabled;select.add(choice)}select.value=source.value;
+  select.onchange=()=>{if(objectShopCurrentId!==id)return;objectShopColorChange=true;try{source.value=select.value;source.dispatchEvent(new Event('change',{bubbles:true}));invalidateLayout();objectShopFeedback('');const item=cartItemsSelected().find(x=>x.id===id);if(item)showObjectShop({id,item},null,null);else objectShopFeedback('Обновляется модель…');}catch(e){objectShopFeedback('Не удалось изменить цвет.');console.error(e)}finally{objectShopColorChange=false;}};
+  field.append(select);host.append(field);
+ }
+}
+function refreshObjectShop(){const card=document.getElementById('objectShopCard');if(!card||card.hidden)return;const id=objectShopCurrentId,item=cartItemsSelected().find(x=>x.id===id);if(item){showObjectShop({id,item},null,null);if(document.getElementById('objectShopFeedback').textContent==='Обновляется модель…')objectShopFeedback('');}}
 function showObjectShop(result,x,y){
  const {id,item}=result;
  objectShopPhoto.hidden=!item.photo;
@@ -4946,17 +4983,24 @@ function showObjectShop(result,x,y){
  objectShopLink.textContent='Перейти в магазин ↗';
  document.getElementById('objectShopNoShop').hidden=external;
  document.getElementById('objectShopRotate').hidden=!objectRotation(id);
- objectShopCurrentId=id;objectShopCard.hidden=false;
+ objectShopCurrentId=id;objectShopCard.hidden=false;renderObjectShopColors(id);
+ if(x!==null&&y!==null)objectShopFeedback('');
  const w=objectShopCard.offsetWidth||220,h=objectShopCard.offsetHeight||226;
- objectShopCard.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x+16))+'px';
- objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,y+16))+'px';
+ const left=x===null?parseFloat(objectShopCard.style.left)||8:x+16,top=y===null?parseFloat(objectShopCard.style.top)||8:y+16;
+ objectShopCard.style.left=Math.max(8,Math.min(window.innerWidth-w-8,left))+'px';
+ objectShopCard.style.top=Math.max(8,Math.min(window.innerHeight-h-8,top))+'px';
 }
 function anyFurnitureDragging(){
  return Boolean(workspaceDrag||floorLampsAPI?.dragging()||chessAPI?.dragging()||jay157Dragging||nessiAPI?.dragging()||tildenAPI?.dragging()||natureAPI?.dragging()||storyzTVAPI?.dragging()||pipeAPI?.dragging()||mushroomAPI?.dragging()||bonrowAPI?.dragging()||posterAPI?.dragging()||bubbleDragging||coffeeAPI?.dragging()||stologramDragging||tableDragging||preppyDragging||oskarDragging||neptunDragging||fillisDragging||smegDragging||storyzDragging||rainDragging||spinDragging||ferrisDragging||extraChairDragging||loftNewDragging||hexRackDragging||laohaoDragging||dragRug||rug2API?.dragging());
 }
 document.getElementById('objectShopRotate').addEventListener('click',e=>{
  const btn=e.target.closest('[data-rotate]');if(!btn)return;
- objectRotation(objectShopCurrentId)?.(Number(btn.dataset.rotate));
+ e.preventDefault();e.stopPropagation();const id=objectShopCurrentId,rotate=objectRotation(id);if(!rotate)return;
+ const before=cabinetRenderGroups().find(([key])=>key===id)?.[1]?.rotation.y;
+ try{const result=rotate(Number(btn.dataset.rotate));invalidateLayout();const after=cabinetRenderGroups().find(([key])=>key===id)?.[1]?.rotation.y;
+  if(result===false||(Number.isFinite(before)&&Number.isFinite(after)&&Math.abs(Math.atan2(Math.sin(after-before),Math.cos(after-before)))<.001))objectShopFeedback('Нет места для поворота. Передвинь предмет.');
+  else objectShopFeedback('');
+ }catch(err){objectShopFeedback('Не удалось повернуть предмет.');console.error(err)}
 });
 document.addEventListener('pointerdown',e=>{
  if(e.target!==canvas){if(!objectShopCard.contains(e.target))hideObjectShop();return;}
@@ -4985,7 +5029,7 @@ document.getElementById('objectShopRemove').addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideObjectShop();});
 document.addEventListener('change',e=>{
- if(e.target.matches('#furnitureCategory input[type="checkbox"],#rugVisible,#catalogSettings select'))hideObjectShop();
+ if(!objectShopColorChange&&e.target.matches('#furnitureCategory input[type="checkbox"],#rugVisible,#catalogSettings select'))hideObjectShop();
 },true);
 
 
@@ -5764,7 +5808,7 @@ function installApprovedFloorLamps(){
   finally{q.loading=false;sync(q);save();renderCart();if(q.enabled&&q.loaded!==q.v.key)void load(q);}
  }
  function enabled(q,on){q.enabled=!!on;if(!q.enabled){q.epoch++;if(q.g)q.g.visible=false;status(q,'');}else if(room)void load(q);sync(q);save();renderCart();}
- function rotate(q,deg){if(!q.g?.visible)return;const a=q.a+THREE.MathUtils.degToRad(deg);if(!place(q,q.x,q.z,a))status(q,'Нет места для поворота.');else status(q,'В комнате');}
+ function rotate(q,deg){if(!q.g?.visible)return false;const a=THREE.MathUtils.euclideanModulo(q.a+THREE.MathUtils.degToRad(deg),Math.PI*2);if(place(q,q.x,q.z,a)){status(q,'В комнате');invalidateLayout();return true;}for(let r=.02;r<=.60;r+=.025)for(let i=0;i<24;i++){const t=i*Math.PI/12;if(place(q,q.x+r*Math.cos(t),q.z+r*Math.sin(t),a)){status(q,'В комнате');invalidateLayout();return true;}}status(q,'Нет места для поворота.');return false;}
  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();
  function pointer(e){const b=canvas.getBoundingClientRect();mouse.set(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height);ray.setFromCamera(mouse,camera);}
  document.addEventListener('pointerdown',e=>{if(e.target!==canvas||e.button!==0)return;pointer(e);let found=null;for(const q of slots){if(!q.g?.visible)continue;const h=ray.intersectObject(q.g,true)[0];if(h&&(!found||h.distance<found.h.distance))found={q,h};}if(!found)return;const {q,h}=found,near=hitObjectShop(e.clientX,e.clientY);if(near&&near.id!==q.c.id&&near.distance<h.distance-.001)return;plane.constant=-h.point.y;const v=ray.ray.intersectPlane(plane,point);if(!v)return;e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;drag={q,pid:e.pointerId,x:e.clientX,y:e.clientY,dx:q.x-v.x,dz:q.z-v.z,moved:false};canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId)}catch(e){}},true);
@@ -5773,7 +5817,7 @@ function installApprovedFloorLamps(){
  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
  function cart(q){return q.enabled&&q.g?.visible?{id:q.c.id,qty:1,category:q.c.category||'Торшер',title:q.c.title+' · '+q.v.label,sku:q.c.sku+' · '+q.c.size,amount:null,photo:(q.c.base||base)+q.v.photo,url:q.v.url}:null;}
  for(const q of slots){const c=q.c.card;el(c+'Visible').addEventListener('change',e=>enabled(q,e.target.checked));el(c+'Color').addEventListener('change',e=>{const v=q.c.colors.find(v=>v.key===e.target.value);if(!v||v===q.v)return;q.v=v;q.epoch++;if(q.g)q.g.visible=false;sync(q);save();if(q.enabled)void load(q);renderCart();});document.querySelectorAll('[data-floor-rotate="'+c+'"]').forEach(b=>b.addEventListener('click',()=>rotate(q,Number(b.dataset.deg))));sync(q);}
- return {tick(){if(room)for(const q of slots)if(q.enabled&&!q.loading&&!q.g?.visible)void load(q)},items:()=>slots.map(cart).filter(Boolean),groups:()=>slots.map(q=>[q.c.id,q.g]),expected:()=>slots.filter(q=>q.enabled).map(q=>[q.c.id,q.g]),lighting:()=>slots.filter(q=>q.c.id.startsWith('floor-')).map(q=>fixtureDescriptor(q.c.id,q.c.title,q.enabled&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync(q);save();},(q.c.base||base)+q.v.photo)),has:id=>slots.some(q=>q.c.id===id),rotate:(id,d)=>{const q=slots.find(q=>q.c.id===id);if(q)rotate(q,d)},dragging:()=>!!drag,remove:id=>{const q=slots.find(q=>q.c.id===id);if(q)enabled(q,false)},clear:()=>slots.forEach(q=>enabled(q,false))};
+ return {tick(){if(room)for(const q of slots)if(q.enabled&&!q.loading&&!q.g?.visible)void load(q)},items:()=>slots.map(cart).filter(Boolean),groups:()=>slots.map(q=>[q.c.id,q.g]),expected:()=>slots.filter(q=>q.enabled).map(q=>[q.c.id,q.g]),lighting:()=>slots.filter(q=>q.c.id.startsWith('floor-')).map(q=>fixtureDescriptor(q.c.id,q.c.title,q.enabled&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync(q);save();},(q.c.base||base)+q.v.photo)),has:id=>slots.some(q=>q.c.id===id),rotate:(id,d)=>{const q=slots.find(q=>q.c.id===id);return q?rotate(q,d):false},dragging:()=>!!drag,remove:id=>{const q=slots.find(q=>q.c.id===id);if(q)enabled(q,false)},clear:()=>slots.forEach(q=>enabled(q,false))};
 }
 try{floorLampsAPI=installApprovedFloorLamps();}catch(e){console.error('Approved floor lamps:',e);}
 
@@ -6055,6 +6099,7 @@ function setupUnifiedCatalog(){
  libraryButtons.before(libSelect);libSelect.value=libraryFinish;
  libSelect.addEventListener('change',()=>libraryButtons.querySelector('[data-library-finish="'+libSelect.value+'"]')?.click());
  const colorIds=cabinetColorIds;
+ for(const id of ['floorSoniahCardColor','miamiLuxCardColor','rodV5Variant'])colorIds.add(id);
  const fieldNames={nessiFinish:'Цвет столешницы',tildenFrameColor:'Цвет каркаса',tildenWoodColor:'Цвет фасадов',tildenShelfColor:'Цвет полок',unifiedLibraryColor:'Цвет',stologramSize:'Размер',stologramFinish:'Цвет',loftNewSize:'Размер',loftNewWood:'Цвет дерева',loftNewMetal:'Цвет металла',smegSurface:'Поверхность',ecf02Host:'Поверхность',bubbleHost:'Поверхность',bubbleInstance:'Экземпляр',blindVariant:'Цвет',linenV7Color:'Цвет',workspaceWidth:'Размер',workspaceAccessoryVariant:'Модель наполнения',workspaceSurface:'Размещение',pipeFinish:'Цвет дерева',storyzCaseColor:'Цвет корпуса',storyzPrint:'Принт фасада'};
  for(const m of ['T3']){fieldNames['storyz'+m+'CaseColor']='Цвет корпуса';fieldNames['storyz'+m+'Print']='Принт фасада';}
  const swatches={loftNewWood:'loftNewWoodSwatch',loftNewMetal:'loftNewMetalSwatch',bonrowColor:'bonrowSwatch'};
@@ -6791,12 +6836,13 @@ const el=id=>card.querySelector('#'+id);let drag=null;
 function save(){try{designStore.setItem(key,JSON.stringify(slots.map(({on,lit,brightness,kelvin,color,x,z})=>({on,lit,brightness,kelvin,color,x,z}))))}catch{}}
 function power(q){fixtureApplyPoint(q.light,q,q.on&&q.g?.visible,32);for(const m of q.bulbs)fixtureApplyEmission(m,q,q.on,2.5);}
 function place(q,x,z){if(z<.08||z>4.605||x<(z>=2.83?.67:.08)||x>3.285||slots.some(o=>o!==q&&o.on&&Math.hypot(x-o.x,z-o.z)<.15))return false;q.x=x;q.z=z;if(q.g)q.g.position.set(x,2.647,z);return true;}
-function sync(){const primary=el('natureVisible');if(primary){primary.checked=slots.some(q=>q.on);card.dataset.selected=String(primary.checked);}el('natureCount').textContent=slots.filter(q=>q.on).length+' / 2';el('natureAdd').disabled=slots.every(q=>q.on);for(const q of slots){el('natureSlot'+q.i).hidden=!q.on;el('natureColor'+q.i).value=q.color;el('naturePower'+q.i).textContent=q.lit?'Выключить свет':'Включить свет';el('naturePower'+q.i).setAttribute('aria-pressed',String(q.lit));el('natureX'+q.i).value=q.x;el('natureZ'+q.i).value=q.z;el('natureShop'+q.i).href=vs[q.color][2];power(q);}el('naturePreview').src=base+(slots.find(q=>q.on)?.color||'orange')+'.png';save();}
+function sync(){const primary=el('natureVisible');if(primary){primary.checked=slots[0].on;card.dataset.selected=String(primary.checked);}el('natureCount').textContent=slots.filter(q=>q.on).length+' / 2';el('natureAdd').disabled=false;el('natureAdd').hidden=!slots[0].on&&!slots[1].on;el('natureAdd').textContent=slots[1].on?'× Убрать второй':'+ Второй светильник';el('natureAdd').dataset.active=String(slots[1].on);for(const q of slots){el('natureSlot'+q.i).hidden=!q.on;el('natureColor'+q.i).value=q.color;el('naturePower'+q.i).textContent=q.lit?'Выключить свет':'Включить свет';el('naturePower'+q.i).setAttribute('aria-pressed',String(q.lit));el('natureX'+q.i).value=q.x;el('natureZ'+q.i).value=q.z;el('natureShop'+q.i).href=vs[q.color][2];power(q);}el('naturePreview').src=base+(slots.find(q=>q.on)?.color||'orange')+'.png';save();}
 function dispose(q){if(q.g){scene.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose()}})}q.g=null;q.light=null;q.bulbs=[];}
 async function load(q){const t=++q.serial;dispose(q);if(!q.on)return;el('natureStatus').textContent='Загрузка…';try{const b=await modelBytes(base+q.color+'.glb');if(b.byteLength!==1272364||new DataView(b).getUint32(0,true)!==0x46546c67)throw Error('GLB');const m=(await loader.parseAsync(b,'')).scene;if(t!==q.serial||!q.on)return;m.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(m);if(Math.abs(box.max.y-box.min.y-1.15)>.003)throw Error('Размер GLB');const g=new THREE.Group();g.name='Nature '+vs[q.color][0]+' '+(q.i+1);g.add(m);m.position.set(-(box.min.x+box.max.x)/2,-box.max.y,-(box.min.z+box.max.z)/2);g.updateMatrixWorld(true);let center=new THREE.Vector3(0,-1.03,0);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(/Frosted bulb envelope/i.test(o.name)){center=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());o.material=o.material.clone();if(o.material.emissive){o.material.emissive.setHex(0xffd3a0);q.bulbs.push(o.material)}}}});q.light=new THREE.PointLight(0xffd3a0,0,5,2);q.light.name='Nature '+(q.i+1)+' · bulb';q.light.position.copy(center);g.add(q.light);q.g=g;g.position.set(q.x,2.647,q.z);scene.add(g);sync();renderCart();el('natureStatus').textContent='Светильник закреплён на потолке';}catch(e){if(t===q.serial){q.on=false;dispose(q);sync();renderCart();el('natureStatus').textContent='Ошибка Nature: '+e.message;console.error(e)}}}
 function remove(id){const q=slots.find(q=>'nature-'+(q.i+1)===id);if(!q)return;q.on=false;q.serial++;dispose(q);sync();renderCart()}
 for(const q of slots){const i=q.i,row=document.createElement('div');row.id='natureSlot'+i;row.innerHTML='<hr><strong>Светильник '+(i+1)+'</strong><div class="catalog-quick-colors"><label>Цвет</label><select class="catalog-quick-select" id="natureColor'+i+'"><option value="orange">Оранжевый V5</option><option value="green">Серо-зелёный V4</option></select></div><div class="buttons"><button type="button" id="naturePower'+i+'"></button><button type="button" id="natureRemove'+i+'">Убрать</button></div><label>Положение X <input type="range" min=".08" max="3.285" step=".025" id="natureX'+i+'"></label><label>Положение Z <input type="range" min=".08" max="4.605" step=".025" id="natureZ'+i+'"></label><a id="natureShop'+i+'" target="_blank" rel="noopener noreferrer">К товару ↗</a>';el('natureSlots').append(row);el('natureColor'+i).onchange=e=>{q.color=e.target.value;sync();load(q)};el('naturePower'+i).onclick=()=>{q.lit=!q.lit;sync()};el('natureRemove'+i).onclick=()=>remove('nature-'+(i+1));el('natureX'+i).oninput=e=>{place(q,+e.target.value,q.z);sync()};el('natureZ'+i).oninput=e=>{place(q,q.x,+e.target.value);sync()};}
-el('natureAdd').onclick=()=>{const q=slots.find(q=>!q.on);if(!q)return;q.on=true;if(!place(q,q.x,q.z)){outer:for(let x=.7;x<3.2;x+=.3)for(let z=.2;z<4.5;z+=.3)if(place(q,x,z))break outer;}sync();load(q)};
+function enableNature(q){if(q.on)return;q.on=true;if(!place(q,q.x,q.z)){outer:for(let x=.7;x<3.2;x+=.3)for(let z=.2;z<4.5;z+=.3)if(place(q,x,z))break outer;}sync();load(q)}
+el('natureAdd').onclick=()=>slots[1].on?remove('nature-2'):enableNature(slots[1]);
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();
 function pointer(e){const r=canvas.getBoundingClientRect();mouse.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);ray.setFromCamera(mouse,camera)}
 document.addEventListener('pointerdown',e=>{if(e.target!==canvas||e.button!==0||anyFurnitureDragging())return;pointer(e);const h=slots.filter(q=>q.g?.visible).map(q=>({q,h:ray.intersectObject(q.g,true)[0]})).filter(v=>v.h).sort((a,b)=>a.h.distance-b.h.distance)[0];if(!h)return;const near=hitObjectShop(e.clientX,e.clientY);if(near&&near.distance<h.h.distance-.001)return;plane.constant=-h.h.point.y;if(!ray.ray.intersectPlane(plane,point))return;e.preventDefault();e.stopImmediatePropagation();controls.enabled=false;animation=null;drag={q:h.q,id:e.pointerId,dx:h.q.x-point.x,dz:h.q.z-point.z};try{canvas.setPointerCapture(e.pointerId)}catch{}},true);
@@ -6804,10 +6850,45 @@ document.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;e.p
 function end(e){if(drag?.id!==e.pointerId)return;e.stopImmediatePropagation();drag=null;controls.enabled=true;try{canvas.releasePointerCapture(e.pointerId)}catch{}save()}
 document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
 function items(){return slots.filter(q=>q.on).map(q=>({id:'nature-'+(q.i+1),qty:1,category:'Освещение',title:'Nature · '+vs[q.color][0],sku:vs[q.color][1]+' · Ø13 × H115 см',amount:null,photo:base+q.color+'.png',url:vs[q.color][2]}))}
-const primaryLabel=document.createElement('label');primaryLabel.className='inline-primary';const primary=document.createElement('input');primary.type='checkbox';primary.id='natureVisible';primary.setAttribute('aria-label','Добавить Nature');primaryLabel.append(primary);card.prepend(primaryLabel);primary.addEventListener('change',()=>{if(primary.checked){if(!slots.some(q=>q.on))el('natureAdd').click();}else for(const q of slots)if(q.on)remove('nature-'+(q.i+1));sync();});sync();for(const q of slots)if(q.on)load(q);
+const primaryLabel=document.createElement('label');primaryLabel.className='inline-primary';const primary=document.createElement('input');primary.type='checkbox';primary.id='natureVisible';primary.setAttribute('aria-label','Добавить Nature');primaryLabel.append(primary);card.prepend(primaryLabel);primary.addEventListener('change',()=>{if(primary.checked)enableNature(slots[0]);else remove('nature-1');sync();});sync();for(const q of slots)if(q.on)load(q);
 return {items,remove,clear:()=>slots.forEach(q=>remove('nature-'+(q.i+1))),dragging:()=>!!drag,groups:()=>slots.map(q=>['nature-'+(q.i+1),q.g]),expected:()=>slots.filter(q=>q.on).map(q=>['nature-'+(q.i+1),q.g]),lighting:()=>slots.map(q=>fixtureDescriptor('nature-'+(q.i+1),'Nature · '+(q.i+1),q.on&&q.g?.visible,q,next=>{fixtureUpdateSettings(q,next);sync();},base+q.color+'.png'))};
 }
 try{natureAPI=installNature();renderCart()}catch(e){console.error('Nature initialization',e)}
+
+function configureCompactInstances(card,inner,content,actions){
+ const id=card.id,get=x=>document.getElementById(x);
+ const pairs={elanCard:['elan1Visible','elan2Visible','elan1Color','elan2Color','elan2'],spinCard:['spinVisible','spin2Visible','spinColor','spin2Color','spin2'],alefjallCard:['alef1Visible','alef2Visible','alef1Color','alef2Color','alef2'],ferrisCard:['ferrisVisible','ferris2Visible',null,null,'ferris2'],clubCard:['club1Visible','club2Visible','club1Color','club2Color','club2']};
+ const pair=pairs[id],quick=content.querySelector('.catalog-quick-slot');
+ const link=actions.querySelector('.studio-card-link');if(link){link.className='studio-direct-link';link.textContent='К товару ↗';inner.insertBefore(link,actions);}
+ function liftColor(source){const field=source?.closest('.inline-field')||source?.closest('.catalog-quick-colors');if(!field||source.options?.length<2)return null;return field;}
+ const main=pair?liftColor(get(pair[2])):quick?.querySelector('select')?.options.length>1?quick:null;
+ if(main){const first=document.createElement('div');first.className='studio-primary-color';first.append(main);inner.insertBefore(first,actions);}
+ if(pair){
+  const [firstId,secondId,,colorId,buttonPrefix]=pair,first=get(firstId),second=get(secondId);if(!first||!second)return;
+  const secondCheck=second.closest('label');if(secondCheck){secondCheck.classList.add('catalog-obsolete-control');secondCheck.hidden=true;}
+  const extra=document.createElement('div');extra.className='studio-extra-item';
+  const plus=document.createElement('button');plus.type='button';plus.className='studio-add-second';
+  const colorBox=document.createElement('div');colorBox.className='studio-extra-color';
+  const secondField=liftColor(get(colorId));if(secondField){const l=secondField.querySelector('label');if(l)l.textContent='Цвет второго кресла';secondField.classList.remove('catalog-obsolete-control');secondField.hidden=false;colorBox.append(secondField);}
+  const rotation=document.createElement('div');rotation.className='inline-rotate studio-extra-rotate';
+  for(const btn of [...content.querySelectorAll('.inline-rotate button')])if(btn.id.startsWith(buttonPrefix))rotation.append(btn);
+  if(rotation.children.length){const label=document.createElement('small');label.textContent='Поворот второго кресла';rotation.prepend(label);content.append(rotation);}
+  extra.append(plus,colorBox);inner.append(extra);
+  const sync=()=>{const on=second.checked;extra.hidden=!first.checked&&!on;plus.dataset.active=String(on);plus.textContent=on?'× Убрать второе':'+ Второе кресло';plus.setAttribute('aria-label',on?'Убрать второе кресло':'Добавить второе кресло');plus.disabled=second.disabled;colorBox.hidden=!on||!secondField;rotation.hidden=!on;};
+  plus.onclick=()=>{second.click();sync();};const previous=card._catalogSelected;card._catalogSelected=()=>{previous?.();sync();};first.addEventListener('change',sync);second.addEventListener('change',sync);sync();
+ }
+ if(id==='bubbleMartCard'){
+  const plus=get('bubblePlus');if(plus){plus.classList.add('studio-add-second');inner.append(plus);const sync=()=>{plus.hidden=!bubbleSlots[0].enabled&&!bubbleSlots[1].enabled;plus.dataset.active=String(bubbleSlots[1].enabled);};const previous=card._catalogSelected;card._catalogSelected=()=>{previous?.();sync();};sync();}
+ }
+ const rugRow=content.querySelector('.rug-quantity-row');if(rugRow)inner.append(rugRow);
+ if(id==='natureCard'){
+  const firstColor=get('natureColor0'),firstLink=get('natureShop0'),firstField=liftColor(firstColor),plus=get('natureAdd'),second=get('natureSlot1');
+  if(firstLink){firstLink.className='studio-direct-link';inner.insertBefore(firstLink,actions);}
+  if(firstField){const first=document.createElement('div');first.className='studio-primary-color';first.append(firstField);inner.insertBefore(first,actions);}
+  if(plus){plus.classList.add('studio-add-second');inner.append(plus);}
+  if(second){second.classList.add('studio-extra-color');inner.append(second);}
+ }
+}
 
 /* Compact catalogue cards: all original controls keep their IDs and listeners. */
 function installCompactCatalogCards(){
@@ -6825,6 +6906,7 @@ function installCompactCatalogCards(){
   for(const node of [...inner.children]){if(!keep.has(node)&&!node.hidden)content.append(node);}
   // Keep the existing mini markup intact: product code updates its title, price and size.
   const actions=document.createElement('div');actions.className='studio-card-actions';const productLink=content.querySelector('.catalog-product-link')||mini.querySelector('a[href]');if(productLink){const link=document.createElement('a');link.className='studio-card-link';link.title='Открыть товар или модель';link.setAttribute('aria-label','Открыть товар или модель: '+title.textContent);link.target='_blank';link.rel='noopener noreferrer';link.href=productLink.href;link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></svg>';new MutationObserver(()=>{link.href=productLink.href}).observe(productLink,{attributes:true,attributeFilter:['href']});actions.append(link);}actions.append(arrow);inner.append(actions,content);
+  configureCompactInstances(card,inner,content,actions);
   arrow.addEventListener('click',()=>{const open=content.hidden;if(open){for(const other of root.querySelectorAll('.catalog-fold-arrow[aria-expanded=true]'))if(other!==arrow)other.click();}content.hidden=!open;card.dataset.foldOpen=String(open);arrow.setAttribute('aria-expanded',String(open));arrowLabel.textContent=open?'Свернуть':'Настройки';arrow.setAttribute('aria-label',(open?'Свернуть настройки: ':'Развернуть настройки: ')+title.textContent);if(!open&&cabinetColorOpen)cabinetColorClose();});
  }
 }
