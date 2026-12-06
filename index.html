@@ -234,7 +234,7 @@ box-shadow:0 8px 24px #0005;backdrop-filter:blur(15px);cursor:pointer;touch-acti
 #objectShopColors label{display:grid;gap:4px;font-size:11px;font-weight:600;color:#26382d}#objectShopColors select{box-sizing:border-box;width:100%;min-height:32px;padding:5px;border:1px solid #b9c9bd;border-radius:6px;background:#fff;color:#203027;font:inherit}
 #objectShopFeedback{font-size:11px;color:#8b4c23;margin:5px 0;line-height:1.35}
 #furnitureCategory .studio-primary-color{margin:3px 0;width:100%;min-width:0}#furnitureCategory .studio-primary-color .catalog-quick-slot{height:auto;min-height:0}
-#furnitureCategory .studio-direct-link{display:block;color:#dce7df;font-size:11px;text-align:left;text-decoration:none;padding:4px 2px;white-space:nowrap}#furnitureCategory .studio-direct-link:hover{text-decoration:underline}
+#furnitureCategory .studio-direct-link{display:block;color:#dce7df;font-size:11px;text-align:left;text-decoration:none;padding:4px 2px;white-space:nowrap}#furnitureCategory .studio-direct-link:hover{text-decoration:underline}#furnitureCategory .studio-compact-links{display:none!important}
 #furnitureCategory .studio-extra-item{width:100%;display:grid;gap:5px;min-width:0}#furnitureCategory .studio-extra-item[hidden],#furnitureCategory .studio-extra-color[hidden],#furnitureCategory .studio-extra-rotate[hidden],#furnitureCategory .studio-add-second[hidden]{display:none!important}
 #furnitureCategory .studio-add-second{width:100%;min-height:29px;font:inherit;font-size:11px;border:1px solid #ffffff35;border-radius:6px;background:#ffffff09;color:#e3e7e5;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}#furnitureCategory .studio-add-second[data-active=true]{border-color:#e07878;color:#ffb1b1}#furnitureCategory .studio-add-second:disabled{opacity:.5;cursor:default}
 #furnitureCategory .studio-extra-color{border-top:1px solid #ffffff20;padding-top:5px;display:grid;gap:3px}
@@ -4648,6 +4648,66 @@ function initFurnitureCatalog(){
   for(const section of document.querySelectorAll('.catalog-group'))section.hidden=group!=='all'&&section.dataset.group!==group;
  });
 }
+// Public retailer price observations checked 06.12.2026. Match product/variant URLs;
+ // prices with 'from' are displayed but deliberately excluded from the fixed-price total.
+function retailerPriceKey(value){
+ try{const u=new URL(value);const host=u.hostname.replace(/^www\./,'');let path=u.pathname.replace(/\/$/,'');
+  if(host==='inmyroom.ru'){const m=path.match(/^\/products\/(\d+)/);if(m)return host+'/products/'+m[1];}
+  if(host==='market.yandex.ru'){const m=path.match(/\/(\d+)$/);if(m)return host+'/card/'+m[1];}
+  if(host==='skdesign.ru')return host+path+'?'+(u.searchParams.get('configurationId')||'')+'|'+(u.searchParams.get('productId')||'');
+  return host+path;
+ }catch{return '';}
+}
+function retailerPrice(value){
+ const key=retailerPriceKey(value);
+ const rows={
+ 'loft-concept.ru/catalog/product/lampa-soniah-medium-floor-lamp-by-faina-black':[41800],
+ 'loft-concept.ru/catalog/product/dizaynerskiy-torsher-soniah-medium-floor-lamp-by-faina':[84800],
+ 'loft-concept.ru/catalog/product/dizaynerskiy-chernyy-torsher-modern-mushroom-floor-lamp':[42700],
+ 'loft-concept.ru/catalog/product/dizaynerskiy-torsher-treetops-floor-lamp-memphis-group':[93200],
+ 'inmyroom.ru/products/1329172':[70200],
+ 'inmyroom.ru/products/1837370':[132990],
+ 'roskresla.ru/product/dizajnerskoe-ofisnoe-kreslo-elan-bezhevaya-tkan-bezhevyj-naturalnyj-shpon':[28900,false,'Цена ткани букле; карточка также показывает цену экокожи'],
+ 'roskresla.ru/product/dizajnerskoe-ofisnoe-kreslo-elan-korichnevo-chyornyj':[26900],
+ 'a1-home.ru/tproduct/1779843411-503428481052-nastolnaya-polka-workspace-115h20h95-sm':[6000,false,'Полка 115 см без наполнения; цена из каталога производителя'],
+ 'artobject.ru/nastolnye-lampy/mushroom-table-lamp-brass':[38447.80,true],
+ 'skdesign.ru/product/nessi-stol-pismennyy?6c89acf5-954e-11f0-98fd-005056b45615|59b493f9-8e0e-11f0-98f6-005056b45615':[70200,false,'155×72 см, натуральный дуб'],
+ 'skdesign.ru/product/divan-miami-lux-dvuxmestnyj?17b52710-0ba1-11ee-a219-00505699dabd|9e8bf922-5f50-11ed-bbb7-005056abfb9b':[155400,false,'Букле Латте, венге; цена выбранной комплектации, без условной акции'],
+ 'skdesign.ru/product/divan-miami-lux-dvuxmestnyj?635ab305-1ce0-11ee-a21c-00505699dabd|9e8bf922-5f50-11ed-bbb7-005056abfb9b':[97100,true,'Цена в карточке относится к натуральному дубу; венге уточнить'],
+ 'cosmorelax.ru/catalog/stellazhi/stellazh_cb_0398a_dveri_shpon_orekha_mdf_shpon_orekha_mdf_orekh_karkas_alyuminiy_chyernyy_':[165300,false,'ID 421256; без книг и декора, цена исходной отделки по ссылке'],
+ 'loft-concept.ru/catalog/product/kovyer_sinteticheskiy_geometry_fence_low':[115600],
+ 'loft-concept.ru/catalog/product/dizainerskii-kover-prirodnoi-formi-forest-edge-beige':[97000],
+ 'loft-concept.ru/catalog/product/kover-s-fakturnim-ornamentom-indian-outlines-ruchnaya-rabota':[882350],
+ 'seletti.ru/product/kovercarpet-phone':[212840],
+ 'seletti.ru/product/kovrik-seagirl':[5150],
+ 'paprikadesign.ru/shop/13170/kovyor-sanderson-anaar-flax-148001-140x200':[66893],
+ 'inmyroom.ru/products/1761098':[13070],
+ 'inmyroom.ru/products/1761094':[13070],
+ 'smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj':[47992]
+ };
+ const row=rows[key];return row?{amount:row[0],from:!!row[1],note:'Карточка продавца / проверка 06.12.2026'+(row[2]?' · '+row[2]:'')}:null;
+}
+function verifiedPriceItem(item){
+ if(!item||item.id==='library-v6')return item;
+ const p=retailerPrice(item.url);if(!p)return item;
+ if(/^club[12]$/.test(item.id)&&extraChairSlots[item.id]?.color!==undefined&&Number(extraChairSlots[item.id].color)!==0)return {...item,amount:null,priceNote:'Цена ссылки относится к терракотовой обивке; выбранный цвет уточнить'};
+ return {...item,amount:p.from?null:p.amount,priceMin:p.from?p.amount:undefined,priceNote:p.note};
+}
+function productPriceText(item,fallback='Цена уточняется'){return Number.isFinite(item.amount)?formatPrice(item.amount):Number.isFinite(item.priceMin)?'от '+formatPrice(item.priceMin):fallback;}
+function refreshVerifiedCatalogPrices(){
+ const root=document.getElementById('furnitureCategory');if(!root)return;
+ for(const card of root.querySelectorAll('.catalog-grid > .furniture-preview')){
+  let label=card.querySelector('.table-mini .table-price-missing,.table-mini .price');
+  if(!label&&card.id==='natureCard'){label=document.createElement('span');label.className='table-price-missing';card.querySelector('.table-mini>div')?.append(label);}
+  if(!label)continue;
+  const url=card.querySelector('.table-mini a[href]')?.href||card.querySelector('.catalog-product-link')?.href||card.querySelector('.studio-direct-link')?.href;
+  let p=retailerPrice(url);
+  if(card.id==='natureCard')p=retailerPrice('https://www.inmyroom.ru/products/1761098');
+  if(card.id==='clubCard'&&Number(document.getElementById('club1Color')?.value)!==0)p=null;
+  if(p){const value=(p.from?'от ':'')+formatPrice(p.amount);if(label.textContent!==value)label.textContent=value;label.title=p.note;label.dataset.verifiedPrice='1';}
+  else if(label.dataset.verifiedPrice){label.textContent='Цена уточняется';delete label.dataset.verifiedPrice;label.title='';}
+ }
+}
 function enrichCatalogCart(items){
  const meta=Object.values(catalogFurnitureMeta());
  return items.map(item=>{
@@ -4656,7 +4716,7 @@ function enrichCatalogCart(items){
   const cardId=Object.keys(catalogFurnitureMeta()).find(k=>catalogFurnitureMeta()[k].id===item.id);
   const img=document.getElementById(cardId)?.querySelector('.table-mini img');
   const photo=img?.dataset.catalogSrc||img?.getAttribute('src')||catalogPreviewCache.get(m.model)||item.photo;
-  return {...item,photo,url:item.id==='rain-116'?'https://market.yandex.ru/card/'+rainVariants[rainVariant].sku:m.url,amount:item.id==='rain-116'?(rainCatalogPrices[rainVariants[rainVariant].sku]??null):m.price,priceNote:m.note};
+  return {...item,photo:item.photo||photo,url:item.id==='rain-116'?'https://market.yandex.ru/card/'+rainVariants[rainVariant].sku:item.url||m.url,amount:item.id==='rain-116'?(rainCatalogPrices[rainVariants[rainVariant].sku]??null):(Number.isFinite(item.amount)?item.amount:m.price),priceNote:item.priceNote||m.note};
  });
 }
 
@@ -4696,7 +4756,7 @@ function cartItemsSelected(){
  chosen.push(...(storyzTVAPI?.items()||[]));
  const tildenItem=tildenAPI?.cartItem();if(tildenItem)chosen.push(tildenItem);
  const chessItem=chessAPI?.cartItem();if(chessItem)chosen.push(chessItem);const nessiItem=nessiAPI?.cartItem();if(nessiItem)chosen.push(nessiItem);
- return enrichCatalogCart(chosen);
+ return enrichCatalogCart(chosen).map(verifiedPriceItem);
 }
 function removeCabinetItem(id){
   return floorLampsAPI?.has(id)?floorLampsAPI.remove(id):id==='chess-v3'?chessAPI?.setEnabled(false):id==='nessi-v2'?nessiAPI?.setEnabled(false):id==='tilden-v3'?tildenAPI?.setEnabled(false):id.startsWith('nature-')?natureAPI?.remove(id):id.startsWith('rug2-')?rug2API?.setEnabled(false):id.startsWith('storyz-tv-')?storyzTVAPI?.setEnabled(id,false):id==='pipe-2152838'?pipeAPI?.setEnabled(false):id.startsWith('poster-')?posterAPI?.setEnabled(id,false):id==='bubble-mart-40'?setBubbleSlot(0,false):id==='bubble-mart-40-2'?setBubbleSlot(1,false):Object.hasOwn(extraChairSlots,id)?extraChairSet(id,false):id==='mushroom-010088'?mushroomAPI?.setEnabled(false):id==='smeg-ecf02'?coffeeAPI?.setEnabled(false):id==='workspace-v4'?workspaceSetEnabled(false):id==='laohao-6244280677'?setLaohaoEnabled(false):id==='loft-new-v4'?setLoftNewEnabled(false):id==='jay157-filled-v2'?setJay157Enabled(false):id==='hex-rack-6268717879'?setHexRackEnabled(false):id==='library-v6'?setLibraryEnabled(false):id==='stologram-custom-v1'?setStologramEnabled(false):id==='table-01-v4'?setTableEnabled(false):id==='preppy-v9'?setPreppyEnabled(false):id==='oskar-v1'?setOskarEnabled(false):id==='neptun-v2'?setNeptunEnabled(false):id==='fillis-v4'?setFillisEnabled(false):id==='ferris-v2'?setFerrisEnabled(false):id==='spin-v6'?setSpinEnabled(false):id==='rain-116'?setRainEnabled(false):id==='storyz-bs3'?setStoryzEnabled(false):id==='smeg-fab5lor6-v15'?setSmegEnabled(false):id==='decoo-858-v4'?setBlindEnabled(false):id==='rod-v5'?setRodV5Enabled(false):id==='linen-v7'?setLinenV7Enabled(false):id==='rug-'+rugKind?setRugEnabled(false):undefined;
@@ -4719,14 +4779,14 @@ function renderCart(){
   const body=document.createElement('div');row.appendChild(body);
   const name=document.createElement('strong');name.textContent=item.title;body.appendChild(name);
   const sku=document.createElement('small');sku.textContent=item.sku+' · '+item.qty+' шт.';body.appendChild(sku);
-  const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):(['stologram-custom-v1','library-v6','decoo-858-v4'].includes(item.id)?'По расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
+  const price=document.createElement('span');price.className='cart-price';price.textContent=productPriceText(item,['stologram-custom-v1','library-v6','decoo-858-v4'].includes(item.id)?'По расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
   const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>removeCabinetItem(item.id));body.appendChild(remove);
   list.appendChild(row);
  }
  document.getElementById('clearCart').disabled=count===0;document.getElementById('downloadEstimate').disabled=count===0;document.getElementById('googleEstimate').disabled=count===0;document.getElementById('openCart').setAttribute('aria-label','Открыть корзину · '+count+' товаров');
  if(typeof refreshUnifiedCatalog==='function'){try{refreshUnifiedCatalog();}catch(e){console.error('Catalog refresh:',e);}}
- try{refreshObjectShop();}catch(e){console.error('Product card refresh:',e);}
+ try{refreshVerifiedCatalogPrices();refreshObjectShop();}catch(e){console.error('Product card refresh:',e);}
 }
 function openCart(){
  document.getElementById('cartBackdrop').hidden=false;document.getElementById('closeCart').focus();
@@ -4971,12 +5031,12 @@ function renderObjectShopColors(id){
 }
 function refreshObjectShop(){const card=document.getElementById('objectShopCard');if(!card||card.hidden)return;const id=objectShopCurrentId,item=cartItemsSelected().find(x=>x.id===id);if(item){showObjectShop({id,item},null,null);if(document.getElementById('objectShopFeedback').textContent==='Обновляется модель…')objectShopFeedback('');}}
 function showObjectShop(result,x,y){
- const {id,item}=result;
+ const {id}=result,item=verifiedPriceItem(result.item);
  objectShopPhoto.hidden=!item.photo;
  if(item.photo)objectShopPhoto.src=item.photo;else objectShopPhoto.removeAttribute('src');
  objectShopPhoto.alt=item.title||item.category||'Предмет';
  document.getElementById('objectShopName').textContent=item.title||item.category||'Предмет';
- objectShopPrice.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):'Цена не подтверждена';
+ objectShopPrice.textContent=productPriceText(item,id==='library-v6'?'По расчёту':'Цена уточняется');objectShopPrice.title=item.priceNote||'';
  const external=typeof item.url==='string'&&/^https?:\/\//i.test(item.url)&&id!=='library-v6';
  objectShopLink.hidden=!external;
  if(external)objectShopLink.href=item.url;else objectShopLink.removeAttribute('href');
@@ -6215,7 +6275,7 @@ function setupUnifiedCatalog(){
  }
  for(const section of root.querySelectorAll('.catalog-group')){const small=section.querySelector('h3 small');if(small)small.textContent=String(section.querySelectorAll('.catalog-grid > .furniture-preview').length);}
  root.dataset.unifiedReady='true';cabinetColorEvents();refreshUnifiedCatalog();
- document.addEventListener('change',()=>queueMicrotask(refreshUnifiedCatalog));
+ document.addEventListener('change',()=>queueMicrotask(()=>{refreshUnifiedCatalog();refreshVerifiedCatalogPrices();}));
 }
 
 function pipeClamp(w,u,y,decor){
@@ -6827,7 +6887,7 @@ function createRug2API(){
 try{rug2API=createRug2API();rug2API.install();syncUnifiedRugChecks();if(room)void rug2API.roomReady();renderCart();}catch(e){console.error('Rug slot initialization:',e);}
 function refreshPlacementBadges(){refreshUnifiedCatalog();}
 function installNature(){
-const base='assets/nature-approved/',key='nature-approved-v1',vs={orange:['Оранжевый V5','1761098','https://www.inmyroom.ru/products/1761098-podvesnoj-svetilnik-nature-s-plafonami-oranzhevogo-cveta-4'],green:['Серо-зелёный V4','1761094','https://www.inmyroom.ru/products/1761094']};
+const base='assets/nature-approved/',key='nature-approved-v1',vs={orange:['Оранжевый V5','1761098','https://www.inmyroom.ru/products/1761098-podvesnoj-svetilnik-nature-s-plafonami-oranzhevogo-cveta-4'],green:['Серо-зелёный V4','1761094','https://www.inmyroom.ru/products/1761094-podvesnoj-svetilnik-nature-s-plafonami-sero-zelenogo-cveta-4']};
 const slots=[0,1].map(i=>({i,on:false,lit:true,brightness:100,kelvin:3000,color:'orange',x:1.15+i*1.05,z:1.75,serial:0,g:null,light:null,bulbs:[]}));
 try{const a=JSON.parse(designStore.getItem(key)||'[]');for(const q of slots){const v=a[q.i];if(v&&vs[v.color]){q.on=!!v.on;fixtureReadSettings(q,v,true);q.color=v.color;if(Number.isFinite(v.x))q.x=v.x;if(Number.isFinite(v.z))q.z=v.z;}}}catch{}
 const section=document.querySelector('[data-group="lighting"]'),card=document.createElement('div');card.className='furniture-preview table-card';card.id='natureCard';
@@ -6859,7 +6919,7 @@ function configureCompactInstances(card,inner,content,actions){
  const id=card.id,get=x=>document.getElementById(x);
  const pairs={elanCard:['elan1Visible','elan2Visible','elan1Color','elan2Color','elan2'],spinCard:['spinVisible','spin2Visible','spinColor','spin2Color','spin2'],alefjallCard:['alef1Visible','alef2Visible','alef1Color','alef2Color','alef2'],ferrisCard:['ferrisVisible','ferris2Visible',null,null,'ferris2'],clubCard:['club1Visible','club2Visible','club1Color','club2Color','club2']};
  const pair=pairs[id],quick=content.querySelector('.catalog-quick-slot');
- const link=actions.querySelector('.studio-card-link');if(link){link.className='studio-direct-link';link.textContent='К товару ↗';inner.insertBefore(link,actions);}
+ const link=actions.querySelector('.studio-card-link');if(link){link.className='studio-direct-link';link.textContent='К товару ↗';inner.insertBefore(link,actions);const old=content.querySelector('.catalog-card-links');if(old)old.classList.add('studio-compact-links');}
  function liftColor(source){const field=source?.closest('.inline-field')||source?.closest('.catalog-quick-colors');if(!field||source.options?.length<2)return null;return field;}
  const main=pair?liftColor(get(pair[2])):quick?.querySelector('select')?.options.length>1?quick:null;
  if(main){const first=document.createElement('div');first.className='studio-primary-color';first.append(main);inner.insertBefore(first,actions);}
@@ -6910,7 +6970,8 @@ function installCompactCatalogCards(){
   arrow.addEventListener('click',()=>{const open=content.hidden;if(open){for(const other of root.querySelectorAll('.catalog-fold-arrow[aria-expanded=true]'))if(other!==arrow)other.click();}content.hidden=!open;card.dataset.foldOpen=String(open);arrow.setAttribute('aria-expanded',String(open));arrowLabel.textContent=open?'Свернуть':'Настройки';arrow.setAttribute('aria-label',(open?'Свернуть настройки: ':'Развернуть настройки: ')+title.textContent);if(!open&&cabinetColorOpen)cabinetColorClose();});
  }
 }
-try{installCompactCatalogCards();window.cabinetStudioFilter?.();}catch(e){console.error('Compact catalog cards:',e);}
+try{installCompactCatalogCards();refreshVerifiedCatalogPrices();window.cabinetStudioFilter?.();}catch(e){console.error('Compact catalog cards:',e);}
+document.getElementById('furnitureCategory')?.addEventListener('click',e=>{if(e.target.closest('.inline-rotate button,[data-rug2-turn]'))invalidateLayout();});
 
 function catalogAuditPreviews(){
  for(const img of document.querySelectorAll('#furnitureCategory .table-mini img')){
