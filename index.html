@@ -1159,17 +1159,19 @@ body.cabinet-tour-quality-only #renderQuality{outline-offset:2px}
 (()=>{const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:850px), (max-width:1100px) and (pointer:coarse)'),panel=$('panel'),catalog=$('inspector'),toggle=$('toggleCatalog'),fixture=$('fixtureLightingOpen'),tools=[...document.querySelectorAll('[data-studio-tool]')];let active='',lastSurface='';
 function setPanel(key='',focus=false){active=key;if(key)lastSurface='panel';panel.hidden=!key;for(const b of tools)b.setAttribute('aria-expanded',String(b.dataset.studioTool===key));for(const section of panel.querySelectorAll('[data-studio-section]'))section.hidden=section.dataset.studioSection!==key;if(key)$('studioPanelTitle').textContent=tools.find(b=>b.dataset.studioTool===key).getAttribute('aria-label');if(!key&&focus)tools.find(b=>b.dataset.studioTool===focus)?.focus({preventScroll:true});}
 function closeFixture(){if(fixture.getAttribute('aria-expanded')==='true')fixture.click();}
-function setCatalog(open){if(open)lastSurface='catalog';catalog.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Закрыть':'Развернуть')+' каталог');toggle.title=toggle.getAttribute('aria-label');if(open&&mobile.matches){setPanel();closeFixture();lastSurface='catalog';}}
+function setCatalog(open){if(open)lastSurface='catalog';catalog.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Закрыть':'Развернуть')+' каталог');toggle.title=toggle.getAttribute('aria-label');const icon=toggle.querySelector('svg:first-child path');if(icon)icon.setAttribute('d',open?'m6 6 12 12M18 6 6 18':'m9 18 6-6-6-6');if(open&&mobile.matches){setPanel();closeFixture();lastSurface='catalog';}}
 for(const b of tools)b.addEventListener('click',()=>{const key=b.dataset.studioTool;if(active===key){setPanel();return;}closeFixture();if(mobile.matches)setCatalog(false);setPanel(key);});
 fixture.addEventListener('click',()=>{const opening=fixture.getAttribute('aria-expanded')!=='true';if(opening){setPanel();if(mobile.matches)setCatalog(false);lastSurface='fixture';}});
 $('studioPanelClose').onclick=()=>{const prev=active;setPanel('',prev)};
-toggle.onclick=()=>setCatalog(catalog.hidden);$('studioCatalogClose').onclick=()=>{setCatalog(false);toggle.focus({preventScroll:true});};
+toggle.onclick=()=>setCatalog(toggle.getAttribute('aria-expanded')!=='true');$('studioCatalogClose').onclick=()=>{setCatalog(false);toggle.focus({preventScroll:true});};
 setPanel();setCatalog(false);
 $('openCart').addEventListener('click',()=>{if(mobile.matches){setPanel();closeFixture();setCatalog(false);}});
 mobile.addEventListener('change',()=>{if(!mobile.matches)return;const fixtureOpen=fixture.getAttribute('aria-expanded')==='true';if(!catalog.hidden){if(lastSurface==='panel'&&active){setCatalog(false);closeFixture();}else if(lastSurface==='fixture'&&fixtureOpen){setCatalog(false);setPanel();}else{setPanel();closeFixture();lastSurface='catalog';}}else if(active&&fixtureOpen){if(lastSurface==='fixture')setPanel();else closeFixture();}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(active){const prev=active;setPanel('',prev);}else if(fixture.getAttribute('aria-expanded')==='true'){closeFixture();}else if(mobile.matches&&!catalog.hidden){setCatalog(false);toggle.focus({preventScroll:true});}});
 for(const [selector,output] of [['[data-view]','studioViewCaption'],['#dayMode,#rainyMode,#whiteNightMode,#nightMode','studioLightCaption']]){const buttons=[...document.querySelectorAll(selector)];const sync=()=>{const b=buttons.find(x=>x.classList.contains('active'));if(b){$(output).textContent=b.title;for(const x of buttons)x.setAttribute('aria-pressed',String(x===b));}};const observer=new MutationObserver(sync);for(const b of buttons)observer.observe(b,{attributes:true,attributeFilter:['class']});sync();}
 const search=$('studioCatalogSearch'),root=$('furnitureCategory'),result=$('studioSearchResult'),groups=[...root.querySelectorAll('[data-furniture-group]')];
+// Product photos and names navigate to the seller even before the 3D scene is ready.
+root.addEventListener('click',e=>{const target=e.target;if(!(target instanceof Element))return;const mini=target.closest('.table-mini');if(!mini||target.closest('button,input,select,label,textarea,summary'))return;const card=mini.closest('.furniture-preview');if(!card)return;const seller=[...card.querySelectorAll('.catalog-product-link[href],.studio-direct-link[href],.table-mini a[href]')].find(a=>{try{const u=new URL(a.href);return /^https?:$/.test(u.protocol)&&u.origin!==location.origin&&!/(?:github\.io|github\.com)$/.test(u.hostname)&&!/\.(?:glb|gltf|bin|blend|stl|obj|fbx|zip)$/i.test(u.pathname)}catch{return false}});e.preventDefault();e.stopImmediatePropagation();if(seller)window.open(seller.href,'_blank','noopener,noreferrer');},true);
 const norm=v=>v.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
 function filter(){const q=norm(search.value),tokens=q.split(/\s+/).filter(Boolean);let count=0;for(const card of root.querySelectorAll('.catalog-grid > .furniture-preview')){const group=card.closest('.catalog-group'),mini=card.querySelector('.table-mini'),hay=norm([card.getAttribute('aria-label')||'',mini?.textContent||'',group?.querySelector('h3')?.textContent||''].join(' ')),match=tokens.every(x=>hay.includes(x));card.toggleAttribute('data-search-miss',!match);if(match&&!group?.hidden)count++;}result.hidden=!q;result.textContent=q?(count?'Найдено: '+count:'Ничего не найдено'):'';}
 search.addEventListener('input',()=>{if(search.value.trim()&&root.dataset.activeGroup!=='all')groups[0].click();filter();});
@@ -4733,7 +4735,9 @@ function syncRugCard(){
  document.getElementById('rugSourcePhoto').alt='Оригинальное фото '+data.title;
  document.getElementById('rugSourceLink').href=data.url;
  document.getElementById('rugShopLink').href=data.url;
- document.getElementById('rugComparison').style.display=rugKind==='tkano'?'block':'none';
+ // The former 3D comparison link was removed from the catalogue.
+ const comparison=document.getElementById('rugComparison');
+ if(comparison)comparison.style.display=rugKind==='tkano'?'block':'none';
  renderCart();
 }
 function selectRug(id){
