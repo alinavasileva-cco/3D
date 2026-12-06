@@ -818,6 +818,7 @@ def build() -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
     shutil.copyfile(ROOT / "assets/share-design.js", OUT / "assets/share-design.js")
+    shutil.copyfile(ROOT / "assets/cabinet-estimate.js", OUT / "assets/cabinet-estimate.js")
     shutil.copyfile(ROOT / "assets/model-loading.js", OUT / "assets/model-loading.js")
     previews = Path("assets/catalog-previews")
     shutil.copyfile(ROOT / previews / "catalog.js", OUT / previews / "catalog.js")
