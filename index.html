@@ -666,7 +666,8 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 #furnitureCategory .catalog-fold-card .inline-primary input{width:19px!important;height:19px!important}
 #furnitureCategory .catalog-fold-card[data-fold-open=false] .table-mini>div>:not(strong){display:none!important}
 #furnitureCategory .catalog-fold-card[data-fold-open=true] .table-mini small{display:block!important;font-size:10px!important}
-#furnitureCategory .catalog-fold-card .catalog-fold-arrow{display:flex!important;justify-content:center;align-items:center;width:100%;height:23px;min-height:23px;padding:0!important;margin:0!important;background:transparent;color:#d6e7dc;border:0;border-top:1px solid #ffffff24;border-radius:0;font:600 19px/1 Arial,sans-serif;cursor:pointer}
+#furnitureCategory .catalog-fold-card .catalog-fold-arrow{display:flex!important;justify-content:center;align-items:center;gap:6px;width:100%;height:32px;min-height:32px;padding:0 4px!important;margin:2px 0 0!important;background:#ffffff0b;color:#e4f1e8;border:1px solid #ffffff30;border-radius:6px;font:600 11px/1.2 Arial,sans-serif;cursor:pointer}
+#furnitureCategory .catalog-fold-arrow svg{width:20px;height:20px;flex:0 0 20px;transition:transform .15s ease}#furnitureCategory .catalog-fold-arrow[aria-expanded=true] svg{transform:rotate(180deg)}#furnitureCategory .catalog-fold-arrow:focus-visible{outline:2px solid #d6e7dd;outline-offset:2px}
 #furnitureCategory .catalog-fold-card .catalog-fold-arrow:hover{background:#ffffff12}
 #furnitureCategory .catalog-fold-content{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;padding:4px 0 0}
 #furnitureCategory .catalog-fold-content[hidden]{display:none!important}
@@ -6762,12 +6763,12 @@ function installCompactCatalogCards(){
   if(primary){primary.classList.add('inline-primary');if(primary.parentElement!==card)card.prepend(primary);}
   card.classList.add('inline-product','catalog-fold-card');card.dataset.compactReady='true';card.dataset.foldOpen='false';
   const content=document.createElement('div');content.className='catalog-fold-content';content.id='fold-'+(card.id||'rug-'+card.dataset.rugCard);content.hidden=true;
-  const arrow=document.createElement('button');arrow.type='button';arrow.className='catalog-fold-arrow';arrow.setAttribute('aria-expanded','false');arrow.setAttribute('aria-controls',content.id);arrow.setAttribute('aria-label','Настройки: '+title.textContent);arrow.textContent='⌄';
+  const arrow=document.createElement('button');arrow.type='button';arrow.className='catalog-fold-arrow';arrow.setAttribute('aria-expanded','false');arrow.setAttribute('aria-controls',content.id);arrow.setAttribute('aria-label','Развернуть настройки: '+title.textContent);const arrowLabel=document.createElement('span');arrowLabel.textContent='Настройки';const arrowIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');arrowIcon.setAttribute('viewBox','0 0 24 24');arrowIcon.setAttribute('fill','none');arrowIcon.setAttribute('stroke','currentColor');arrowIcon.setAttribute('stroke-width','2.3');arrowIcon.setAttribute('stroke-linecap','round');arrowIcon.setAttribute('stroke-linejoin','round');arrowIcon.setAttribute('aria-hidden','true');const arrowPath=document.createElementNS('http://www.w3.org/2000/svg','path');arrowPath.setAttribute('d','M12 4v15m-6-6 6 6 6-6');arrowIcon.append(arrowPath);arrow.append(arrowLabel,arrowIcon);
   const keep=new Set([mini,primary]);
   for(const node of [...inner.children]){if(!keep.has(node)&&!node.hidden)content.append(node);}
   // Keep the existing mini markup intact: product code updates its title, price and size.
   inner.append(arrow,content);
-  arrow.addEventListener('click',()=>{const open=content.hidden;content.hidden=!open;card.dataset.foldOpen=String(open);arrow.setAttribute('aria-expanded',String(open));arrow.textContent=open?'⌃':'⌄';if(!open&&cabinetColorOpen)cabinetColorClose();});
+  arrow.addEventListener('click',()=>{const open=content.hidden;content.hidden=!open;card.dataset.foldOpen=String(open);arrow.setAttribute('aria-expanded',String(open));arrowLabel.textContent=open?'Свернуть':'Настройки';arrow.setAttribute('aria-label',(open?'Свернуть настройки: ':'Развернуть настройки: ')+title.textContent);if(!open&&cabinetColorOpen)cabinetColorClose();});
  }
 }
 try{installCompactCatalogCards()}catch(e){console.error('Compact catalog cards:',e);}
