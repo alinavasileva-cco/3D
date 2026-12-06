@@ -683,7 +683,21 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 #shareDialog::backdrop{background:#0008}#shareDialog h2{margin:0 0 16px;font-size:18px}
 #shareDialog input{box-sizing:border-box;width:100%;margin-top:5px;padding:8px}#shareDialog div{display:flex;flex-wrap:wrap;gap:6px}
 #shareDialog button{font:inherit;padding:8px 10px;cursor:pointer}#shareNote{font-size:13px}
-</style></head>
+</style><style id="saved-layout-cart-ui">
+#toolbar{z-index:25;max-width:calc(100vw - 44px);flex-wrap:wrap;justify-content:flex-end}
+#toolbar button:disabled{opacity:.5;cursor:default}
+#budgetBar{left:auto!important;right:22px!important;bottom:17px!important;width:auto!important;min-height:0!important;padding:0!important;border:0!important;border-radius:12px;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+#budgetBar #openCart{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;background:#17201ded;color:#e8f4ec;border:1px solid #ffffff3d;border-radius:10px}
+#budgetBar #openCart svg{width:23px;height:23px}#cartBadge{margin:0;width:auto;min-width:20px;height:20px;padding:0 4px;background:#cde8d6;color:#153327;border-radius:10px}
+.layout-dialog{box-sizing:border-box;width:min(440px,92vw);padding:20px;border:1px solid #ffffff36;border-radius:12px;background:#1b2224;color:#fff;font:inherit}
+.layout-dialog::backdrop{background:#0008}.layout-dialog h2{margin:0 0 16px;font-size:18px}.layout-dialog label{display:block;font-size:12px;color:#c5d6cd}
+.layout-dialog input,.layout-dialog select{width:100%;margin-top:7px;padding:10px;border:1px solid #ffffff40;border-radius:7px;background:#26312c;color:#fff;font:inherit;box-sizing:border-box}
+.layout-dialog p,#estimateNote{font-size:12px;color:#c6d6cc;min-height:1em}.layout-actions,.estimate-actions{display:flex;gap:8px;flex-wrap:wrap}
+.layout-dialog button,.estimate-actions button,#cartDialog #closeCart{font:inherit;font-size:12px;padding:9px 12px;border:1px solid #ffffff44;border-radius:7px;background:#ffffff10;color:#fff;cursor:pointer}
+.layout-dialog button:disabled,.estimate-actions button:disabled{opacity:.4;cursor:default}.estimate-actions button{background:#cde8d6;color:#153327;border-color:#cde8d6;font-weight:650}.estimate-actions p{width:100%;margin:2px 0}
+@media(max-width:850px){#toolbar{flex-direction:row;max-width:calc(100vw - 20px)}#toolbar button{font-size:10px;padding:8px}#budgetBar{right:10px!important;bottom:8px!important}}
+</style>
+</head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
 <button type="button" id="toggleSettings" class="panel-toggle" aria-controls="panel" aria-expanded="true" aria-label="Свернуть панель управления">
@@ -709,11 +723,13 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 <div id="status" style="display:none" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Загрузка 3D-модели…</span></div>
 <div id="progress" style="display:none"><div id="fill"></div></div>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
-<h2 id="shareTitle">Поделиться дизайном</h2>
+<h2 id="shareTitle">Поделиться расстановкой мебели</h2>
 <label for="designLink">Ссылка на расстановку</label><input id="designLink" readonly type="url">
 <p id="shareNote" role="status"></p><div><button id="copyDesign" type="button">Скопировать ссылку</button>
 <button id="sendDesign" type="button">Отправить</button><button id="closeShare" type="button">Закрыть</button></div></dialog>
-<div id="toolbar"><button id="shareDesign" type="button" disabled>Поделиться дизайном</button><a id="personalDesign" hidden>Мой кабинет</a><button id="cabinetCyclesExport" type="button">Рендер</button><button id="full">На весь экран ⛶</button></div>
+<div id="toolbar"><button id="saveLayout" type="button" disabled>Сохранить расстановку</button><button id="openLayouts" type="button" disabled aria-haspopup="dialog">Открыть расстановку ▾</button><a id="personalDesign" hidden>Мой кабинет</a><button id="cabinetCyclesExport" type="button">Сохранить рендер</button><button id="full">На весь экран ⛶</button></div>
+<dialog id="saveLayoutDialog" class="layout-dialog" aria-labelledby="saveLayoutTitle"><h2 id="saveLayoutTitle">Сохранить расстановку</h2><form id="saveLayoutForm"><label for="layoutName">Название расстановки</label><input id="layoutName" required maxlength="100" placeholder="Например, Кабинет с библиотекой" autocomplete="off"><p id="saveLayoutNote" role="status"></p><div class="layout-actions"><button type="submit">Сохранить</button><button type="button" id="cancelLayoutSave">Отмена</button></div></form></dialog>
+<dialog id="layoutDialog" class="layout-dialog" aria-labelledby="layoutTitle"><h2 id="layoutTitle">Расстановки мебели</h2><label for="savedLayouts">Сохранённые варианты</label><select id="savedLayouts"><option value="">Нет сохранённых расстановок</option></select><p id="layoutsNote" role="status">Расстановки хранятся в этом браузере.</p><div class="layout-actions"><button id="loadLayout" type="button" disabled>Открыть</button><button id="shareSavedLayout" type="button" disabled>Поделиться сохранённой</button><button id="shareDesign" type="button" disabled>Поделиться текущей расстановкой</button><button id="closeLayouts" type="button">Закрыть</button></div></dialog>
 <aside id="inspector" aria-label="Каталог мебели, ковров и окна">
 <div class="ins-head" style="margin-bottom:9px">Выбор предметов</div>
 <div class="catalog-tabs" role="tablist" aria-label="Каталог и палитра"><button type="button" role="tab" id="tabFurniture" aria-controls="furnitureCategory" aria-selected="true" data-catalog-tab="furniture">Мебель</button><button type="button" role="tab" id="tabPalette" aria-controls="paletteCategory" aria-selected="false" data-catalog-tab="palette">Палитра</button></div><div id="catalogSettings" hidden><div class="catalog-settings-header"><strong id="catalogSettingsTitle"></strong><button type="button" id="catalogSettingsClose" aria-label="Свернуть настройки">Свернуть ×</button></div><div class="catalog-settings-content" data-settings-panel="tableCard" hidden><details style="font-size:11px;line-height:1.55;margin:5px 0 10px"><summary>Предметы и магазины</summary><div style="display:grid;gap:4px;padding-top:6px"><a href="https://re-store.ru/catalog/MWUC3/" target="_blank" rel="noopener noreferrer">iMac · restore:</a><a href="https://re-store.ru/catalog/MXK53/" target="_blank" rel="noopener noreferrer">Apple Magic Mouse</a><a href="https://re-store.ru/catalog/MK2A3/" target="_blank" rel="noopener noreferrer">Magic Keyboard</a><a href="https://tkano.ru/catalog/dekor-dlya-doma/stolovaya-posuda/kruzhka-belogo-tsveta-s-fakturnym-risunkom-iz-kollektsii-essential-350ml/" target="_blank" rel="noopener noreferrer">TKANO Essential · кружка</a><a href="https://tkano.ru/catalog/dekor-dlya-doma/stolovaya-posuda/kruzhka-bezhevogo-tsveta-s-avtorskim-printom-iz-kollektsii-freak-fruit-350ml/" target="_blank" rel="noopener noreferrer">TKANO Freak Fruit · кружка</a><a href="https://lemanapro.ru/rooms/rasteniya-dlya-domashnego-ofisa/" target="_blank" rel="noopener noreferrer">Лемана ПРО · растения</a><a href="https://shop.garagemca.org/ru/books/design/the-art-of-color-4169.html" target="_blank" rel="noopener noreferrer">Искусство цвета</a><a href="https://shop.garagemca.org/ru/books/design/graphic-design/5-48638.html" target="_blank" rel="noopener noreferrer">Модульные системы</a><a href="https://www.komus.ru/katalog/bumaga-i-bumazhnye-izdeliya/tetradi-i-bloknoty/biznes-tetradi-i-biznes-bloknoty/biznes-bloknot-deli-squared-notebook-a5-96-listov-70-g-kv-m-chernyj-v-kletku-na-sshivke/p/1741972/" target="_blank" rel="noopener noreferrer">Блокнот Deli A5</a><a href="https://nordihome.ru/shop/susig/" target="_blank" rel="noopener noreferrer">IKEA SUSIG · пробка</a><a href="https://stologram.ru/ozon" target="_blank" rel="noopener noreferrer">STOLOGRAM · органайзер</a><small>Визуальная комплектация по товарам, модели приближённые. Аксессуары отдельно не начисляются в корзине.</small></div></details>
@@ -921,18 +937,15 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 <div id="hoverMaterial" class="mat-value">Материал отобразится здесь</div>
 <div id="hoverProperties" class="ins-sub"></div></div></div></aside>
 <div id="hud">Колёсико · поворот мышью · W A S D · 4 вида камеры</div>
-<div id="budgetBar" role="region" aria-label="Стоимость выбранных предметов">
- <div class="budget-amount"><small>Итого с известными ценами · <span id="budgetCount">1 товар</span></small><strong id="budgetTotal">65 899 ₽</strong></div>
- <button type="button" id="openCart" aria-haspopup="dialog" aria-controls="cartBackdrop">Корзина <span id="cartBadge">1</span></button><button type="button" id="clearCartQuick" aria-label="Убрать все товары и начать заново" title="Убрать все товары и начать заново">×</button>
-</div>
+<div id="budgetBar" role="region" aria-label="Корзина"><button type="button" id="openCart" aria-label="Открыть корзину" aria-haspopup="dialog" aria-controls="cartBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg><span id="cartBadge">0</span></button></div>
 <div id="cartBackdrop" hidden>
  <div id="cartDim" aria-hidden="true"></div>
  <section id="cartDialog" role="dialog" aria-modal="true" aria-label="Корзина выбранных предметов">
-  <header><h2>Выбрано для кабинета</h2><button type="button" id="closeCart" aria-label="Закрыть корзину">✕</button></header>
+  <header><h2>Корзина</h2><button type="button" id="closeCart">Закрыть</button></header>
   <div id="cartItems" aria-live="polite"></div>
   <div class="cart-summary"><span>Итого по известным ценам</span><strong id="cartTotal">65 899 ₽</strong></div>
   <p class="cart-disclaimer">В сумму входят только выбранные товары с указанной ценой. Выбранные предметы без подтверждённой стоимости указаны отдельно и не прибавляются к сумме. Отделка не учитывается. Цены магазинов могут изменяться.</p>
-  <button type="button" id="clearCart">Убрать все выбранные предметы</button>
+  <div class="estimate-actions"><button type="button" id="downloadEstimate" disabled>Скачать смету XLSX</button><button type="button" id="googleEstimate" disabled>Сформировать для Google Таблиц</button><p id="estimateNote" role="status"></p></div><button type="button" id="clearCart">Убрать все выбранные предметы</button>
  </section>
 </div>
 <script>
@@ -990,7 +1003,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // Poster module is loaded after core initialization so a catalog error cannot block the room.
 
-import {designStore, designSettings, openDesign, installSharing} from './assets/share-design.js';
+import {designStore, designSettings, openDesign, installSharing} from './assets/share-design.js?v=20261206-layouts';
 const sharedView=await openDesign().catch(error=>{window.cabinetStartupError(error.message);throw error;});
 
 // Approved A1 HOME V4 original shelf with independent modular accessory overlay.
@@ -4632,10 +4645,7 @@ function renderCart(){
  const items=cartItemsSelected();
  const total=items.reduce((acc,item)=>acc+(Number.isFinite(item.amount)?item.amount*item.qty:0),0);
  const count=items.reduce((acc,item)=>acc+item.qty,0);
- document.getElementById('budgetTotal').textContent=formatPrice(total);
  document.getElementById('cartTotal').textContent=formatPrice(total);
- const unpriced=items.filter(item=>!Number.isFinite(item.amount)).length;
- document.getElementById('budgetCount').textContent=(count===0?'0 товаров':count===1?'1 товар':count+' товара')+(unpriced?' · '+unpriced+' без цены':'');
  document.getElementById('cartBadge').textContent=String(count);
  const list=document.getElementById('cartItems');list.replaceChildren();
  if(!items.length){
@@ -4647,13 +4657,13 @@ function renderCart(){
   else{const placeholder=document.createElement('div');placeholder.className='cart-placeholder';placeholder.textContent='3D';row.appendChild(placeholder)}
   const body=document.createElement('div');row.appendChild(body);
   const name=document.createElement('strong');name.textContent=item.title;body.appendChild(name);
-  const sku=document.createElement('small');sku.textContent=item.sku+' · 1 шт.';body.appendChild(sku);
+  const sku=document.createElement('small');sku.textContent=item.sku+' · '+item.qty+' шт.';body.appendChild(sku);
   const price=document.createElement('span');price.className='cart-price';price.textContent=Number.isFinite(item.amount)?formatPrice(item.amount):(['stologram-custom-v1','library-v6','decoo-858-v4'].includes(item.id)?'По расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
   const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>removeCabinetItem(item.id));body.appendChild(remove);
   list.appendChild(row);
  }
- document.getElementById('clearCart').disabled=count===0;document.getElementById('clearCartQuick').disabled=count===0;
+ document.getElementById('clearCart').disabled=count===0;document.getElementById('downloadEstimate').disabled=count===0;document.getElementById('googleEstimate').disabled=count===0;document.getElementById('openCart').setAttribute('aria-label','Открыть корзину · '+count+' товаров');
  if(typeof refreshUnifiedCatalog==='function'){try{refreshUnifiedCatalog();}catch(e){console.error('Catalog refresh:',e);}}
 }
 function openCart(){
@@ -4666,7 +4676,6 @@ document.getElementById('openCart').addEventListener('click',openCart);
 document.getElementById('closeCart').addEventListener('click',closeCart);
 document.getElementById('cartDim').addEventListener('click',closeCart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cartBackdrop').hidden)closeCart()});
-document.getElementById('clearCartQuick').addEventListener('click',()=>document.getElementById('clearCart').click());
  document.getElementById('clearCart').addEventListener('click',()=>{if(!window.confirm('Убрать все товары из корзины и кабинета и начать заново?'))return;chessAPI?.setEnabled(false);nessiAPI?.setEnabled(false);tildenAPI?.setEnabled(false);natureAPI?.clear();storyzTVAPI?.clear();pipeAPI?.setEnabled(false);posterAPI?.clear();mushroomAPI?.setEnabled(false);bonrowAPI?.setEnabled(false);floorLampsAPI?.clear();clearBubble();coffeeAPI?.setEnabled(false);for(const q of Object.values(extraChairSlots))extraChairSet(q.id,false);workspaceSetEnabled(false);rug2API?.setEnabled(false);setRugEnabled(false);setTableEnabled(false);setStologramEnabled(false);setPreppyEnabled(false);setOskarEnabled(false);setNeptunEnabled(false);setFillisEnabled(false);setSmegEnabled(false);setStoryzEnabled(false);setRainEnabled(false);setSpinEnabled(false);setFerrisEnabled(false);setBlindEnabled(false);setLinenV7Enabled(false);setRodV5Enabled(false);setLibraryEnabled(false);setHexRackEnabled(false);setLaohaoEnabled(false)});
 document.getElementById('rugVisible').addEventListener('change',e=>setRugEnabled(e.target.checked));
 document.querySelectorAll('[data-rug-variant]').forEach(b=>b.addEventListener('click',()=>selectRug(b.dataset.rugVariant)));
@@ -4813,7 +4822,7 @@ loadRoom().then(gltf=>{
  }
  installSharing(()=>({preset:view,eye:camera.position.toArray(),target:controls.target.toArray(),
   light:document.querySelector('#dayMode.active,#nightMode.active,#whiteNightMode.active,#rainyMode.active')?.id.replace(/Mode$/,'')||'day',
-  blinds:blindDayMode,walls:Number(document.getElementById('wallOpacity').value),ceiling:ceilingRequestedVisible}));
+  blinds:blindDayMode,walls:Number(document.getElementById('wallOpacity').value),ceiling:ceilingRequestedVisible}),()=>!cabinetRenderPending());
  window.cabinetBoot.ready=true;status('Модель загружена · '+meshes.length+' объектов',true);document.getElementById('status').style.display='none';
 }).catch(error=>{
  status('Ошибка загрузки модели: '+error.message);
@@ -6844,4 +6853,6 @@ import('./render-export/cabinet-export.js?v=20261206-download-share1').then(m=>{
  m.installCabinetExport(ctx);
  window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:(opts,onProgress=()=>{},writer=null)=>m.exportPackage(ctx,opts,onProgress,writer)};
 }).catch(e=>{const b=document.getElementById('cabinetCyclesExport');if(b){b.disabled=true;b.title='Ошибка загрузки модуля: '+e.message;}console.error('Cabinet Cycles export initialization',e);});
+
+import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cartItemsSelected)).catch(e=>{document.getElementById('estimateNote').textContent='Ошибка загрузки сметы: '+e.message;console.error(e)});
 </script></body></html>
