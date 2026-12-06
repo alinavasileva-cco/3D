@@ -1003,7 +1003,7 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
  <section id="cartDialog" role="dialog" aria-modal="true" aria-label="Корзина выбранных предметов">
   <header><h2>Корзина</h2><button type="button" id="closeCart">Закрыть</button></header>
   <div id="cartItems" aria-live="polite"></div>
-  <div class="cart-summary"><span>Итого по известным ценам</span><strong id="cartTotal">65 899 ₽</strong></div>
+  <div class="cart-summary"><span>Итого по известным ценам</span><strong id="cartTotal">65 899 ₽</strong></div><div id="cartPriceCoverage" class="caption" role="status" aria-live="polite"></div>
   <p class="cart-disclaimer">В сумму входят только выбранные товары с указанной ценой. Выбранные предметы без подтверждённой стоимости указаны отдельно и не прибавляются к сумме. Отделка не учитывается. Цены магазинов могут изменяться.</p>
   <div class="estimate-actions"><button type="button" id="downloadEstimate" disabled>Скачать смету XLSX</button><button type="button" id="googleEstimate" disabled>Сформировать для Google Таблиц</button><p id="estimateNote" role="status"></p></div><button type="button" id="clearCart">Убрать все выбранные предметы</button>
  </section>
@@ -4685,25 +4685,32 @@ function retailerPrice(value){
  'inmyroom.ru/products/1761094':[13070],
  'smg-kitchen.ru/kofevarka-rozhkovaya-smeg-ecf02bleu-chernyj':[47992]
  };
- const row=rows[key];return row?{amount:row[0],from:!!row[1],note:'Карточка продавца / проверка 06.12.2026'+(row[2]?' · '+row[2]:'')}:null;
+ Object.assign(rows,{"loft-concept.ru/catalog/product/kover-figurnii-double-versatile-shape-carpet-160h230sm":[175400,true,"Артикул 74.351; опубликованная цена на 14.10.2026, точный размер требует проверки","https://loft-concept.ru/catalog/product/kover-figurnii-double-versatile-shape-carpet/"],"onzaproject.ru/dekor/taftingovyy-kover-tvin-piks":[9250],"lnyanoye.ru/product/shtory-iz-lna-naturalnogo-czveta":[6850,true,"Цена зависит от размера"],"lnyanoye.ru/product/100-lnyanye-shtory-olivkovye-na-lyuversah-250h250sm-2":[14900,false,"Комплект 250 × 250 см по карточке продавца"],"decorinteriera.ru/catalog/karnizy_dlya_shtor_derevyannye_28mm/karniz-dlya-shtor-derevyannyy-lara-28-28-05-venge-usilennye-kronshteyny":[1840,true,"Стоимость зависит от длины"],"xn--d1am1a1b.xn--p1ai/products/858-derevyannye-zhalyuzi-s-tesmoy-50-mm-klen":[11780,true,"Цена от; итог зависит от размера окна"],"market.yandex.ru/card/4616031779":[8091,true,"Три бокса по 2697 ₽; наблюдение 02.12.2026, 40 игрушек не включены","https://www.kortplus.ru/p/4616031779/"],"market.yandex.ru/card/6268717879":[5769,true,"Цена в выдаче Яндекс Маркета при оплате Яндекс Пэй; карточка защищена CAPTCHA"],"prosto-poster.ru/product/poster-puteshestvie-v-italiyu":[1190,true,"Тариф 50 × 70 см; без рамки, окончательная стоимость требует уточнения"],"market.yandex.ru/card/5499556023":[9900,false,"Цена чёрного мраморного основания; белый вариант не подтверждён"],"ikea.com/de/en/p/alefjaell-office-chair-grann-golden-brown-40419982":[41790,true,"Российское предложение для артикула 404.199.82; не цена немецкого IKEA"],"ikea.com/de/en/p/alefjaell-office-chair-glose-black-70367458":[41790,true,"Российское предложение для артикула 703.674.58; не цена немецкого IKEA"],"smeg.com/products/FAB5LWH6":[133390,false,"Российская цена модели FAB5LWH6","https://smg-kitchen.ru/minibary/"],"smeg.com/products/FAB5LCR6":[133390,false,"Российская цена модели FAB5LCR6","https://smg-kitchen.ru/mini-bar-a-kremovyj-smeg-fab5lcr6/"],"smeg.com/products/FAB5LBL6":[118822,true,"Последнее найденное российское предложение для FAB5LBL6"],"postermarkt.com/catalog/postery/poster-plavnye-linii":[699,true,"Минимальная опубликованная цена постера; точная цена 50 × 70 см не подтверждена"]});
+ const row=rows[key];return row?{amount:row[0],from:!!row[1],source:row[3]||value,note:'Карточка продавца / проверка 06.12.2026'+(row[2]?' · '+row[2]:'')+(row[3]?' · '+row[3]:'')}:null;
 }
+function customOrderPrice(id){return id==='library-v6'||id==='chess-v3';}
 function verifiedPriceItem(item){
- if(!item||item.id==='library-v6')return item;
+ if(!item||customOrderPrice(item.id))return item;
+ if(item.id==='bonrow-844227'&&!item.title.toLowerCase().includes('чёрный'))return item;
  const p=retailerPrice(item.url);if(!p)return item;
  if(/^club[12]$/.test(item.id)&&extraChairSlots[item.id]?.color!==undefined&&Number(extraChairSlots[item.id].color)!==0)return {...item,amount:null,priceNote:'Цена ссылки относится к терракотовой обивке; выбранный цвет уточнить'};
- return {...item,amount:p.from?null:p.amount,priceMin:p.from?p.amount:undefined,priceNote:p.note};
+ return {...item,amount:p.from?null:p.amount,priceMin:p.from?p.amount:undefined,priceNote:p.note,priceSource:p.source};
 }
 function productPriceText(item,fallback='Цена уточняется'){return Number.isFinite(item.amount)?formatPrice(item.amount):Number.isFinite(item.priceMin)?'от '+formatPrice(item.priceMin):fallback;}
 function refreshVerifiedCatalogPrices(){
  const root=document.getElementById('furnitureCategory');if(!root)return;
  for(const card of root.querySelectorAll('.catalog-grid > .furniture-preview')){
   let label=card.querySelector('.table-mini .table-price-missing,.table-mini .price');
-  if(!label&&card.id==='natureCard'){label=document.createElement('span');label.className='table-price-missing';card.querySelector('.table-mini>div')?.append(label);}
+  if(!label){label=document.createElement('span');label.className='table-price-missing';card.querySelector('.table-mini>div')?.append(label);}
   if(!label)continue;
   const url=card.querySelector('.table-mini a[href]')?.href||card.querySelector('.catalog-product-link')?.href||card.querySelector('.studio-direct-link')?.href;
   let p=retailerPrice(url);
+  if(card.id==='alefjallCard'){const color=document.getElementById('alef1Color')?.value;p=retailerPrice(alefSpecs[color]?.url);}
+  if(card.id==='bonrowCard'&&document.getElementById('bonrowColor')?.value!=='black')p=null;
+  if(card.id==='jay157Card'){const v=jay157Variants[Number(document.getElementById('jay157Finish')?.value)];if(v)p={amount:v[3],from:false,note:'Цена выбранной отделки из каталога проекта; повторная проверка не выполнена'};}
   if(card.id==='natureCard')p=retailerPrice('https://www.inmyroom.ru/products/1761098');
   if(card.id==='clubCard'&&Number(document.getElementById('club1Color')?.value)!==0)p=null;
+  if(card.id==='libraryCard'||card.id==='chessCard'){label.textContent='Под заказ · по расчёту';label.title='Индивидуальная комплектация';continue;}
   if(p){const value=(p.from?'от ':'')+formatPrice(p.amount);if(label.textContent!==value)label.textContent=value;label.title=p.note;label.dataset.verifiedPrice='1';}
   else if(label.dataset.verifiedPrice){label.textContent='Цена уточняется';delete label.dataset.verifiedPrice;label.title='';}
  }
@@ -4767,6 +4774,8 @@ function renderCart(){
  const total=items.reduce((acc,item)=>acc+(Number.isFinite(item.amount)?item.amount*item.qty:0),0);
  const count=items.reduce((acc,item)=>acc+item.qty,0);
  document.getElementById('cartTotal').textContent=formatPrice(total);
+ const minimum=items.reduce((acc,item)=>acc+(Number.isFinite(item.priceMin)?item.priceMin*item.qty:0),0),missing=items.filter(item=>!Number.isFinite(item.amount)&&!Number.isFinite(item.priceMin)&&!customOrderPrice(item.id)).reduce((acc,item)=>acc+item.qty,0),custom=items.filter(item=>customOrderPrice(item.id)).reduce((acc,item)=>acc+item.qty,0);
+ const coverage=document.getElementById('cartPriceCoverage');if(coverage)coverage.textContent=[minimum?'Дополнительно по ценам «от»: '+formatPrice(minimum):'',missing?'Без подтверждённой цены: '+missing+' шт.':'',custom?'Под заказ: '+custom+' шт.':''].filter(Boolean).join(' · ');
  document.getElementById('cartBadge').textContent=String(count);
  const list=document.getElementById('cartItems');list.replaceChildren();
  if(!items.length){
@@ -4779,7 +4788,7 @@ function renderCart(){
   const body=document.createElement('div');row.appendChild(body);
   const name=document.createElement('strong');name.textContent=item.title;body.appendChild(name);
   const sku=document.createElement('small');sku.textContent=item.sku+' · '+item.qty+' шт.';body.appendChild(sku);
-  const price=document.createElement('span');price.className='cart-price';price.textContent=productPriceText(item,['stologram-custom-v1','library-v6','decoo-858-v4'].includes(item.id)?'По расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
+  const price=document.createElement('span');price.className='cart-price';price.textContent=productPriceText(item,customOrderPrice(item.id)?'Под заказ · по расчёту':'Цена уточняется');if(item.priceNote)price.title=item.priceNote;body.appendChild(price);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Карточка товара';body.appendChild(link);
   const remove=document.createElement('button');remove.type='button';remove.textContent='Убрать';remove.addEventListener('click',()=>removeCabinetItem(item.id));body.appendChild(remove);
   list.appendChild(row);
