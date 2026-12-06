@@ -763,9 +763,8 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 
 <style id="cabinet-tour-style">
 #cabinetTour[hidden],#cabinetTourArrow[hidden]{display:none!important}
-#cabinetTour{position:fixed;z-index:10001;width:min(292px,calc(100vw - 24px));padding:14px;background:#202529;color:#f5f6f7;border:1px solid #68756c;border-radius:12px;box-shadow:0 6px 24px #0005;font:13px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#cabinetTour{position:fixed;z-index:2147483500;width:min(292px,calc(100vw - 24px));padding:14px;background:#202529;color:#f5f6f7;border:1px solid #68756c;border-radius:12px;box-shadow:0 6px 24px #0005;font:13px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 #cabinetTour header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#b9c5be;font-size:11px}
-#cabinetTour h2{font-size:15px;line-height:1.3;margin:0 0 6px;color:#fff}
 #cabinetTour p{margin:0 0 12px;color:#e0e5e2}
 #cabinetTour button{font:inherit;cursor:pointer;border:1px solid #ffffff36;border-radius:7px;background:#ffffff0b;color:#f5f6f7;padding:7px 10px}
 #cabinetTour button:focus-visible,#cabinetTourHelp:focus-visible{outline:2px solid #cde8d6;outline-offset:2px}
@@ -773,8 +772,18 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 #cabinetTour .tour-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 #cabinetTour #cabinetTourNext{background:#cde8d6;color:#183328;border-color:transparent;font-weight:650}
 #cabinetTour #cabinetTourSkip{display:block;width:100%;margin-top:9px;padding:5px 0;border:0;background:none;text-align:left;color:#c5cec8;text-decoration:underline;text-underline-offset:3px;font-size:12px}
-#cabinetTourArrow{position:fixed;inset:0;width:100%;height:100%;z-index:10000;pointer-events:none}
+#cabinetTourArrow{position:fixed;inset:0;width:100%;height:100%;z-index:2147483499;pointer-events:none}
 .cabinet-tour-target{outline:2px solid #cde8d6!important;outline-offset:3px!important}
+#cabinetTour{max-height:calc(100dvh - 24px);overflow:auto}
+#cabinetTourPrev[hidden]{display:none!important}
+#cabinetTourObjectDemo{position:fixed;z-index:100;left:calc(var(--studio-edge) + 52px);top:35%;width:min(190px,calc(100vw - 76px));padding:10px;background:#f9faf8;color:#203027;border:1px solid #d6e4d9;border-radius:10px;box-shadow:0 8px 26px #0005;font-size:12px;pointer-events:none}
+#cabinetTourObjectDemo small{display:block;color:#637168;font-size:10px;margin:3px 0 8px}
+.tour-example-rotate{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.tour-example-rotate button{border:1px solid #b8c5bb;background:#fff;color:#203027;border-radius:5px;font:inherit;padding:5px 1px}
+.tour-example-remove{display:block;margin:7px 0 0 auto;width:36px;height:36px;border:1px solid #d64545;border-radius:7px;background:#fff0f0;color:#a82020;font-size:21px;font-weight:800}
+#cabinetCyclesDialog[data-cabinet-tour-preview="true"]{position:fixed;z-index:90;inset:12px 12px auto auto;margin:0;max-width:min(440px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important}
+@media(max-width:600px){#cabinetTourObjectDemo{left:12px;top:15%;width:145px}#cabinetCyclesDialog[data-cabinet-tour-preview="true"]{max-height:60dvh!important}}
+
 </style>
 </head>
 <body>
@@ -7066,7 +7075,7 @@ function cabinetRenderExpected(){
 function cabinetRenderPending(){
  return !window.cabinetBoot.ready||!window.cabinetBoot.frame||anyFurnitureDragging()||Boolean([bubbleLoading,jay157Loading,hexRackLoading,laohaoLoading,libraryLoading,blindLoading,ferrisLoading,storyzLoading,rainLoading,spinLoading,smegLoading,tableLoading,stologramLoading,preppyLoading,oskarLoading,neptunLoading,fillisLoading].some(Boolean)||workspacePending.size);
 }
-import('./render-export/cabinet-export.js?v=20261206-entrance-door').then(m=>{
+import('./render-export/cabinet-export.js?v=20261206-tour-preview').then(m=>{
  const ctx={THREE,scene,renderer,designSettings:designSettings,applyLighting:setLightMode,redraw:invalidateLayout,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes,lightingMode:()=>({dayMode:'day',rainyMode:'rainy',whiteNightMode:'whiteNight',nightMode:'night'})[[...document.querySelectorAll('#dayMode,#rainyMode,#whiteNightMode,#nightMode')].find(e=>e.classList.contains('active'))?.id]||'day',fixtureSettings:()=>cabinetFixtureDescriptors().map(({set,...f})=>f),extraErrors:()=>workspaceEnabled&&workspaceAccessoryVariant!=='empty'&&workspaceModels.get(workspaceWidth)?.userData.workspaceAccessoryError?['Не загружено наполнение A1 HOME']:[],freeze:v=>{window.cabinetExportFreeze=Boolean(v)}};
  m.installCabinetExport(ctx);
  window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:(opts,onProgress=()=>{},writer=null)=>m.exportPackage(ctx,opts,onProgress,writer)};
@@ -7079,46 +7088,116 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
 (()=>{
  const $=id=>document.getElementById(id),key='cabinet-product-tour-v1',cat=$('inspector'),toggle=$('toggleCatalog');
  const help=document.createElement('button');help.id='cabinetTourHelp';help.type='button';help.className='studio-icon';help.title='Обучение';help.setAttribute('aria-label','Повторить обучение');help.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.5-1.7 3"/><path d="M12 17h.01"/></svg>';$('studioRail').append(help);
- const card=document.createElement('section');card.id='cabinetTour';card.hidden=true;card.setAttribute('role','region');card.setAttribute('aria-labelledby','cabinetTourTitle');card.innerHTML='<header><span id="cabinetTourCount"></span><button type="button" id="cabinetTourClose" aria-label="Закрыть обучение">×</button></header><h2 id="cabinetTourTitle"></h2><p id="cabinetTourText"></p><div class="tour-actions"><button type="button" id="cabinetTourPrev">Назад</button><button type="button" id="cabinetTourNext">Далее</button></div><button type="button" id="cabinetTourSkip">Пропустить обучение. Я сам натыкаю.</button>';
+ const card=document.createElement('section');card.id='cabinetTour';card.hidden=true;card.setAttribute('role','region');card.setAttribute('aria-label','Обучение');card.innerHTML='<header><span id="cabinetTourCount"></span><button type="button" id="cabinetTourClose" aria-label="Закрыть обучение">×</button></header><p id="cabinetTourText" aria-live="polite"></p><div class="tour-actions"><button type="button" id="cabinetTourPrev">Назад</button><button type="button" id="cabinetTourNext">Далее</button></div><button type="button" id="cabinetTourSkip">Пропустить. Я сам натыкаю.</button>';
  document.body.append(card);
  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.id='cabinetTourArrow';arrow.setAttribute('hidden','');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<defs><marker id="cabinetTourTip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#cde8d6" stroke-width="1.4"/></marker></defs><path id="cabinetTourLine" fill="none" stroke="#cde8d6" stroke-width="2" marker-end="url(#cabinetTourTip)"/>';document.body.append(arrow);
- const steps=[
- ['Каталог мебели','Начните с каталога. Нажмите на вкладку справа, чтобы открыть или свернуть список предметов.'],
- ['Выберите мебель','Найдите понравившийся предмет. Отметьте галочку на карточке, чтобы добавить его в кабинет.'],
- ['Цвет и комплектация','Выбирайте доступные цвета и материалы прямо в карточке. Если можно добавить второй предмет, появится кнопка «+».'],
- ['Управление интерьером','Вращайте камеру перетаскиванием, приближайте колесом мыши или жестом двух пальцев. Выбранные предметы можно перемещать.'],
- ['Корзина и бюджет','Здесь собираются выбранные товары, их стоимость и ссылки на магазины.'],
- ['Сохранение и рендеринг','На панели инструментов можно сохранить или открыть расстановку, поделиться ею и создать рендер.']
- ];
- let index=-1,target=null,frame=0,retry=0;
- const visible=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+ const steps=["Здесь каталог мебели и предметов интерьера. Каталог можно открывать и сворачивать.","Чтобы добавить мебель в кабинет, нажми на значок добавления в карточке товара.","У некоторых товаров есть вариации цвета и материала. Выбрать их можно в настройках карточки в каталоге.","Мебель можно передвигать и поворачивать. Чтобы убрать предмет, сними галочку в каталоге или нажми на красный крестик в карточке предмета.","Некоторые товары можно добавить дважды. В их карточках есть обозначение «+».","Здесь можно менять режимы освещения и управлять светильниками.","Здесь можно выбрать готовый ракурс.","Здесь можно регулировать прозрачность стен, скрывать и показывать потолок.","Все добавленные в кабинет товары автоматически попадают в корзину. Здесь указаны цены, общая стоимость и ссылки на магазины.","Из корзины можно сформировать и распечатать смету. При очистке корзины все добавленные предметы исчезнут из кабинета.","Здесь можно сделать рендеры интерьера с разных ракурсов.","Интерьер можно сохранить, открыть повторно или поделиться ссылкой.","Здесь регулируется качество изображения. При более низком качестве сцена отрисовывается быстрее."];
+ let index=-1,targets=[],frame=0,retry=0,demo=null,plusDemo=null,ownedFold=null,ownedColor=null,openedCart=false,openedPanel=null;
+ const visible=e=>!!(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+ const product=()=>$('spinCard');
+ const fold=()=>product()?.querySelector('.catalog-fold-arrow');
+ const color=()=>product()?.querySelector('.studio-primary-color .cabinet-color-trigger,.catalog-quick-slot .cabinet-color-trigger');
+ const primary=()=>product()?.querySelector('.inline-primary')||$('spinVisible');
+ const plus=()=>product()?.querySelector('.studio-add-second:not([data-tour-example])');
+ const renderEvent=open=>$('cabinetCyclesExport')?.dispatchEvent(new CustomEvent('cabinet-tour-preview',{detail:open}));
  function catalog(open){if(cat.hidden===open)toggle.click();}
- function targetFor(){if(index===0)return toggle;if(index===1)return visible($('elanCard'))?$('elanCard'):$('tabFurniture');if(index===2){const color=$('elanCard')?.querySelector('.catalog-quick-slot .cabinet-color-trigger');return visible(color)?color:visible($('elanCard'))?$('elanCard'):$('tabFurniture');}return [$('canvas'),$('budgetBar'),$('toolbar')][index-3];}
+ function panel(id){const b=$(id);if(!b)return;if(b.getAttribute('aria-expanded')!=='true'){b.click();openedPanel=b;}}
+ function clearHighlights(){for(const el of targets)el.classList.remove('cabinet-tour-target');targets=[];}
+ function cleanup(){
+  clearTimeout(retry);clearHighlights();
+  if(ownedColor?.getAttribute('aria-expanded')==='true')ownedColor.click();ownedColor=null;
+  if(ownedFold?.getAttribute('aria-expanded')==='true')ownedFold.click();ownedFold=null;
+  demo?.remove();demo=null;plusDemo?.remove();plusDemo=null;
+  if(openedCart&&!$('cartBackdrop').hidden)$('closeCart').click();openedCart=false;
+  if(openedPanel?.getAttribute('aria-expanded')==='true')openedPanel.click();openedPanel=null;
+  renderEvent(false);
+ }
+ function showProduct(){
+  catalog(true);
+  if($('tabFurniture')?.getAttribute('aria-selected')!=='true')$('tabFurniture')?.click();
+  const group=document.querySelector('[data-furniture-group="soft"]');
+  if(group?.getAttribute('aria-pressed')!=='true')group?.click();
+  if(visible(product()))product().scrollIntoView({block:'nearest'});
+ }
+ function revealFold(){const b=fold();if(b&&b.getAttribute('aria-expanded')!=='true'){b.click();ownedFold=b;}}
+ function demoObject(){
+  if(demo)return;
+  demo=document.createElement('aside');demo.id='cabinetTourObjectDemo';demo.inert=true;demo.setAttribute('aria-label','Пример карточки предмета');demo.innerHTML='<strong>SPIN</strong><small>Пример карточки предмета</small>';
+  const rotation=$('objectShopRotate').cloneNode(true);rotation.removeAttribute('id');rotation.hidden=false;rotation.className='tour-example-rotate';for(const b of rotation.querySelectorAll('button'))b.disabled=true;
+  const remove=$('objectShopRemove').cloneNode(true);remove.removeAttribute('id');remove.className='tour-example-remove';remove.disabled=true;
+  demo.append(rotation,remove);document.body.append(demo);
+ }
+ function demoPlus(){
+  if(visible(plus()))return;
+  const b=plus();if(!b||plusDemo)return;
+  plusDemo=b.cloneNode(true);plusDemo.removeAttribute('id');plusDemo.removeAttribute('hidden');plusDemo.removeAttribute('data-active');plusDemo.dataset.tourExample='true';plusDemo.textContent='+ Второе кресло';plusDemo.disabled=true;plusDemo.title='Пример кнопки второго экземпляра';plusDemo.setAttribute('aria-label','Пример кнопки второго экземпляра');(product().querySelector('.inline-card-inner')||product()).append(plusDemo);
+ }
+ function prepare(){
+  if(index<0)return;
+  if(index>=1&&index<=4){
+   showProduct();
+   if(index===2||index===3)revealFold();
+   if(index===2){const b=color();if(visible(b)){b.scrollIntoView({block:'nearest'});if(b.getAttribute('aria-expanded')!=='true'&&!ownedColor){b.click();ownedColor=b;}}}
+   if(index===3)demoObject();
+   if(index===4)demoPlus();
+  }else if(index===5)panel('studioLight');
+  else if(index===6)panel('studioView');
+  else if(index===7)panel('studioWalls');
+  else if(index===8||index===9){if($('cartBackdrop').hidden&&window.cabinetBoot?.ready){$('openCart').click();openedCart=true;}}
+  else if(index===10){if(window.cabinetBoot?.ready)renderEvent(true);}
+  else if(index===12)panel('studioQuality');
+  schedule();
+ }
+ function elements(){
+  switch(index){
+   case 0:return [toggle];
+   case 1:return [primary(),product()].filter(visible).slice(0,1);
+   case 2:return [$('cabinetColorMenu'),color(),fold()].filter(visible);
+   case 3:return [demo?.querySelector('.tour-example-remove'),demo?.querySelector('.tour-example-rotate'),primary(),product()?.querySelector('.inline-rotate')].filter(visible);
+   case 4:return [visible(plus())?plus():plusDemo].filter(visible);
+   case 5:return [document.querySelector('[data-studio-section="lighting"]'),$('fixtureLightingOpen')].filter(visible);
+   case 6:return [document.querySelector('[data-studio-section="views"]')].filter(visible);
+   case 7:return [$('wallOpacity'),$('ceilingToggle')].filter(visible);
+   case 8:return [document.querySelector('#cartDialog .cart-summary'),$('cartItems'),$('openCart')].filter(visible);
+   case 9:return [$('downloadEstimate'),$('googleEstimate'),$('clearCart')].filter(visible);
+   case 10:return [$('cabinetCyclesDialog')?.querySelector('[data-view-groups]'),$('cabinetCyclesExport')].filter(visible);
+   case 11:return [$('saveLayout'),$('openLayouts'),$('shareLayoutTool')].filter(visible);
+   case 12:return [$('renderQuality')].filter(visible);
+   default:return [];
+  }
+ }
  function locate(){
   frame=0;if(index<0)return;
-  const next=targetFor();if(target!==next){target?.classList.remove('cabinet-tour-target');target=next;if(target&&index!==3)target.classList.add('cabinet-tour-target');}
+  const next=elements();if(!next.length)next.push(index>=1&&index<=4?toggle:index===10?$('cabinetCyclesExport'):$('studioRail'));
+  const unique=[...new Set(next.filter(Boolean))];for(const el of targets)if(!unique.includes(el))el.classList.remove('cabinet-tour-target');for(const el of unique)el.classList.add('cabinet-tour-target');targets=unique;
   const vw=document.documentElement.clientWidth,vh=window.innerHeight,w=card.offsetWidth,h=card.offsetHeight,clamp=(n,a,b)=>Math.max(a,Math.min(n,Math.max(a,b)));
-  let r=target?.getBoundingClientRect();if(!r||!r.width||!r.height)r=toggle.getBoundingClientRect();
-  if(index===3)r={left:vw*.52,right:vw*.52+2,top:vh*.42,bottom:vh*.42+2,width:2,height:2};
-  const cx=clamp((r.left+r.right)/2,8,vw-8),cy=clamp((r.top+r.bottom)/2,8,vh-8),g=22;
-  const candidates=[[r.left-w-g,cy-h/2],[r.right+g,cy-h/2],[cx-w/2,r.bottom+g],[cx-w/2,r.top-h-g]];
-  const options=candidates.map(([x,y])=>{x=clamp(x,12,vw-w-12);y=clamp(y,12,vh-h-12);const overlap=Math.max(0,Math.min(x+w,r.right)-Math.max(x,r.left))*Math.max(0,Math.min(y+h,r.bottom)-Math.max(y,r.top));return{x,y,score:overlap*20+Math.hypot(x+w/2-cx,y+h/2-cy)};}).sort((a,b)=>a.score-b.score);
+  const rects=targets.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+  const r=rects[0]||toggle.getBoundingClientRect(),cx=clamp((r.left+r.right)/2,8,vw-8),cy=clamp((r.top+r.bottom)/2,8,vh-8),g=22;
+  const avoid=[...rects];
+  if(index>=1&&index<=4&&visible(cat))avoid.push(cat.getBoundingClientRect());
+  if(index>=5&&index<=7||index===12){if(visible($('panel')))avoid.push($('panel').getBoundingClientRect());}
+  if((index===8||index===9)&&visible($('cartDialog')))avoid.push($('cartDialog').getBoundingClientRect());
+  if(index===10&&visible($('cabinetCyclesDialog')))avoid.push($('cabinetCyclesDialog').getBoundingClientRect());
+  if(demo)avoid.push(demo.getBoundingClientRect());
+  const candidates=[[r.left-w-g,cy-h/2],[r.right+g,cy-h/2],[cx-w/2,r.bottom+g],[cx-w/2,r.top-h-g],[12,vh-h-12],[vw-w-12,vh-h-12],[12,12],[vw-w-12,12]];
+  const options=candidates.map(([x,y])=>{x=clamp(x,12,vw-w-12);y=clamp(y,12,vh-h-12);const overlap=avoid.reduce((sum,z)=>sum+Math.max(0,Math.min(x+w,z.right)-Math.max(x,z.left))*Math.max(0,Math.min(y+h,z.bottom)-Math.max(y,z.top)),0);return{x,y,score:overlap*20+Math.hypot(x+w/2-cx,y+h/2-cy)};}).sort((a,b)=>a.score-b.score);
   const {x,y}=options[0];card.style.left=x+'px';card.style.top=y+'px';
-  const sx=clamp(cx,x,x+w),sy=clamp(cy,y,y+h);const tx=clamp(sx,r.left,r.right),ty=clamp(sy,r.top,r.bottom);
+  const sx=clamp(cx,x,x+w),sy=clamp(cy,y,y+h),tx=clamp(sx,r.left,r.right),ty=clamp(sy,r.top,r.bottom);
   $('cabinetTourLine').setAttribute('d','M'+sx+' '+sy+' L'+clamp(tx,5,vw-5)+' '+clamp(ty,5,vh-5));
  }
  function schedule(){if(index>=0&&!frame)frame=requestAnimationFrame(locate);}
  function step(n){
-  index=n;clearTimeout(retry);target?.classList.remove('cabinet-tour-target');target=null;
-  catalog(n===1||n===2);
-  if(n===1||n===2){$('tabFurniture')?.click();const group=document.querySelector('[data-furniture-group="soft"]');group?.click();const el=$('elanCard');if(visible(el))el.scrollIntoView({block:'nearest'});}
+  cleanup();index=n;
+  if(n<1||n>4)catalog(false);
   $('cabinetTourCount').textContent='Шаг '+(n+1)+' из '+steps.length;
-  $('cabinetTourTitle').textContent=steps[n][0];$('cabinetTourText').textContent=steps[n][1];
+  $('cabinetTourText').textContent=steps[n];
   $('cabinetTourPrev').hidden=n===0;$('cabinetTourNext').textContent=n===steps.length-1?'Завершить':'Далее';
-  card.hidden=false;arrow.removeAttribute('hidden');schedule();
-  if(n===1||n===2){const refresh=()=>{if(index!==n)return;const el=$('elanCard');if(visible(el))el.scrollIntoView({block:'nearest'});schedule();if(!window.cabinetBoot?.ready)retry=setTimeout(refresh,400);};retry=setTimeout(refresh,400);}
+  card.hidden=false;arrow.removeAttribute('hidden');prepare();
+  if((n>=1&&n<=4)||n===8||n===9||n===10){
+   let attempts=0;const refresh=()=>{if(index!==n)return;const waiting=(n>=1&&n<=4&&!product()?.dataset.compactReady)||((n===8||n===9)&&!window.cabinetBoot?.ready)||(n===10&&!$('cabinetCyclesDialog')?.open);if(waiting&&attempts++<60){prepare();retry=setTimeout(refresh,250);}else{prepare();schedule();}};retry=setTimeout(refresh,150);
+  }
  }
- function finish(){if(index<0)return;index=-1;clearTimeout(retry);target?.classList.remove('cabinet-tour-target');target=null;card.hidden=true;arrow.setAttribute('hidden','');try{localStorage.setItem(key,'done');}catch{}help.focus({preventScroll:true});}
+ function finish(){if(index<0)return;cleanup();index=-1;card.hidden=true;arrow.setAttribute('hidden','');try{localStorage.setItem(key,'done');}catch{}help.focus({preventScroll:true});}
  $('cabinetTourNext').onclick=()=>index===steps.length-1?finish():step(index+1);
  $('cabinetTourPrev').onclick=()=>{if(index>0)step(index-1)};
  $('cabinetTourClose').onclick=$('cabinetTourSkip').onclick=finish;help.onclick=()=>step(0);
