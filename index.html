@@ -1250,29 +1250,43 @@ controls.maxPolarAngle=Math.PI-.05;controls.minDistance=.18;controls.maxDistance
 const hemi=new THREE.HemisphereLight(0xf8f4e9,0x6f716d,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff6e9,1.95);sun.position.set(-1.2,3.4,-4.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-4.1;sun.shadow.camera.right=4.1;sun.shadow.camera.top=3.5;sun.shadow.camera.bottom=-3.5;sun.shadow.camera.near=.2;sun.shadow.camera.far=22;sun.shadow.bias=-.000045;sun.shadow.normalBias=.0035;sun.target.position.set(1.6,.8,2.3);sun.shadow.camera.updateProjectionMatrix();scene.add(sun,sun.target);
 const qualitySelect = document.getElementById('renderQuality');
+const qualityCaps={fast:1,balanced:1.25,maximum:1.75};
+let motionActive=false,motionTimer=0;
+function setViewportRatio(moving=false){
+ if(window.cabinetExportFreeze)return;
+ const dpr=window.devicePixelRatio||1,cap=qualityCaps[qualitySelect.value]||qualityCaps.maximum;
+ const movingCap=matchMedia('(pointer:coarse)').matches ? .85 : 1;
+ const ratio=Math.min(dpr,moving?Math.min(cap,movingCap):cap);
+ if(Math.abs(renderer.getPixelRatio()-ratio)>.001)renderer.setPixelRatio(ratio);
+}
 function applyQuality(mode) {
- const dpr = window.devicePixelRatio || 1;
- const cap = {fast:1, balanced:1.25, maximum:1.75}[mode];
- const size = mode === 'fast' ? 1024 : 2048;
- renderer.setPixelRatio(Math.min(dpr,cap));
- if (sun.shadow.mapSize.x !== size) {
-  sun.shadow.mapSize.set(size,size);
-  sun.shadow.map?.dispose();
-  sun.shadow.map = null;
+ if(window.cabinetExportFreeze)return;
+ const size=mode==='fast'?1024:2048;
+ setViewportRatio(motionActive);
+ if(sun.shadow.mapSize.x!==size){
+  sun.shadow.mapSize.set(size,size);sun.shadow.map?.dispose();sun.shadow.map=null;
  }
  invalidateLayout();
 }
-qualitySelect.addEventListener('change', () => {
+function stopAdaptiveMotion(){
+ clearTimeout(motionTimer);motionTimer=0;motionActive=false;
+ if(window.cabinetExportFreeze)return;
+ setViewportRatio(false);requestFrame();
+}
+function markAdaptiveMotion(){
+ if(window.cabinetExportFreeze||document.hidden)return;
+ motionActive=true;setViewportRatio(true);
+ clearTimeout(motionTimer);motionTimer=setTimeout(stopAdaptiveMotion,220);
+ requestFrame();
+}
+qualitySelect.addEventListener('change',()=>{
  applyQuality(qualitySelect.value);
- try { localStorage.setItem('cabinet-render-quality',qualitySelect.value); } catch {}
+ try{localStorage.setItem('cabinet-render-quality',qualitySelect.value)}catch{}
 });
-try {
- const saved = localStorage.getItem('cabinet-render-quality');
- if (['fast','balanced','maximum'].includes(saved)) {
-  qualitySelect.value = saved;
-  applyQuality(saved);
- }
-} catch {}
+try{
+ const saved=localStorage.getItem('cabinet-render-quality');
+ if(Object.hasOwn(qualityCaps,saved))qualitySelect.value=saved;
+}catch{}
 const fill=new THREE.DirectionalLight(0xd7ebff,.95);fill.position.set(3,4,6);scene.add(fill);
 // A single pending frame covers all changes received in the same event loop.
 let pendingFrame = 0;
@@ -1286,7 +1300,7 @@ function invalidateLayout() {
  requestFrame();
 }
 renderer.shadowMap.autoUpdate = false;
-controls.addEventListener('change', requestFrame);
+controls.addEventListener('change', markAdaptiveMotion);
 scene.addEventListener('childadded', invalidateLayout);
 scene.addEventListener('childremoved', invalidateLayout);
 THREE.DefaultLoadingManager.onLoad = invalidateLayout;
@@ -1295,8 +1309,8 @@ document.addEventListener('visibilitychange', () => {
  if (document.hidden) {
   cancelAnimationFrame(pendingFrame);
   pendingFrame = 0;
-  pressed.clear();
- } else requestFrame();
+  pressed.clear();clearTimeout(motionTimer);motionTimer=0;motionActive=false;
+ } else {if(!window.cabinetExportFreeze)setViewportRatio(false);requestFrame();}
 });
 for (const event of ['click', 'input', 'change']) {
  window.addEventListener(event, invalidateLayout, true);
@@ -1307,6 +1321,8 @@ window.addEventListener('pointermove', event => {
  if (event.buttons && anyFurnitureDragging()) invalidateLayout();
 }, true);
 const clock=new THREE.Clock(),pressed=new Set(),meshes=[],floors=[];
+// Initialize the quality only after the render scheduler is ready.
+applyQuality(qualitySelect.value);
 let ceiling=null,ceilingRequestedVisible=false;
 const wallMeshes=[];
 const lamp1=new THREE.PointLight(0xffddb1,0,6.5,1.8),lamp2=new THREE.PointLight(0xffdfbc,0,5,1.8);
@@ -1368,7 +1384,7 @@ function syncCeiling(){
  invalidateLayout();
 }
 function status(label,loaded=false){document.getElementById('statusText').textContent=label;document.getElementById('dot').classList.toggle('ready',loaded);if(loaded)document.getElementById('progress').style.display='none'}
-function resize(){const bounds=canvas.getBoundingClientRect(),w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+function resize(){if(window.cabinetExportFreeze)return;const bounds=canvas.getBoundingClientRect(),w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 window.addEventListener('resize',resize);
 document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>setView(btn.dataset.view)));
 document.getElementById('full').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
@@ -5526,8 +5542,9 @@ document.addEventListener('pointerup',endExtraChairDrag,true);document.addEventL
 function animate(){
  pendingFrame = 0;
  const dt = clock.getDelta();
- if(window.cabinetExportFreeze){requestFrame();return;}
+ if(window.cabinetExportFreeze)return;
  if(animation){const a=Math.min(1,(performance.now()-animation.start)/animation.duration);const k=a*a*(3-2*a);camera.position.lerpVectors(animation.p0,animation.p1,k);controls.target.lerpVectors(animation.t0,animation.t1,k);if(a>=1)animation=null}
+ if(animation||pressed.size)markAdaptiveMotion();
  updateMovement(dt);controls.update();
  if (layoutDirty) {
   layoutDirty = false;
@@ -7184,13 +7201,56 @@ function cabinetRenderExpected(){
 function cabinetRenderPending(){
  return !window.cabinetBoot.ready||!window.cabinetBoot.frame||anyFurnitureDragging()||Boolean([bubbleLoading,jay157Loading,hexRackLoading,laohaoLoading,libraryLoading,blindLoading,ferrisLoading,storyzLoading,rainLoading,spinLoading,smegLoading,tableLoading,stologramLoading,preppyLoading,oskarLoading,neptunLoading,fillisLoading].some(Boolean)||workspacePending.size);
 }
-import('./render-export/cabinet-export.js?v=20261206-tour-preview').then(m=>{
- const ctx={THREE,scene,renderer,designSettings:designSettings,applyLighting:setLightMode,redraw:invalidateLayout,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes,lightingMode:()=>({dayMode:'day',rainyMode:'rainy',whiteNightMode:'whiteNight',nightMode:'night'})[[...document.querySelectorAll('#dayMode,#rainyMode,#whiteNightMode,#nightMode')].find(e=>e.classList.contains('active'))?.id]||'day',fixtureSettings:()=>cabinetFixtureDescriptors().map(({set,...f})=>f),extraErrors:()=>workspaceEnabled&&workspaceAccessoryVariant!=='empty'&&workspaceModels.get(workspaceWidth)?.userData.workspaceAccessoryError?['Не загружено наполнение A1 HOME']:[],freeze:v=>{window.cabinetExportFreeze=Boolean(v)}};
- m.installCabinetExport(ctx);
- window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:(opts,onProgress=()=>{},writer=null)=>m.exportPackage(ctx,opts,onProgress,writer)};
-}).catch(e=>{const b=document.getElementById('cabinetCyclesExport');if(b){b.disabled=true;b.title='Ошибка загрузки модуля: '+e.message;}console.error('Cabinet Cycles export initialization',e);});
+// Load export and estimate modules only when needed.
+ const ctx={THREE,scene,renderer,designSettings:designSettings,applyLighting:setLightMode,redraw:invalidateLayout,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes,lightingMode:()=>({dayMode:'day',rainyMode:'rainy',whiteNightMode:'whiteNight',nightMode:'night'})[[...document.querySelectorAll('#dayMode,#rainyMode,#whiteNightMode,#nightMode')].find(e=>e.classList.contains('active'))?.id]||'day',fixtureSettings:()=>cabinetFixtureDescriptors().map(({set,...f})=>f),extraErrors:()=>workspaceEnabled&&workspaceAccessoryVariant!=='empty'&&workspaceModels.get(workspaceWidth)?.userData.workspaceAccessoryError?['Не загружено наполнение A1 HOME']:[],freeze:v=>{clearTimeout(motionTimer);motionTimer=0;motionActive=false;window.cabinetExportFreeze=Boolean(v);if(!v){resize();applyQuality(qualitySelect.value);requestFrame();}}};
+const renderButton=document.getElementById('cabinetCyclesExport');
+let renderModulePromise=null,renderPreviewWanted=false,renderClickPending=false;
+function loadRenderModule(){
+ if(!renderModulePromise){
+  renderModulePromise=import('./render-export/cabinet-export.js?v=20261206-tour-preview').then(m=>{
+   m.installCabinetExport(ctx);
+   renderButton.removeEventListener('click',lazyRenderClick,true);
+   renderButton.removeEventListener('cabinet-tour-preview',lazyRenderPreview,true);
+   return m;
+  }).catch(e=>{renderModulePromise=null;console.error('Cabinet render module:',e);throw e;});
+ }
+ return renderModulePromise;
+}
+function lazyRenderClick(e){
+ e.stopImmediatePropagation();
+ if(renderClickPending)return;
+ renderClickPending=true;renderPreviewWanted=false;
+ const title=renderButton.title;
+ renderButton.disabled=true;renderButton.title='Загрузка меню рендеринга…';
+ loadRenderModule().then(()=>{
+  renderButton.disabled=false;renderButton.title=title;renderButton.dispatchEvent(new CustomEvent('cabinet-tour-preview',{detail:false}));renderButton.click();
+ }).catch(e=>{renderButton.disabled=false;renderButton.title=title;alert('Не удалось открыть меню рендеринга. Повтори попытку. '+e.message);}).finally(()=>{renderClickPending=false;});
+}
+function lazyRenderPreview(e){
+ e.stopImmediatePropagation();renderPreviewWanted=e.detail!==false;
+ if(!renderPreviewWanted)return;
+ loadRenderModule().then(()=>{if(renderPreviewWanted&&!renderClickPending){renderPreviewWanted=false;renderButton.dispatchEvent(new CustomEvent('cabinet-tour-preview',{detail:true}));}}).catch(()=>{renderPreviewWanted=false;});
+}
+renderButton.addEventListener('click',lazyRenderClick,true);
+renderButton.addEventListener('cabinet-tour-preview',lazyRenderPreview,true);
+// Preserve local Blender pairing before the export module is requested.
+const pairing=location.hash.match(/^#render-token=([A-Za-z0-9_-]{32,100})$/);
+if(pairing){try{sessionStorage.setItem('cabinet-render-token-v1',pairing[1]);history.replaceState(null,'',location.pathname+location.search);}catch{}}
+window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:async(opts,onProgress=()=>{},writer=null)=>(await loadRenderModule()).exportPackage(ctx,opts,onProgress,writer)};
+let estimatePromise=null,estimateLoading=false;
+const estimateButtons=['downloadEstimate','googleEstimate'].map(id=>document.getElementById(id));
+function loadEstimate(){
+ if(!estimatePromise)estimatePromise=import('./assets/cabinet-estimate.js?v=20261206').then(m=>{m.installEstimate(cartItemsSelected);return m;}).catch(e=>{estimatePromise=null;throw e;});
+ return estimatePromise;
+}
+for(const button of estimateButtons)button.onclick=async()=>{
+ if(estimateLoading||!cartItemsSelected().length)return;
+ estimateLoading=true;const note=document.getElementById('estimateNote');note.textContent='Загрузка модуля сметы…';estimateButtons.forEach(b=>b.disabled=true);
+ try{await loadEstimate();note.textContent='';estimateButtons.forEach(b=>b.disabled=!cartItemsSelected().length);if(!button.disabled)button.click();}
+ catch(e){note.textContent='Не удалось загрузить смету. Повтори попытку: '+e.message;estimateButtons.forEach(b=>b.disabled=!cartItemsSelected().length);}
+ finally{estimateLoading=false;}
+};
 
-import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cartItemsSelected)).catch(e=>{document.getElementById('estimateNote').textContent='Ошибка загрузки сметы: '+e.message;console.error(e)});
 </script><script id="cabinet-toolbar-wiring">(()=>{const tool=document.getElementById('shareLayoutTool'),source=document.getElementById('shareDesign'),cart=document.getElementById('openCart'),full=document.getElementById('full');const sync=()=>{tool.disabled=source.disabled};new MutationObserver(sync).observe(source,{attributes:true,attributeFilter:['disabled']});sync();tool.addEventListener('click',()=>source.click());const cartTip=()=>cart.title=cart.getAttribute('aria-label');new MutationObserver(cartTip).observe(cart,{attributes:true,attributeFilter:['aria-label']});cartTip();document.addEventListener('fullscreenchange',()=>{const label=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';full.title=label;full.setAttribute('aria-label',label)});})();</script>
 
 <script id="cabinet-product-tour">
