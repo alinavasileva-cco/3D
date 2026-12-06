@@ -1172,7 +1172,10 @@ top:{pos:[1.68,6.8,2.34],look:[1.68,.15,2.34]},
 center:{pos:[1.65,1.68,2.34],look:[1.7,1.5,.15]}};
 function setView(name,immediate=false){
  requestFrame();
-const p=presets[name];if(!p)return;view=name;
+const p=presets[name];if(!p)return;
+ // A new top view starts without a roof, but manual visibility is available in every view.
+ if(name==='top'&&view!=='top')ceilingRequestedVisible=false;
+ view=name;
 document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
 syncCeiling()
 const endPos=new THREE.Vector3(...p.pos),endLook=new THREE.Vector3(...p.look);
@@ -1200,14 +1203,18 @@ function createCeiling(){
  ceiling.castShadow=true; // block overhead daylight so the actual window admits sunlight
  ceiling.receiveShadow=true;
  scene.add(ceiling);
+ syncCeiling();
 }
 function syncCeiling(){
- const top=view==='top';
- if(ceiling)ceiling.visible=ceilingRequestedVisible&&!top;
+ const visible=Boolean(ceilingRequestedVisible);
+ if(ceiling){ceiling.visible=visible;ceiling.castShadow=visible;}
  const button=document.getElementById('ceilingToggle');
- button.disabled=top;
- button.textContent=top?'Скрыт сверху':ceilingRequestedVisible?'Скрыть':'Показать';
- button.setAttribute('aria-pressed',String(ceilingRequestedVisible&&!top));
+ button.disabled=!ceiling;
+ button.textContent=visible?'Скрыть':'Показать';
+ button.setAttribute('aria-pressed',String(visible));
+ button.setAttribute('aria-label',visible?'Скрыть потолок':'Показать потолок');
+ button.title=button.getAttribute('aria-label');
+ invalidateLayout();
 }
 function status(label,loaded=false){document.getElementById('statusText').textContent=label;document.getElementById('dot').classList.toggle('ready',loaded);if(loaded)document.getElementById('progress').style.display='none'}
 function resize(){const bounds=canvas.getBoundingClientRect(),w=Math.max(1,bounds.width),h=Math.max(1,bounds.height);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
@@ -1331,7 +1338,7 @@ canvas.addEventListener('pointermove',e=>{
  const hit=nearestSurface(e);
  if(hit)updateHover(hit);
 });
-document.getElementById('ceilingToggle').addEventListener('click',()=>{ceilingRequestedVisible=!ceilingRequestedVisible;syncCeiling()});
+document.getElementById('ceilingToggle').addEventListener('click',()=>{if(!ceiling)return;ceilingRequestedVisible=!ceiling.visible;syncCeiling();});
 document.getElementById('dayMode').addEventListener('click',()=>setLightMode('day'));
 document.getElementById('nightMode').addEventListener('click',()=>setLightMode('night'));
  document.getElementById('rainyMode').addEventListener('click',()=>setLightMode('rainy'));
