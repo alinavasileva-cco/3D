@@ -888,6 +888,10 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
  body.cabinet-tour-mobile #budgetBar{right:calc(var(--tour-side) + 16px)!important}
 }
 </style>
+<style id="cabinet-tour-quality-only">
+body.cabinet-tour-quality-only #studioRail .studio-icon[aria-expanded=true]{background:transparent;color:var(--studio-text)}
+body.cabinet-tour-quality-only #renderQuality{outline-offset:2px}
+</style>
 </head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
@@ -7344,7 +7348,7 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
   clearHighlights();
   const el=mobileTarget();
   const n=stage(),fallback=n>=1&&n<=4?toggle:n===5?$('studioLight'):n===6?$('studioView'):n===7?$('studioWalls'):n===8||n===9?$('openCart'):n===10?$('cabinetCyclesExport'):n===12?$('studioQuality'):null;
-  const target=visible(el)?el:visible(fallback)?fallback:null;
+  const target=n===12?(visible($('renderQuality'))?$('renderQuality'):null):visible(el)?el:visible(fallback)?fallback:null;
   const outline=$('cabinetTourFocus'),line=$('cabinetTourLine');
   if(!target){outline.setAttribute('hidden','');line.setAttribute('d','');spotlight([]);return;}
   let r=target.getBoundingClientRect();
@@ -7357,7 +7361,7 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
   if(right<=left||bottom<=top){outline.setAttribute('hidden','');line.setAttribute('d','');spotlight([]);return;}
   outline.removeAttribute('hidden');outline.setAttribute('x',left);outline.setAttribute('y',top);outline.setAttribute('width',right-left);outline.setAttribute('height',bottom-top);
   spotlight([{left,top,right,bottom}]);
-  line.setAttribute('d',shortPointer({left,top,right,bottom},vw,vh));
+  line.setAttribute('d',n===12?'':shortPointer({left,top,right,bottom},vw,vh));
  }
 
  function elements(){
@@ -7382,12 +7386,12 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
   frame=0;if(index<0)return;
   if(mobileTour){locateMobile();return;}
   $('cabinetTourFocus').setAttribute('hidden','');
-  const next=elements();if(!next.length)next.push(index>=1&&index<=4?toggle:index===10?$('cabinetCyclesExport'):$('studioRail'));
+  const next=elements();if(!next.length&&index!==12)next.push(index>=1&&index<=4?toggle:index===10?$('cabinetCyclesExport'):$('studioRail'));
   const unique=[...new Set(next.filter(Boolean))];for(const el of targets)if(!unique.includes(el))el.classList.remove('cabinet-tour-target');for(const el of unique)el.classList.add('cabinet-tour-target');targets=unique;
   const vw=document.documentElement.clientWidth,vh=window.innerHeight,w=card.offsetWidth,h=card.offsetHeight,clamp=(n,a,b)=>Math.max(a,Math.min(n,Math.max(a,b)));
   const rects=targets.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
   spotlight(rects);
-  const r=rects[0]||toggle.getBoundingClientRect(),cx=clamp((r.left+r.right)/2,8,vw-8),cy=clamp((r.top+r.bottom)/2,8,vh-8),g=22;
+  const r=rects[0]||(index===12?$('studioQuality'):toggle).getBoundingClientRect(),cx=clamp((r.left+r.right)/2,8,vw-8),cy=clamp((r.top+r.bottom)/2,8,vh-8),g=22;
   const avoid=[...rects];
   if(index>=1&&index<=4&&visible(cat))avoid.push(cat.getBoundingClientRect());
   if(index>=5&&index<=7||index===12){if(visible($('panel')))avoid.push($('panel').getBoundingClientRect());}
@@ -7398,12 +7402,12 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
   const options=candidates.map(([x,y])=>{x=clamp(x,12,vw-w-12);y=clamp(y,12,vh-h-12);const overlap=avoid.reduce((sum,z)=>sum+Math.max(0,Math.min(x+w,z.right)-Math.max(x,z.left))*Math.max(0,Math.min(y+h,z.bottom)-Math.max(y,z.top)),0);return{x,y,score:overlap*20+Math.hypot(x+w/2-cx,y+h/2-cy)};}).sort((a,b)=>a.score-b.score);
   const {x,y}=options[0];card.style.left=x+'px';card.style.top=y+'px';
   const sx=clamp(cx,x,x+w),sy=clamp(cy,y,y+h),tx=clamp(sx,r.left,r.right),ty=clamp(sy,r.top,r.bottom);
-  $('cabinetTourLine').setAttribute('d','M'+sx+' '+sy+' L'+clamp(tx,5,vw-5)+' '+clamp(ty,5,vh-5));
+  $('cabinetTourLine').setAttribute('d',index===12?'':'M'+sx+' '+sy+' L'+clamp(tx,5,vw-5)+' '+clamp(ty,5,vh-5));
  }
  function schedule(){if(index>=0&&!frame)frame=requestAnimationFrame(locate);}
  function step(n){
   cleanup();if(index<0)mobileTour=mobileQuery.matches;index=n;const k=stage();
-  body.classList.toggle('cabinet-tour-mobile',mobileTour);
+  body.classList.toggle('cabinet-tour-mobile',mobileTour);body.classList.toggle('cabinet-tour-quality-only',k===12);
   if(mobileTour)body.dataset.tourStage=String(k);else delete body.dataset.tourStage;
   if(typeof k!=='number'||k<1||k>4)catalog(false);
   $('cabinetTourCount').textContent='Шаг '+(n+1)+' из '+total();
@@ -7414,7 +7418,7 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
    let attempts=0;const refresh=()=>{if(index!==n)return;const waiting=(k>=1&&k<=4&&!product()?.dataset.compactReady)||((k===8||k===9)&&!window.cabinetBoot?.ready)||(k===10&&!$('cabinetCyclesDialog')?.open);if(waiting&&attempts++<60){prepare();retry=setTimeout(refresh,250);}else{prepare();schedule();}};retry=setTimeout(refresh,150);
   }
  }
- function finish(){if(index<0)return;cleanup();index=-1;body.classList.remove('cabinet-tour-mobile');delete body.dataset.tourStage;body.style.removeProperty('--tour-card-h');$('cabinetTourFocus').setAttribute('hidden','');card.hidden=true;arrow.setAttribute('hidden','');try{localStorage.setItem(key,'done');}catch{}help.focus({preventScroll:true});}
+ function finish(){if(index<0)return;cleanup();index=-1;body.classList.remove('cabinet-tour-mobile','cabinet-tour-quality-only');delete body.dataset.tourStage;body.style.removeProperty('--tour-card-h');$('cabinetTourFocus').setAttribute('hidden','');card.hidden=true;arrow.setAttribute('hidden','');try{localStorage.setItem(key,'done');}catch{}help.focus({preventScroll:true});}
  $('cabinetTourNext').onclick=()=>index===total()-1?finish():step(index+1);
  $('cabinetTourPrev').onclick=()=>{if(index>0)step(index-1)};
  $('cabinetTourClose').onclick=$('cabinetTourSkip').onclick=finish;help.onclick=()=>step(0);
