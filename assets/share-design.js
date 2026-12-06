@@ -54,13 +54,14 @@ nature-approved-v1
 `.trim().split(/\s+/));
 const maxBytes = 128 * 1024;
 const prefix = '#design=1.';
+const openedHash = location.hash;
 let draft = null;
 let persistTimer;
 
 
 function persist() {
  clearTimeout(persistTimer);
- if (draft) history.replaceState({...history.state, cabinetCopy: {hash: location.hash, draft}}, '');
+ if (draft && location.hash === openedHash) history.replaceState({...history.state, cabinetCopy: {hash: openedHash, draft}}, '');
 }
 function changed() {
  clearTimeout(persistTimer);
