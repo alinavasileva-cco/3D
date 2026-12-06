@@ -113,14 +113,17 @@ def run(package, render=True):
     qa["engine"]=sc.render.engine;qa["device"]=sc.cycles.device;qa["samples"]=sc.cycles.samples;qa["resolution"]=[sc.render.resolution_x,sc.render.resolution_y]
     views=load_json(out/"cameras.json");rdir=out/"Renders";rdir.mkdir()
     ceiling=[o for o in sc.objects if "ПОТОЛОК" in o.name or "ceiling" in o.name.lower()]
+    walls=[o for o in sc.objects if "K06_SHELL__WALL_" in o.name or "K06_SHELL__DOOR_" in o.name]
+    wall_visibility={o.name:o.hide_render for o in walls}
     cams=[]
     for v in views:
         d=bpy.data.cameras.new(v["id"]);o=bpy.data.objects.new(v["id"],d);sc.collection.objects.link(o)
         o.location=xyz(v["pos"]);target=xyz(v["look"]);delta=target-o.location
         if v.get("ortho"):
-            d.type="ORTHO";d.ortho_scale=v["ortho"];o.rotation_euler=(0,0,0)
+            d.type="ORTHO";d.ortho_scale=v["ortho"];o.rotation_euler=delta.to_track_quat("-Z","Y").to_euler() if v.get("angled") else (0,0,0)
         else:
-            delta.z=0;d.lens=v["lens"];d.sensor_width=36;d.shift_y=-.06;o.rotation_euler=delta.to_track_quat("-Z","Y").to_euler()
+            if not v.get("angled"):delta.z=0
+            d.lens=v["lens"];d.sensor_width=36;d.shift_y=0;o.rotation_euler=delta.to_track_quat("-Z","Y").to_euler()
         d.clip_start=.025;d.clip_end=100;cams.append((v,o))
     sc.camera=cams[0][1]
     # Pack source textures and save separate master. Save before render as a recovery point.
@@ -130,6 +133,7 @@ def run(package, render=True):
         if not render:break
         sc.camera=o
         for c in ceiling:c.hide_render=bool(v.get("ortho"))
+        for w in walls:w.hide_render=bool(v.get("cutaway")) or wall_visibility[w.name]
         sc.render.filepath=str(rdir/(safe_name(v["id"])+".png"))
         bpy.ops.render.render(write_still=True)
         p=pathlib.Path(sc.render.filepath)
@@ -139,6 +143,7 @@ def run(package, render=True):
         qa["views"].append({"id":v["id"],"file":p.name,"bytes":p.stat().st_size,"camera":v})
         (out/"render_QA.json").write_text(json.dumps(qa,indent=2,ensure_ascii=False),encoding="utf-8")
     for c in ceiling:c.hide_render=False
+    for w in walls:w.hide_render=wall_visibility[w.name]
     sc.camera=cams[0][1]
     (out/"render_QA.json").write_text(json.dumps(qa,indent=2,ensure_ascii=False),encoding="utf-8")
     print("OUTPUT",out,flush=True)
