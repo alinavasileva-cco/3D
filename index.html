@@ -7404,8 +7404,20 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
  mobileQuery.addEventListener('change',()=>{if(index<0)return;const previous=stage();cleanup();mobileTour=mobileQuery.matches;const mapped=previous==='remove'?3:previous;step(mobileTour?mobileStages.indexOf(previous==='remove'?'remove':mapped):mapped);});
  document.addEventListener('keydown',e=>{if(index>=0&&e.key==='Escape'){e.preventDefault();finish();}},true);
  let seen=false,restoring=false;try{seen=localStorage.getItem(welcomeKey)==='done';restoring=!!sessionStorage.getItem('cabinet-layout-restore-v1');}catch{}
- // First visit: ask before starting the guided tour.
- if(!seen&&!restoring&&!location.hash){
+ // A one-time preview link for checking the welcome dialog; personal layouts are untouched.
+ let previewWelcome=false;
+ try{
+  const url=new URL(location.href),token=url.searchParams.get('welcome_once');
+  if(token==='mobile-check-20261206-1347'){
+   const consumedKey='cabinet-welcome-once:'+token;
+   previewWelcome=!localStorage.getItem(consumedKey);
+   if(previewWelcome)localStorage.setItem(consumedKey,'1');
+   url.searchParams.delete('welcome_once');
+   history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }
+ }catch{}
+ // First visit or explicitly requested single preview.
+ if((previewWelcome||!seen)&&!restoring&&!location.hash){
   const welcome=document.createElement('dialog');
   welcome.id='cabinetTourWelcome';welcome.setAttribute('aria-labelledby','cabinetTourWelcomeTitle');
   welcome.innerHTML='<h2 id="cabinetTourWelcomeTitle">Пространство для выбора интерьера твоего кабинета.</h2><button type="button" id="cabinetTourStart" autofocus>Начать обучение</button><button type="button" id="cabinetTourWelcomeSkip">Пропустить. Сам натыкаю</button>';
