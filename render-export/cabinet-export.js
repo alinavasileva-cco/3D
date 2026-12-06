@@ -48,7 +48,7 @@ function snap(c){const T=c.THREE,wall=new Set(c.walls()),ceil=c.ceiling(),parts=
 function validateGLB(b,expected){const d=new DataView(b.buffer,b.byteOffset,b.byteLength);if(b.length<20||d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||d.getUint32(8,true)!==b.length)throw Error('Некорректный GLB');const n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(b.subarray(20,20+n)));const ids=new Set((j.nodes||[]).map(o=>o.extras?.cabinetExportId).filter(Boolean));for(const e of expected)if(!ids.has(e.id))throw Error('Потерян объект '+e.id+' '+e.name);for(const i of j.images||[])if(i.uri&&!i.uri.startsWith('data:'))throw Error('Внешняя текстура в GLB: '+i.uri);return {nodes:j.nodes?.length||0,meshes:j.meshes?.length||0,images:j.images?.length||0,extensions:j.extensionsUsed||[]}}
 const viewGroups=[['general','Общие ракурсы'],['top','Виды сверху'],['workzones','Рабочие зоны'],['lounge','Зона отдыха'],['library','Библиотека'],['details','Детали интерьера']];
 const baseViews=[
- {id:'entrance',group:'general',name:'От входа · прямо',pos:[1.68,1.62,4.14],look:[1.68,1.62,.65],lens:24},
+ {id:'entrance',group:'general',name:'От входа · через дверной проём',pos:[0.12,1.62,2.18],look:[2.65,1.45,1.62],lens:24},
  {id:'reverse',group:'general',name:'От окна · прямо',pos:[1.67,1.60,.55],look:[1.67,1.60,3.8],lens:24},
  {id:'wall-left',group:'general',name:'От левой стены · прямо',pos:[.25,1.60,2.1],look:[2.6,1.60,2.1],lens:24},
  {id:'wall-right',group:'general',name:'От правой стены · прямо',pos:[3.03,1.60,2.1],look:[.55,1.60,2.1],lens:24},
