@@ -1,0 +1,193 @@
+// Only furniture preferences are transferable. Renderer preferences, pairing
+// information and other applications on the same origin have separate storage.
+const designKeys = new Set(`
+cabinet1_anaar148001_v1
+cabinet1_blind_color_v1
+cabinet1_bonrow_844227_v03
+cabinet1_bubble_mart_40_v1
+cabinet1_chess_v3
+cabinet1_decoo_858_v4_window_enabled
+cabinet1_desk_styling_v1
+cabinet1_ferris_bs3_placement_v1
+cabinet1_fillis_v4_placement_v1
+cabinet1_hex_rack_books_v2
+cabinet1_jay157_filled_v2
+cabinet1_laohao_books_v1
+cabinet1_library_v4_finish_v1
+cabinet1_linen_v7
+cabinet1_loft_new_v4
+cabinet1_main_desk_variant_v1
+cabinet1_matmi148107_v1
+cabinet1_mushroom_010088_v2
+cabinet1_neptun_v2_placement_v1
+cabinet1_nessi_v2
+cabinet1_oskar_v1_placement_v1
+cabinet1_pipe_2152838_v3
+cabinet1_postermarkt_wall_v1
+cabinet1_preppy_v9_placement_v1
+cabinet1_rain_placement_v1
+cabinet1_rods_v5
+cabinet1_rug_choice_visibility_v1
+cabinet1_rug_design-aq71_v1
+cabinet1_rug_design-double_v1
+cabinet1_rug_design-forest_v1
+cabinet1_rug_design-geometry_v1
+cabinet1_rug_design-indian_v1
+cabinet1_rug_design-lebowski_v1
+cabinet1_rug_design-phone_v1
+cabinet1_rug_design-sea_v1
+cabinet1_rug_design-twin_v1
+cabinet1_rug_slot2_v1
+cabinet1_smeg_ecf02_tabletop_v1
+cabinet1_smeg_fab5lor6_v14_placement_v1
+cabinet1_spin_placement_v1
+cabinet1_stologram_placement_v2
+cabinet1_storyz_bs3_placement_v1
+cabinet1_storyz_tv_collection_v1
+cabinet1_table_v4_placement_v1
+cabinet1_tilden_v3
+cabinet1_tkano_160x230_v1
+cabinet1_two_work_chairs_v1
+cabinet1_workspace_v4_v1
+cabinet_floor_lamps_20261205_v1
+nature-approved-v1
+`.trim().split(/\s+/));
+const maxBytes = 128 * 1024;
+const prefix = '#design=1.';
+const openedHash = location.hash;
+let draft = null;
+let persistTimer;
+
+
+function persist() {
+ clearTimeout(persistTimer);
+ if (draft && location.hash === openedHash) history.replaceState({...history.state, cabinetCopy: {hash: openedHash, draft}}, '');
+}
+function changed() {
+ clearTimeout(persistTimer);
+ persistTimer = setTimeout(persist, 300);
+}
+export const designStore = {
+ getItem(key) {
+  return draft ? draft.items[key] ?? null : localStorage.getItem(key);
+ },
+ setItem(key, value) {
+  if (!draft) return localStorage.setItem(key, value);
+  draft.items[key] = String(value);
+  changed();
+ },
+ removeItem(key) {
+  if (!draft) return localStorage.removeItem(key);
+  delete draft.items[key];
+  changed();
+ }
+};
+
+function validData(value, depth = 0) {
+ if (depth > 10) return false;
+ if (value === null || typeof value === 'boolean') return true;
+ if (typeof value === 'number') return Number.isFinite(value);
+ if (typeof value === 'string') return value.length <= 256 && !/[<>&"'\\:\u0000-\u001f]/.test(value)
+  && !['__proto__','constructor','prototype'].includes(value);
+ return typeof value === 'object' && Object.entries(value).every(([k,v]) =>
+  k.length <= 100 && validData(k,depth+1) && validData(v,depth+1));
+}
+function validate(data) {
+ if (!data || !data.items || Array.isArray(data.items) || typeof data.items !== 'object') throw Error();
+ for (const [k,v] of Object.entries(data.items)) {
+  if (!designKeys.has(k) || typeof v !== 'string') throw Error();
+  let parsed;
+  try { parsed = JSON.parse(v); } catch { parsed = v; }
+  if (!validData(parsed)) throw Error();
+ }
+ const v = data.view;
+ if (!v || !['entrance','diagonal','window','top','center'].includes(v.preset)
+  || !['half-open','half-closed'].includes(v.blinds)
+  || !['day','rainy','whiteNight','night'].includes(v.light) || typeof v.ceiling !== 'boolean'
+  || !Number.isFinite(v.walls) || v.walls<0 || v.walls>100
+  || ![v.eye,v.target].every(a => Array.isArray(a) && a.length===3 && a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000))) throw Error();
+ return data;
+}
+async function unpack(token) {
+ if (token.length > maxBytes*2 || !/^[gz][a-zA-Z0-9_-]+$/.test(token)) throw Error();
+ const binary = atob(token.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
+ let bytes = Uint8Array.from(binary,c=>c.charCodeAt(0));
+ if (token[0]==='g') {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parts=[]; let size=0;
+  while (true) {
+   const {done,value}=await reader.read();
+   if (done) break;
+   size+=value.length;
+   if (size>maxBytes) { await reader.cancel(); throw Error(); }
+   parts.push(value);
+  }
+  bytes=new Uint8Array(await new Blob(parts).arrayBuffer());
+ }
+ if (bytes.length>maxBytes) throw Error();
+ return validate(JSON.parse(new TextDecoder().decode(bytes)));
+}
+export function designSettings() {
+ const items={};
+ for (const key of designKeys) {
+  const value=designStore.getItem(key);
+  if (value!==null) items[key]=value;
+ }
+ return items;
+}
+async function linkFor(view) {
+ const items=designSettings();
+ const source=new Blob([JSON.stringify(validate({items,view}))]);
+ if (source.size>maxBytes) throw Error('Дизайн слишком велик для ссылки.');
+ const gzip=typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+ const buffer=gzip ? await new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer() : await source.arrayBuffer();
+ let binary='';
+ for (const byte of new Uint8Array(buffer)) binary+=String.fromCharCode(byte);
+ const url=new URL(location.href);
+ url.search='';
+ url.hash=prefix+(gzip?'g':'z')+btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return url.href;
+}
+
+export async function openDesign() {
+ window.addEventListener('hashchange',()=>location.reload());
+ if (!location.hash.startsWith('#design=')) return null;
+ const back=document.getElementById('personalDesign');
+ back.hidden=false;
+ back.href=location.pathname;
+ try {
+  if (!location.hash.startsWith(prefix)) throw Error();
+  const previous=history.state?.cabinetCopy;
+  draft=previous?.hash===location.hash ? validate(previous.draft) : await unpack(location.hash.slice(prefix.length));
+  return draft.view;
+ } catch {
+  // Do not fall through to the recipient's personal store on a damaged link.
+  throw Error('Ссылка на дизайн повреждена или её версия не поддерживается. Откройте «Мой кабинет».');
+ }
+}
+
+export function installSharing(readView) {
+ if (draft) window.addEventListener('pagehide',()=>{draft.view=readView();persist();});
+ const dialog=document.getElementById('shareDialog'), field=document.getElementById('designLink');
+ const note=document.getElementById('shareNote'), copy=document.getElementById('copyDesign');
+ const send=document.getElementById('sendDesign');
+ send.hidden=typeof navigator.share!=='function';
+ document.getElementById('shareDesign').addEventListener('click',async()=>{
+  dialog.showModal();
+  field.value=''; copy.disabled=send.disabled=true;note.textContent='Подготовка ссылки…';
+  try {
+   field.value=await linkFor(readView());
+   copy.disabled=send.disabled=false;note.textContent='Ссылка открывает копию этой расстановки.';
+  } catch(e) {note.textContent=e.message||'Не удалось создать ссылку.';}
+ });
+ copy.addEventListener('click',async()=>{
+  try { await navigator.clipboard.writeText(field.value);note.textContent='Ссылка скопирована.'; }
+  catch {field.focus();field.select();note.textContent='Скопируйте выделенную ссылку.';}
+ });
+ send.addEventListener('click',async()=>{
+  try {await navigator.share({title:'Дизайн кабинета',url:field.value});}
+  catch(e){if(e.name!=='AbortError') note.textContent='Скопируйте ссылку и отправьте её в сообщении.';}
+ });
+ document.getElementById('closeShare').onclick=()=>dialog.close();
+ document.getElementById('shareDesign').disabled=false;
+}
