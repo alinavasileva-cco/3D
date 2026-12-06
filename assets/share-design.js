@@ -135,8 +135,7 @@ export function designSettings() {
  }
  return items;
 }
-async function linkFor(view) {
- const items=designSettings();
+async function linkFor(view,items=designSettings()) {
  const source=new Blob([JSON.stringify(validate({items,view}))]);
  if (source.size>maxBytes) throw Error('Дизайн слишком велик для ссылки.');
  const gzip=typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
@@ -151,7 +150,12 @@ async function linkFor(view) {
 
 export async function openDesign() {
  window.addEventListener('hashchange',()=>location.reload());
- if (!location.hash.startsWith('#design=')) return null;
+ if (!location.hash.startsWith('#design=')) {
+  const raw=sessionStorage.getItem('cabinet-layout-restore-v1');
+  if(!raw)return null;
+  sessionStorage.removeItem('cabinet-layout-restore-v1');
+  return validate(JSON.parse(raw)).view;
+ }
  const back=document.getElementById('personalDesign');
  back.hidden=false;
  back.href=location.pathname;
@@ -166,20 +170,24 @@ export async function openDesign() {
  }
 }
 
-export function installSharing(readView) {
+export function installSharing(readView,ready=()=>true) {
  if (draft) window.addEventListener('pagehide',()=>{draft.view=readView();persist();});
  const dialog=document.getElementById('shareDialog'), field=document.getElementById('designLink');
  const note=document.getElementById('shareNote'), copy=document.getElementById('copyDesign');
  const send=document.getElementById('sendDesign');
  send.hidden=typeof navigator.share!=='function';
- document.getElementById('shareDesign').addEventListener('click',async()=>{
+ async function shareSnapshot(snapshot=null){
+  document.getElementById('layoutDialog')?.close();
   dialog.showModal();
   field.value=''; copy.disabled=send.disabled=true;note.textContent='Подготовка ссылки…';
   try {
-   field.value=await linkFor(readView());
+   if(!snapshot&&!ready())throw Error('Дождись загрузки мебели.');
+   field.value=await linkFor(snapshot?.view||readView(),snapshot?.items||designSettings());
    copy.disabled=send.disabled=false;note.textContent='Ссылка открывает копию этой расстановки.';
   } catch(e) {note.textContent=e.message||'Не удалось создать ссылку.';}
- });
+ }
+ document.getElementById('shareDesign').addEventListener('click',()=>shareSnapshot());
+ installLayouts(readView,ready,shareSnapshot);
  copy.addEventListener('click',async()=>{
   try { await navigator.clipboard.writeText(field.value);note.textContent='Ссылка скопирована.'; }
   catch {field.focus();field.select();note.textContent='Скопируйте выделенную ссылку.';}
@@ -190,4 +198,69 @@ export function installSharing(readView) {
  });
  document.getElementById('closeShare').onclick=()=>dialog.close();
  document.getElementById('shareDesign').disabled=false;
+}
+
+/* Local named arrangements. Stored independently of live furniture keys. */
+const layoutsKey='cabinet-saved-layouts-v1';
+function readLayouts(){
+ const raw=localStorage.getItem(layoutsKey);
+ if(!raw)return [];
+ const parsed=JSON.parse(raw);
+ if(!Array.isArray(parsed))throw Error('Список расстановок повреждён.');
+ return parsed.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&x.snapshot);
+}
+function snapshotFor(readView){
+ const snapshot=validate({items:designSettings(),view:readView()});
+ if(new Blob([JSON.stringify(snapshot)]).size>maxBytes)throw Error('Расстановка слишком велика.');
+ return snapshot;
+}
+function restoreLayout(snapshot){
+ validate(snapshot);
+ // Validate before touching live preferences; retain an in-memory rollback copy.
+ const backup=Object.fromEntries([...designKeys].map(k=>[k,localStorage.getItem(k)]));
+ try{
+  for(const key of designKeys){
+   if(Object.hasOwn(snapshot.items,key))localStorage.setItem(key,snapshot.items[key]);
+   else localStorage.removeItem(key);
+  }
+  sessionStorage.setItem('cabinet-layout-restore-v1',JSON.stringify(snapshot));
+ }catch(e){
+  for(const [k,v] of Object.entries(backup)){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}}
+  sessionStorage.removeItem('cabinet-layout-restore-v1');throw e;
+ }
+ // Use the ordinary personal cabinet, not a read-only shared-copy hash.
+ history.replaceState(null,'',location.pathname);location.reload();
+}
+function installLayouts(readView,ready,shareSnapshot){
+ const save=document.getElementById('saveLayout'),open=document.getElementById('openLayouts'),sd=document.getElementById('saveLayoutDialog'),od=document.getElementById('layoutDialog');
+ const name=document.getElementById('layoutName'),saveNote=document.getElementById('saveLayoutNote'),list=document.getElementById('savedLayouts'),note=document.getElementById('layoutsNote'),load=document.getElementById('loadLayout'),share=document.getElementById('shareSavedLayout');
+ const refresh=()=>{
+  const selected=list.value;list.replaceChildren();
+  let entries;try{entries=readLayouts()}catch(e){note.textContent=e.message;entries=[]}
+  list.add(new Option(entries.length?'Выбери расстановку':'Нет сохранённых расстановок',''));
+  for(const x of entries)list.add(new Option(x.name,x.id));
+  if(entries.some(x=>x.id===selected))list.value=selected;
+  load.disabled=share.disabled=!list.value;
+ };
+ save.disabled=open.disabled=false;
+ save.onclick=()=>{name.value='';saveNote.textContent='';sd.showModal();name.focus()};
+ document.getElementById('saveLayoutForm').addEventListener('submit',e=>{
+  e.preventDefault();try{
+   const title=name.value.trim();if(!title)throw Error('Введи название.');
+   if(!ready())throw Error('Дождись полной загрузки мебели.');
+   const entries=readLayouts(),existing=entries.find(x=>x.name===title);
+   if(existing&&!confirm('Заменить сохранённую расстановку «'+title+'»?'))return;
+   const snapshot=snapshotFor(readView),entry={id:existing?.id||crypto.randomUUID(),name:title,savedAt:new Date().toISOString(),snapshot};
+   const next=existing?entries.map(x=>x.id===existing.id?entry:x):[entry,...entries];
+   localStorage.setItem(layoutsKey,JSON.stringify(next));sd.close();refresh();list.value=entry.id;load.disabled=share.disabled=false;
+   note.textContent='Расстановка «'+title+'» сохранена.';od.showModal();
+  }catch(e){saveNote.textContent=e.message||'Не удалось сохранить.'}
+ });
+ document.getElementById('cancelLayoutSave').onclick=()=>sd.close();
+ open.onclick=()=>{note.textContent='Расстановки хранятся в этом браузере.';refresh();od.showModal()};
+ list.onchange=()=>{load.disabled=share.disabled=!list.value;note.textContent=''};
+ const selected=()=>{const x=readLayouts().find(x=>x.id===list.value);if(!x)throw Error('Выбери сохранённую расстановку.');return x};
+ load.onclick=()=>{try{const x=selected();if(!confirm('Открыть «'+x.name+'»? Несохранённые изменения текущей расстановки будут заменены.'))return;restoreLayout(x.snapshot)}catch(e){note.textContent=e.message||'Не удалось открыть.'}};
+ share.onclick=()=>{try{void shareSnapshot(selected().snapshot)}catch(e){note.textContent=e.message}};
+ document.getElementById('closeLayouts').onclick=()=>od.close();
 }
