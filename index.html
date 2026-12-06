@@ -6815,7 +6815,7 @@ function cabinetRenderExpected(){
 function cabinetRenderPending(){
  return !window.cabinetBoot.ready||!window.cabinetBoot.frame||anyFurnitureDragging()||Boolean([bubbleLoading,jay157Loading,hexRackLoading,laohaoLoading,libraryLoading,blindLoading,ferrisLoading,storyzLoading,rainLoading,spinLoading,smegLoading,tableLoading,stologramLoading,preppyLoading,oskarLoading,neptunLoading,fillisLoading].some(Boolean)||workspacePending.size);
 }
-import('./render-export/cabinet-export.js').then(m=>{
+import('./render-export/cabinet-export.js?v=20261206-download').then(m=>{
  const ctx={THREE,scene,renderer,applyLighting:setLightMode,redraw:invalidateLayout,items:cartItemsSelected,groups:cabinetRenderGroups,expected:cabinetRenderExpected,pending:cabinetRenderPending,room:()=>room,ceiling:()=>ceiling,walls:()=>wallMeshes,lightingMode:()=>({dayMode:'day',rainyMode:'rainy',whiteNightMode:'whiteNight',nightMode:'night'})[[...document.querySelectorAll('#dayMode,#rainyMode,#whiteNightMode,#nightMode')].find(e=>e.classList.contains('active'))?.id]||'day',fixtureSettings:()=>cabinetFixtureDescriptors().map(({set,...f})=>f),extraErrors:()=>workspaceEnabled&&workspaceAccessoryVariant!=='empty'&&workspaceModels.get(workspaceWidth)?.userData.workspaceAccessoryError?['Не загружено наполнение A1 HOME']:[],freeze:v=>{window.cabinetExportFreeze=Boolean(v)}};
  m.installCabinetExport(ctx);
  window.cabinetCycles={check:()=>({ready:!cabinetRenderPending(),items:cartItemsSelected().map(i=>({id:i.id,title:i.title})),groups:cabinetRenderGroups().map(([id,g])=>({id,visible:!!g?.visible,name:g?.name||null}))}),export:(opts,onProgress=()=>{},writer=null)=>m.exportPackage(ctx,opts,onProgress,writer)};
