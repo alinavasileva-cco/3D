@@ -739,6 +739,13 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 @media(max-width:340px){#studioBrand{display:none}#furnitureCategory[data-active-group=all]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(pointer:coarse){#studioRail .studio-icon{width:40px;height:40px}#studioRail{width:52px;padding:5px}#panel,#fixtureLightingDock{left:calc(var(--studio-edge) + 60px)}#furnitureCategory .catalog-fold-card .inline-primary,#furnitureCategory .catalog-fold-card .catalog-fold-arrow{min-width:34px!important;min-height:34px!important}}
 </style>
+<style id="studio-card-actions-qa">
+#furnitureCategory .studio-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:28px}
+#furnitureCategory .studio-card-actions .studio-card-link{display:inline-flex!important;align-items:center;justify-content:center;width:28px;height:28px;flex:none;color:#e4e7eb;background:#ffffff08;border-radius:5px;text-decoration:none}
+#furnitureCategory .studio-card-link svg{width:16px;height:16px}#furnitureCategory .studio-card-link:hover{background:#353940}#furnitureCategory .studio-card-link:focus-visible{outline:2px solid #d6e7dd;outline-offset:2px}
+#furnitureCategory .studio-card-actions .catalog-fold-arrow{margin:0!important}
+#furnitureCategory .studio-card-actions .studio-card-link[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
@@ -993,7 +1000,7 @@ function setPanel(key='',focus=false){active=key;panel.hidden=!key;for(const b o
 function closeFixture(){if(fixture.getAttribute('aria-expanded')==='true')fixture.click();}
 function setCatalog(open){catalog.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Свернуть':'Развернуть')+' каталог');toggle.title=toggle.getAttribute('aria-label');if(open&&mobile.matches){setPanel();closeFixture();}}
 for(const b of tools)b.addEventListener('click',()=>{const key=b.dataset.studioTool;if(active===key){setPanel();return;}closeFixture();if(mobile.matches)setCatalog(false);setPanel(key);});
-fixture.addEventListener('click',()=>{setPanel();if(mobile.matches)setCatalog(false);});
+fixture.addEventListener('click',()=>{setPanel();if(mobile.matches&&fixture.getAttribute('aria-expanded')!=='true')setCatalog(false);});
 $('studioPanelClose').onclick=()=>{const prev=active;setPanel('',prev)};
 toggle.onclick=()=>setCatalog(catalog.hidden);$('studioCatalogClose').onclick=()=>{setCatalog(false);toggle.focus({preventScroll:true});};
 setPanel();setCatalog(!mobile.matches);
@@ -6809,7 +6816,7 @@ function installCompactCatalogCards(){
   const keep=new Set([mini,primary]);
   for(const node of [...inner.children]){if(!keep.has(node)&&!node.hidden)content.append(node);}
   // Keep the existing mini markup intact: product code updates its title, price and size.
-  inner.append(arrow,content);
+  const actions=document.createElement('div');actions.className='studio-card-actions';const productLink=content.querySelector('.catalog-product-link')||mini.querySelector('a[href]');if(productLink){const link=document.createElement('a');link.className='studio-card-link';link.title='Открыть товар или модель';link.setAttribute('aria-label','Открыть товар или модель: '+title.textContent);link.target='_blank';link.rel='noopener noreferrer';link.href=productLink.href;link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></svg>';new MutationObserver(()=>{link.href=productLink.href}).observe(productLink,{attributes:true,attributeFilter:['href']});actions.append(link);}actions.append(arrow);inner.append(actions,content);
   arrow.addEventListener('click',()=>{const open=content.hidden;if(open){for(const other of root.querySelectorAll('.catalog-fold-arrow[aria-expanded=true]'))if(other!==arrow)other.click();}content.hidden=!open;card.dataset.foldOpen=String(open);arrow.setAttribute('aria-expanded',String(open));arrowLabel.textContent=open?'Свернуть':'Настройки';arrow.setAttribute('aria-label',(open?'Свернуть настройки: ':'Развернуть настройки: ')+title.textContent);if(!open&&cabinetColorOpen)cabinetColorClose();});
  }
 }
