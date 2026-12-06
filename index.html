@@ -792,6 +792,57 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
 @media(max-width:600px){#cabinetTourObjectDemo{left:12px;top:15%;width:145px}#cabinetCyclesDialog[data-cabinet-tour-preview="true"]{max-height:60dvh!important}}
 
 </style>
+
+<style id="cabinet-mobile-ux-v1">
+@media (max-width:850px), (max-width:1100px) and (pointer:coarse){
+ :root{--m-edge:8px;--m-top:calc(8px + env(safe-area-inset-top,0px));--m-row:46px;--m-gap:6px;--m-header-end:calc(var(--m-top) + 2 * var(--m-row) + var(--m-gap) + 6px);--m-bottom:calc(58px + env(safe-area-inset-bottom,0px));--m-catalog-width:clamp(78px,24vw,110px);--m-sheet-height:min(56dvh,max(76px,calc(100dvh - var(--m-header-end) - var(--m-bottom) - 8px)))}
+ #toolbar,body.fixture-dock-open #toolbar{top:var(--m-top);right:var(--m-edge);left:auto;bottom:auto;height:var(--m-row);max-width:calc(100vw - 2 * var(--m-edge));width:max-content;flex-wrap:nowrap;gap:3px;padding:3px;z-index:28;backdrop-filter:none}
+ #toolbar .cabinet-tool{height:38px;width:38px;flex-basis:38px}
+ #studioBrand{top:calc(var(--m-top) + 9px);left:var(--m-edge);max-width:calc(100vw - 278px);z-index:26}
+ #studioBrand span{display:none}#studioBrand strong{max-width:100%;font-size:11px;line-height:1.3}
+ #studioRail{box-sizing:border-box;top:calc(var(--m-top) + var(--m-row) + var(--m-gap));left:var(--m-edge);right:auto;bottom:auto;width:min(330px,calc(100vw - 3 * var(--m-edge) - var(--m-catalog-width)));max-width:none;height:var(--m-row);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:3px;justify-items:stretch;align-items:center;z-index:29}
+ #studioRail .studio-rail-divider{display:none}
+ #studioRail .studio-icon{width:100%;min-width:0;height:38px;padding:0}
+ #studioRail .studio-icon svg{width:20px;height:20px}
+ #toggleCatalog.studio-catalog-tab,body.fixture-dock-open #toggleCatalog.studio-catalog-tab{top:calc(var(--m-top) + var(--m-row) + var(--m-gap));right:var(--m-edge);left:auto;bottom:auto;width:var(--m-catalog-width);height:var(--m-row);padding:4px 5px;flex-direction:row;justify-content:center;align-items:center;gap:4px;z-index:29}
+ #toggleCatalog span{writing-mode:horizontal-tb;letter-spacing:0;padding:0;font-size:12px}
+ #toggleCatalog svg:first-child{width:12px;height:12px;flex:none;transform:rotate(-90deg)}
+ #toggleCatalog[aria-expanded=true] svg:first-child{transform:rotate(90deg)}
+ #toggleCatalog svg:nth-child(2){display:none}
+ #inspector,#panel,#fixtureLightingDock,body.fixture-dock-open #inspector,body.fixture-dock-open #panel{position:fixed;inset:auto var(--m-edge) var(--m-bottom) var(--m-edge);width:auto;max-width:none;min-width:0;max-height:var(--m-sheet-height)!important;margin:0;padding:10px!important;overflow:auto;overscroll-behavior:contain;border-radius:12px;z-index:26;backdrop-filter:none}
+ #inspector .studio-catalog-header,#panel .studio-fly-header{position:sticky;top:-10px;background:var(--studio-bg);z-index:12;padding:5px 0 7px}
+ #inspector .studio-catalog-header .studio-icon,#panel .studio-fly-header .studio-icon,#fixtureLightingDock .fixture-head .studio-icon{width:38px;height:38px;min-width:38px}
+ #inspector .catalog-tabs button{min-height:38px}
+ #studioCatalogSearch{font-size:16px!important;min-height:38px}
+ #panel .studio-mode-grid button{height:42px}
+ #panel #renderQuality{font-size:16px;min-height:42px}
+ #panel input[type=range]{min-height:34px}
+ #panel #ceilingToggle{min-height:38px}
+ #fixtureLightingDock .fixture-head{position:sticky;top:-10px;z-index:2;background:var(--studio-bg);padding:5px 0;flex-wrap:wrap}
+ #fixtureLightingDock .fixture-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+ #fixtureLightingDock .fixture-controls{font-size:12px}
+ #fixtureLightingDock .fixture-controls select{font-size:16px;min-height:34px}
+ #fixtureLightingDock input[type=range]{height:28px}
+ #budgetBar{right:var(--m-edge)!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;left:auto!important;z-index:28}
+ #budgetBar #openCart{min-height:42px;min-width:58px;padding:0 10px}
+ #cartDialog{box-sizing:border-box;width:100%;max-width:100%;height:100%;padding:14px;overflow:auto}
+ #cartDialog header{position:sticky;top:-14px;background:#1a211e;z-index:2;padding:8px 0}
+ #cartDialog #closeCart{min-height:40px}
+ #furnitureCategory .catalog-fold-card .inline-primary,#furnitureCategory .catalog-fold-card .catalog-fold-arrow{min-width:38px!important;min-height:38px!important}
+ #furnitureCategory .studio-add-second{min-height:38px}
+ #furnitureCategory .cabinet-color-trigger{min-height:38px!important}
+ #furnitureCategory .inline-rotate button{min-height:38px}
+ #status{position:fixed;left:var(--m-edge);bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 90px);margin:0;z-index:24;pointer-events:none}
+ #cabinetTourWelcome h2{font-size:19px;line-height:1.35}
+}
+@media(max-width:380px){#studioBrand{display:none}#toolbar{right:8px;left:auto}#studioRail .studio-icon svg{width:18px;height:18px}}
+@media(max-width:340px){#furnitureCategory[data-active-group=all]:not([hidden]),#furnitureCategory .catalog-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-height:460px) and (orientation:landscape) and (pointer:coarse){
+ :root{--m-row:40px;--m-top:5px;--m-gap:4px;--m-bottom:50px}
+ #toolbar .cabinet-tool,#studioRail .studio-icon{height:32px}
+ #inspector,#panel,#fixtureLightingDock{max-height:calc(100dvh - var(--m-header-end) - var(--m-bottom) - 4px)!important}
+}
+</style>
 </head>
 <body>
 <canvas id="canvas"></canvas><div id="shade"></div>
@@ -1041,16 +1092,18 @@ body.fixture-dock-open #inspector{top:calc(var(--fixture-dock-height,0px) + 129p
  </section>
 </div>
 <script id="studio-shell-interaction">
-(()=>{const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:850px)'),panel=$('panel'),catalog=$('inspector'),toggle=$('toggleCatalog'),fixture=$('fixtureLightingOpen'),tools=[...document.querySelectorAll('[data-studio-tool]')];let active='';
-function setPanel(key='',focus=false){active=key;panel.hidden=!key;for(const b of tools)b.setAttribute('aria-expanded',String(b.dataset.studioTool===key));for(const section of panel.querySelectorAll('[data-studio-section]'))section.hidden=section.dataset.studioSection!==key;if(key)$('studioPanelTitle').textContent=tools.find(b=>b.dataset.studioTool===key).getAttribute('aria-label');if(!key&&focus)tools.find(b=>b.dataset.studioTool===focus)?.focus({preventScroll:true});}
+(()=>{const $=id=>document.getElementById(id),mobile=matchMedia('(max-width:850px), (max-width:1100px) and (pointer:coarse)'),panel=$('panel'),catalog=$('inspector'),toggle=$('toggleCatalog'),fixture=$('fixtureLightingOpen'),tools=[...document.querySelectorAll('[data-studio-tool]')];let active='',lastSurface='';
+function setPanel(key='',focus=false){active=key;if(key)lastSurface='panel';panel.hidden=!key;for(const b of tools)b.setAttribute('aria-expanded',String(b.dataset.studioTool===key));for(const section of panel.querySelectorAll('[data-studio-section]'))section.hidden=section.dataset.studioSection!==key;if(key)$('studioPanelTitle').textContent=tools.find(b=>b.dataset.studioTool===key).getAttribute('aria-label');if(!key&&focus)tools.find(b=>b.dataset.studioTool===focus)?.focus({preventScroll:true});}
 function closeFixture(){if(fixture.getAttribute('aria-expanded')==='true')fixture.click();}
-function setCatalog(open){catalog.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Свернуть':'Развернуть')+' каталог');toggle.title=toggle.getAttribute('aria-label');if(open&&mobile.matches){setPanel();closeFixture();}}
+function setCatalog(open){if(open)lastSurface='catalog';catalog.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Свернуть':'Развернуть')+' каталог');toggle.title=toggle.getAttribute('aria-label');if(open&&mobile.matches){setPanel();closeFixture();lastSurface='catalog';}}
 for(const b of tools)b.addEventListener('click',()=>{const key=b.dataset.studioTool;if(active===key){setPanel();return;}closeFixture();if(mobile.matches)setCatalog(false);setPanel(key);});
-fixture.addEventListener('click',()=>{setPanel();if(mobile.matches&&fixture.getAttribute('aria-expanded')!=='true')setCatalog(false);});
+fixture.addEventListener('click',()=>{const opening=fixture.getAttribute('aria-expanded')!=='true';if(opening){setPanel();if(mobile.matches)setCatalog(false);lastSurface='fixture';}});
 $('studioPanelClose').onclick=()=>{const prev=active;setPanel('',prev)};
 toggle.onclick=()=>setCatalog(catalog.hidden);$('studioCatalogClose').onclick=()=>{setCatalog(false);toggle.focus({preventScroll:true});};
 setPanel();setCatalog(false);
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(active){const prev=active;setPanel('',prev);}else if(fixture.getAttribute('aria-expanded')==='true'){closeFixture();}});
+$('openCart').addEventListener('click',()=>{if(mobile.matches){setPanel();closeFixture();setCatalog(false);}});
+mobile.addEventListener('change',()=>{if(!mobile.matches)return;const fixtureOpen=fixture.getAttribute('aria-expanded')==='true';if(!catalog.hidden){if(lastSurface==='panel'&&active){setCatalog(false);closeFixture();}else if(lastSurface==='fixture'&&fixtureOpen){setCatalog(false);setPanel();}else{setPanel();closeFixture();lastSurface='catalog';}}else if(active&&fixtureOpen){if(lastSurface==='fixture')setPanel();else closeFixture();}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(active){const prev=active;setPanel('',prev);}else if(fixture.getAttribute('aria-expanded')==='true'){closeFixture();}else if(mobile.matches&&!catalog.hidden){setCatalog(false);toggle.focus({preventScroll:true});}});
 for(const [selector,output] of [['[data-view]','studioViewCaption'],['#dayMode,#rainyMode,#whiteNightMode,#nightMode','studioLightCaption']]){const buttons=[...document.querySelectorAll(selector)];const sync=()=>{const b=buttons.find(x=>x.classList.contains('active'));if(b){$(output).textContent=b.title;for(const x of buttons)x.setAttribute('aria-pressed',String(x===b));}};const observer=new MutationObserver(sync);for(const b of buttons)observer.observe(b,{attributes:true,attributeFilter:['class']});sync();}
 const search=$('studioCatalogSearch'),root=$('furnitureCategory'),result=$('studioSearchResult'),groups=[...root.querySelectorAll('[data-furniture-group]')];
 const norm=v=>v.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
@@ -7093,7 +7146,7 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
 
 <script id="cabinet-product-tour">
 (()=>{
- const $=id=>document.getElementById(id),key='cabinet-product-tour-v1',cat=$('inspector'),toggle=$('toggleCatalog');
+ const $=id=>document.getElementById(id),key='cabinet-product-tour-v1',welcomeKey='cabinet-tour-welcome-v2',cat=$('inspector'),toggle=$('toggleCatalog');
  const help=document.createElement('button');help.id='cabinetTourHelp';help.type='button';help.className='studio-icon';help.title='Обучение';help.setAttribute('aria-label','Повторить обучение');help.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.5-1.7 3"/><path d="M12 17h.01"/></svg>';$('studioRail').append(help);
  const card=document.createElement('section');card.id='cabinetTour';card.hidden=true;card.setAttribute('role','region');card.setAttribute('aria-label','Обучение');card.innerHTML='<header><span id="cabinetTourCount"></span><button type="button" id="cabinetTourClose" aria-label="Закрыть обучение">×</button></header><p id="cabinetTourText" aria-live="polite"></p><div class="tour-actions"><button type="button" id="cabinetTourPrev">Назад</button><button type="button" id="cabinetTourNext">Далее</button></div><button type="button" id="cabinetTourSkip">Пропустить. Я сам натыкаю.</button>';
  document.body.append(card);
@@ -7210,14 +7263,14 @@ import('./assets/cabinet-estimate.js?v=20261206').then(m=>m.installEstimate(cart
  $('cabinetTourClose').onclick=$('cabinetTourSkip').onclick=finish;help.onclick=()=>step(0);
  window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);
  document.addEventListener('keydown',e=>{if(index>=0&&e.key==='Escape'){e.preventDefault();finish();}},true);
- let seen=false,restoring=false;try{seen=localStorage.getItem(key)==='done';restoring=!!sessionStorage.getItem('cabinet-layout-restore-v1');}catch{}
+ let seen=false,restoring=false;try{seen=localStorage.getItem(welcomeKey)==='done';restoring=!!sessionStorage.getItem('cabinet-layout-restore-v1');}catch{}
  // First visit: ask before starting the guided tour.
- if(!seen&&!restoring&&!location.search&&!location.hash){
+ if(!seen&&!restoring&&!location.hash){
   const welcome=document.createElement('dialog');
   welcome.id='cabinetTourWelcome';welcome.setAttribute('aria-labelledby','cabinetTourWelcomeTitle');
-  welcome.innerHTML='<h2 id="cabinetTourWelcomeTitle">Где я?</h2><button type="button" id="cabinetTourStart" autofocus>Начать обучение</button><button type="button" id="cabinetTourWelcomeSkip">Пропустить, я сам натыкаю</button>';
+  welcome.innerHTML='<h2 id="cabinetTourWelcomeTitle">Пространство для выбора интерьера твоего кабинета.</h2><button type="button" id="cabinetTourStart" autofocus>Начать обучение</button><button type="button" id="cabinetTourWelcomeSkip">Пропустить. Сам натыкаю</button>';
   document.body.append(welcome);
-  const dismiss=()=>{welcome.close();welcome.remove();};
+  const dismiss=()=>{try{localStorage.setItem(welcomeKey,'done');}catch{}welcome.close();welcome.remove();};
   const skip=()=>{try{localStorage.setItem(key,'done');}catch{}dismiss();};
   $('cabinetTourStart').onclick=()=>{dismiss();step(0);$('cabinetTourNext').focus({preventScroll:true});};
   $('cabinetTourWelcomeSkip').onclick=skip;
