@@ -54,14 +54,43 @@ nature-approved-v1
 `.trim().split(/\s+/));
 const maxBytes = 128 * 1024;
 const prefix = '#design=1.';
-const openedHash = location.hash;
+const shareKey = () => location.hash || location.search;
+const openedHash = shareKey();
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const registryURL = new URL('../designs/published.json', import.meta.url);
+async function publishedDesigns() {
+ const response=await fetch(registryURL,{cache:'no-store'});
+ if(!response.ok)throw Error('Не удалось загрузить опубликованные расстановки.');
+ const value=await response.json();
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Некорректный реестр расстановок.');
+ return value;
+}
+function canonical(value){
+ if(Array.isArray(value))return value.map(canonical);
+ if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));
+ return value;
+}
+function snapshotSignature(snapshot){
+ const items=Object.fromEntries(Object.entries(snapshot.items).map(([k,v])=>{try{return [k,JSON.parse(v)]}catch{return [k,v]}}));
+ return JSON.stringify(canonical({items,view:snapshot.view}));
+}
+async function namedLinkFor(snapshot){
+ const entries=await publishedDesigns();
+ const signature=snapshotSignature(snapshot);
+ for(const [name,token] of Object.entries(entries)){
+  if(!slugPattern.test(name)||typeof token!=='string')continue;
+  try{if(snapshotSignature(await unpack(token))!==signature)continue;}catch{continue;}
+  const url=new URL(location.pathname,location.origin);url.searchParams.set('design',name);return url.href;
+ }
+ return null;
+}
 let draft = null;
 let persistTimer;
 
 
 function persist() {
  clearTimeout(persistTimer);
- if (draft && location.hash === openedHash) history.replaceState({...history.state, cabinetCopy: {hash: openedHash, draft}}, '');
+ if (draft && shareKey() === openedHash) history.replaceState({...history.state, cabinetCopy: {hash: openedHash, draft}}, '');
 }
 function changed() {
  clearTimeout(persistTimer);
@@ -150,7 +179,8 @@ async function linkFor(view,items=designSettings()) {
 
 export async function openDesign() {
  window.addEventListener('hashchange',()=>location.reload());
- if (!location.hash.startsWith('#design=')) {
+ const named = new URLSearchParams(location.search).get('design');
+ if (!location.hash.startsWith('#design=') && named===null) {
   const raw=sessionStorage.getItem('cabinet-layout-restore-v1');
   if(!raw)return null;
   sessionStorage.removeItem('cabinet-layout-restore-v1');
@@ -160,9 +190,16 @@ export async function openDesign() {
  back.hidden=false;
  back.href=location.pathname;
  try {
-  if (!location.hash.startsWith(prefix)) throw Error();
   const previous=history.state?.cabinetCopy;
-  draft=previous?.hash===location.hash ? validate(previous.draft) : await unpack(location.hash.slice(prefix.length));
+  if(location.hash.startsWith('#design=')){
+   if(!location.hash.startsWith(prefix))throw Error();
+   draft=previous?.hash===shareKey()?validate(previous.draft):await unpack(location.hash.slice(prefix.length));
+  }else{
+   if(!named||named.length>100||!slugPattern.test(named))throw Error();
+   const entries=await publishedDesigns();
+   if(!Object.hasOwn(entries,named)||typeof entries[named]!=='string')throw Error();
+   draft=previous?.hash===shareKey()?validate(previous.draft):await unpack(entries[named]);
+  }
   return draft.view;
  } catch {
   // Do not fall through to the recipient's personal store on a damaged link.
@@ -182,8 +219,10 @@ export function installSharing(readView,ready=()=>true) {
   field.value=''; copy.disabled=send.disabled=true;note.textContent='Подготовка ссылки…';
   try {
    if(!snapshot&&!ready())throw Error('Дождись загрузки мебели.');
-   field.value=await linkFor(snapshot?.view||readView(),snapshot?.items||designSettings());
-   copy.disabled=send.disabled=false;note.textContent='Ссылка открывает копию этой расстановки.';
+   const data=validate(snapshot||{view:readView(),items:designSettings()});
+   const named=await namedLinkFor(data).catch(()=>null);
+   field.value=named||await linkFor(data.view,data.items);
+   copy.disabled=send.disabled=false;note.textContent=named?'Именная ссылка открывает копию опубликованной расстановки.':'Эта версия ещё не опубликована в общем реестре. Доступна длинная ссылка на копию расстановки.';
   } catch(e) {note.textContent=e.message||'Не удалось создать ссылку.';}
  }
  document.getElementById('shareDesign').addEventListener('click',()=>shareSnapshot());
