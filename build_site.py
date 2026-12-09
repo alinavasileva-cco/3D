@@ -892,6 +892,19 @@ def build() -> None:
         shutil.copyfile(source, destination)
         if source.read_bytes() != destination.read_bytes():
             raise ValueError(f"Render export copy mismatch: {name}")
+    # Isolated THE CASE portfolio. The primary configurator is copied unchanged.
+    portfolio = OUT / "portfolio"
+    portfolio.mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "portfolio" / "index.html", portfolio / "index.html")
+    registry = ROOT / "designs" / "published.json"
+    (OUT / "designs").mkdir(exist_ok=True)
+    shutil.copyfile(registry, OUT / "designs" / "published.json")
+    viewer = (OUT / "index.html").read_text(encoding="utf-8")
+    marker = '</script><script id="cabinet-toolbar-wiring">'
+    if viewer.count(marker) != 1:
+        raise ValueError("Portfolio capture insertion point changed")
+    hook = "\n// Isolated portfolio capture API; only present in the generated portfolio-view.html.\nwindow.theCaseCapture = async (progress=()=>{}) => {\n const mod=await import('./render-export/cabinet-export.js');\n const frames=[];\n for(const id of ['entrance','reverse','left','right','top','axon-front-right']){\n  progress(id);\n  const shots=await mod.captureBrowser(ctx,{view:id,browserQuality:'fullhd',light:'day'});\n  frames.push(...shots);\n }\n return frames;\n};\n"
+    (OUT / "portfolio-view.html").write_text(viewer.replace(marker, hook + marker, 1), encoding="utf-8")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 

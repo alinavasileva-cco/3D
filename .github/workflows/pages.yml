@@ -24,6 +24,14 @@ jobs:
       - name: Assemble and verify the original room GLB
         run: python3 build_site.py
 
+      - name: Render THE CASE portfolio from the saved cabinet
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+          node portfolio/render.mjs
+
       - name: Upload full-site backup
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
