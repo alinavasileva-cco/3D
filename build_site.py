@@ -892,19 +892,32 @@ def build() -> None:
         shutil.copyfile(source, destination)
         if source.read_bytes() != destination.read_bytes():
             raise ValueError(f"Render export copy mismatch: {name}")
-    # Isolated THE CASE portfolio. The primary configurator is copied unchanged.
+    # THE CASE product portfolio; retain original room viewer and saved design.
     portfolio = OUT / "portfolio"
     portfolio.mkdir(exist_ok=True)
-    shutil.copyfile(ROOT / "portfolio" / "index.html", portfolio / "index.html")
-    registry = ROOT / "designs" / "published.json"
+    for name in ("index.html", "viewer.js"):
+        shutil.copyfile(ROOT / "portfolio" / name, portfolio / name)
     (OUT / "designs").mkdir(exist_ok=True)
-    shutil.copyfile(registry, OUT / "designs" / "published.json")
-    viewer = (OUT / "index.html").read_text(encoding="utf-8")
-    marker = '</script><script id="cabinet-toolbar-wiring">'
-    if viewer.count(marker) != 1:
-        raise ValueError("Portfolio capture insertion point changed")
-    hook = "\n// Isolated portfolio capture API; only present in the generated portfolio-view.html.\nwindow.theCaseCapture = async (progress=()=>{}) => {\n const mod=await import('./render-export/cabinet-export.js');\n const frames=[];\n for(const id of ['entrance','reverse','left','right','top','axon-front-right']){\n  progress(id);\n  const shots=await mod.captureBrowser(ctx,{view:id,browserQuality:'fullhd',light:'day'});\n  frames.push(...shots);\n }\n return frames;\n};\n"
-    (OUT / "portfolio-view.html").write_text(viewer.replace(marker, hook + marker, 1), encoding="utf-8")
+    shutil.copyfile(ROOT / "designs" / "published.json", OUT / "designs" / "published.json")
+    # Assemble the exact approved GLB parts; no mesh or material modifications.
+    for name, folder, count, size, digest in (
+        ("elan", "assets/elan-v5", 7, 9881688, "fd1b5c622576cad58bb4adb6823a15230cc90a1b903c744d76d93345c74decae"),
+        ("tilden", "assets/tilden-v3", 8, 9310844, "5a1af337d1e45ceb17364d05464993b9b4208e1c0b54600c5104d7f44e52cef8"),
+    ):
+        raw = b"".join((ROOT / folder / f"part-{i}.bin").read_bytes() for i in range(count))
+        if len(raw) != size or raw[:4] != b"glTF" or hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError(f"Portfolio GLB mismatch: {name}")
+        (portfolio / f"{name}.glb").write_bytes(raw)
+    for path in (
+        "assets/storyz-bs3/original.webp", "assets/storyz-bs3/storyz-bs3.glb",
+        "assets/preppy-v9/original.png", "assets/preppy-v9/preppy-v9.glb",
+        "table-v8/reference.jpg", "table-01-v4.glb",
+        "assets/catalog-previews/web/baf8b8cbaf3708.webp", "assets/fillis-v4/fillis-v4.glb",
+        "assets/elan-v5/original-beige.jpg", "assets/tilden-v3/original.webp",
+        "portfolio/elan.glb", "portfolio/tilden.glb",
+    ):
+        if not (OUT / path).is_file() or not (OUT / path).stat().st_size:
+            raise ValueError(f"Missing portfolio asset: {path}")
     print(f"GitHub Pages output: {OUT} ({len(list(OUT.iterdir()))} files)")
 
 

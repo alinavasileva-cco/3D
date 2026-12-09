@@ -24,9 +24,9 @@ jobs:
       - name: Assemble and verify the original room GLB
         run: python3 build_site.py
 
-      - name: Render THE CASE portfolio from the saved cabinet
+      - name: Render and test THE CASE product viewers
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
