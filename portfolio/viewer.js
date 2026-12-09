@@ -5,7 +5,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const items=[
 {id:'storyz',title:'Комод STORYZ BS3',brand:'STORYZ / The Studio',photo:'../assets/storyz-bs3/original.webp',model:'../assets/storyz-bs3/storyz-bs3.glb',source:'https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso',detail:'Орех · фасад The Studio'},
-{id:'preppy',title:'Письменный стол Preppy',brand:'iModern',photo:'../assets/preppy-v9/original.png',model:'../assets/preppy-v9/preppy-v9.glb',source:'https://www.inmyroom.ru/products/1329172-stol-pismennyj-preppy-korichnevogo-cveta',detail:'Предметная модель V9'},
+{id:'oskar',title:'Письменный стол Oskar',brand:'Loft Concept',photo:'../oskar-original.jpg',model:'../oskar-v1.glb',source:'https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/',detail:'Шпон ореха · предметная модель V1'},
 {id:'eureka',title:'Рабочий стол EUREKA',brand:'EUREKA / ERK-L60L-RB',photo:'../table-v8/reference.jpg',model:'../table-01-v4.glb',source:'https://eurekaergonomic.ru/index.php?product_id=140&route=product/product',detail:'L-образный рабочий стол'},
 {id:'fillis',title:'Журнальный столик Fillis',brand:'Divan.ru / Olive',photo:'../assets/catalog-previews/web/baf8b8cbaf3708.webp',model:'../assets/fillis-v4/fillis-v4.glb',source:'https://www.divan.ru/product/jurnalnyj-stol-fillis-olive',detail:'Оливковые опоры · модель V4'},
 {id:'elan',title:'Рабочее кресло Elan',brand:'РосКресла',photo:'../assets/elan-v5/original-beige.jpg',model:'./elan.glb',source:'https://roskresla.ru/product/dizajnerskoe-ofisnoe-kreslo-elan-bezhevaya-tkan-bezhevyj-naturalnyj-shpon/',detail:'Бежевое букле · светлый шпон'},
