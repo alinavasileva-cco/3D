@@ -911,6 +911,7 @@ def build() -> None:
     for path in (
         "table-v8/reference.jpg", "table-01-v4.glb",
         "reviews/jay157-v1/original.webp", "reviews/jay157-v1/jay157.glb",
+        "reviews/jay157-v1/wood-0.png", "assets/jay157-approved/mixed.json",
         "assets/elan-v5/original-beige.jpg", "assets/tilden-v3/original.webp",
         "portfolio/elan.glb", "portfolio/tilden.glb",
         "neptun-original.webp", "assets/dimension-audit-20261202/neptun.glb",

@@ -16,6 +16,7 @@ try{
   await page.evaluate(id=>window.portfolioTest.activate(id),id);
   await page.waitForFunction(id=>document.querySelector('[data-id="'+id+'"]')?.dataset.ready==='true',id,{timeout:90000});
   const photo=card.locator('.original img');await photo.evaluate(img=>img.decode());if(await photo.evaluate(img=>img.naturalWidth)<100)throw Error('Original too small '+id);
+  const qa=await page.evaluate(id=>window.portfolioTest.qa(id),id);if(qa.shadows||qa.casters||qa.receivers)throw Error('Shadows enabled '+id);if(id==='jay157'&&(!qa.jay||qa.jay.woodMeshes<1||qa.jay.decorMeshes!==67))throw Error('JAY texture or decor missing');console.log('Overcast lighting, no shadows, original materials:',id,JSON.stringify(qa));
   // Read the actual WebGL pixels, never the DOM: labels and controls cannot be baked in.
   const data=await page.evaluate(id=>window.portfolioTest.frame(id),id);
   await writeFile('dist/portfolio/renders/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
