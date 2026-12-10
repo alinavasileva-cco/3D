@@ -915,6 +915,8 @@ def build() -> None:
         "reviews/jay157-v1/original.webp", "reviews/jay157-v1/jay157.glb",
         "assets/elan-v5/original-beige.jpg", "assets/tilden-v3/original.webp",
         "portfolio/elan.glb", "portfolio/tilden.glb",
+        "neptun-original.webp", "assets/dimension-audit-20261202/neptun.glb",
+        "assets/catalog-previews/web/18ec71f105e875.webp", "assets/ferris-v2/ferris.glb",
     ):
         if not (OUT / path).is_file() or not (OUT / path).stat().st_size:
             raise ValueError(f"Missing portfolio asset: {path}")

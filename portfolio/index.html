@@ -16,6 +16,11 @@
 .model-status{inset:auto 10px 70px;text-align:center}.poster{object-fit:contain}
 .meta{padding:11px 0 14px}.piece{margin-bottom:48px}
 @media(max-width:800px){.hero{grid-template-columns:1fr;min-height:0;padding:34px 0}.piece-head{grid-template-columns:64px minmax(0,1fr);gap:10px}.number:after{width:12px}.maker{grid-column:2}.pair{gap:8px}.panel{aspect-ratio:1.15}.original img{padding:44px 15px 34px}.tag{left:10px;top:10px}.toolbar{left:10px;right:10px}}
+/* Clean white product stage; no coloured horizon, no UI baked into previews. */
+.panel,.original,.stage{background:#fff}.stage canvas{touch-action:none}.poster{background:#fff}
+.toolbar{pointer-events:none}.toolbar button{pointer-events:auto}.tag{background:#fff;border:1px solid #e4ded7}
+.rotate,.orbit{background:#fff;border:1px solid #d5ccc3}.rotate{border-radius:4px;padding:5px 13px}.rotate strong{font-size:19px}
+@media(max-width:800px){.original img{padding:42px 12px 30px}.stage canvas{touch-action:none}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}</script></head><body>
 <header><a class="brand" href="./">THE CASE</a><nav class="nav"><a href="#portfolio">Портфолио</a><a href="#services">Услуги</a><a href="#contacts">Контакты</a></nav><a class="cta header-cta" href="https://alinavasileva-cco.github.io/studio/">Обсудить проект <span>→</span></a></header>
 <main><section class="hero"><div class="hero-copy"><p class="kicker">3D-моделирование мебели</p><h1>Предметное<br>3D-портфолио</h1><p class="lead">Создаём 3D-модели мебели для брендов,<br>интерьеров и продуктовых презентаций.</p></div><div class="hero-detail"><img src="../assets/preppy-v9/original.png" alt="Оригинальный стол Preppy"></div></section>
@@ -24,4 +29,4 @@
 <section class="cabinet-link"><span>Посмотреть эти модели в интерьерном проекте</span><a class="cta" href="../?design=my-office" target="_blank" rel="noopener">Интерактивный кабинет →</a></section></main>
 <footer id="contacts"><a class="brand" href="./">THE CASE</a><p>3D-моделирование мебели<br>и предметный контент</p><a class="cta" href="https://alinavasileva-cco.github.io/studio/">Связаться с нами →</a></footer>
 <dialog id="photo-dialog"><button aria-label="Закрыть">×</button><img alt=""></dialog>
-<script type="module" src="./viewer.js"></script></body></html>
+<script type="module" src="./viewer.js?v=20261210-clean"></script></body></html>
