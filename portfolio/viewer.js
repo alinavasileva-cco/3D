@@ -4,12 +4,12 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const items=[
-{id:'storyz',title:'Комод STORYZ BS3',brand:'STORYZ / The Studio',photo:'../assets/storyz-bs3/original.webp',model:'../assets/storyz-bs3/storyz-bs3.glb',source:'https://storyz.ru/komod-bs3/?attribute_pa_case_color=orex&attribute_pa_facade_color=the-studio-by-pablo-picasso',detail:'Орех · фасад The Studio'},
-{id:'oskar',title:'Письменный стол Oskar',brand:'Loft Concept',photo:'../oskar-original.jpg',model:'../oskar-v1.glb',source:'https://loft-concept.ru/catalog/product/rabochiy-stol-oskar-shpon-orekh/',detail:'Шпон ореха · предметная модель V1'},
+{id:'preppy',title:'Письменный стол Preppy',brand:'iModern',photo:'../assets/preppy-v9/original.png',model:'../assets/preppy-v9/preppy-v9.glb',source:'https://www.inmyroom.ru/products/1329172-stol-pismennyj-preppy-korichnevogo-cveta',detail:'Орех · модель V9'},
 {id:'eureka',title:'Рабочий стол EUREKA',brand:'EUREKA / ERK-L60L-RB',photo:'../table-v8/reference.jpg',model:'../table-01-v4.glb',source:'https://eurekaergonomic.ru/index.php?product_id=140&route=product/product',detail:'L-образный рабочий стол'},
-{id:'fillis',title:'Журнальный столик Fillis',brand:'Divan.ru / Olive',photo:'../assets/catalog-previews/web/baf8b8cbaf3708.webp',model:'../assets/fillis-v4/fillis-v4.glb',source:'https://www.divan.ru/product/jurnalnyj-stol-fillis-olive',detail:'Оливковые опоры · модель V4'},
 {id:'elan',title:'Рабочее кресло Elan',brand:'РосКресла',photo:'../assets/elan-v5/original-beige.jpg',model:'./elan.glb',source:'https://roskresla.ru/product/dizajnerskoe-ofisnoe-kreslo-elan-bezhevaya-tkan-bezhevyj-naturalnyj-shpon/',detail:'Бежевое букле · светлый шпон'},
-{id:'tilden',title:'Стеллаж Tilden',brand:'COSMO / CB-0398A',photo:'../assets/tilden-v3/original.webp',model:'./tilden.glb',source:'https://www.cosmorelax.ru/catalog/stellazhi/stellazh_cb_0398a_dveri_shpon_orekha_mdf_shpon_orekha_mdf_orekh_karkas_alyuminiy_chyernyy_/#421256',detail:'Стеллаж с закрытой секцией · модель V3'}
+{id:'tilden',title:'Стеллаж Tilden',brand:'COSMO / CB-0398A',photo:'../assets/tilden-v3/original.webp',model:'./tilden.glb',source:'https://www.cosmorelax.ru/catalog/stellazhi/stellazh_cb_0398a_dveri_shpon_orekha_mdf_shpon_orekha_mdf_orekh_karkas_alyuminiy_chyernyy_/#421256',detail:'Стеллаж с закрытой секцией · модель V3'},
+{id:'jay157',title:'Стеллаж ДЖЕЙ 157',brand:'SK DESIGN',photo:'../reviews/jay157-v1/original.webp',model:'../reviews/jay157-v1/jay157.glb',source:'https://skdesign.ru/product/jay-157-simple?productId=9da30513-96b4-11ef-a28d-00505699dabd',detail:'Дуб Корбридж · предметная модель'},
+{id:'lebowski',title:'Ковёр Большой Лебовски-2',brand:'KOVERVDOM',photo:'../assets/rugs-2026-12-04/lebowski/original.jpg',model:'../assets/rugs-2026-12-04/lebowski/model.glb',source:'https://market.yandex.ru/card/kover-bolshoy-lebovski-2-160kh230-sm-loft-modern-vors-8-mm-242738-kovervdom/103244042299',detail:'160 × 230 см · реконструкция по фотографии',rug:true}
 ];
 const capture=new URLSearchParams(location.search).has('capture'), loader=new GLTFLoader(), root=document.getElementById('portfolio'),dialog=document.getElementById('photo-dialog');
 const states=new Map(), active=new Set();let focused=null;
@@ -19,9 +19,9 @@ for(const [i,p] of items.entries()){
  root.append(article);
  const stage=article.querySelector('.stage'), poster=stage.querySelector('.poster'),status=stage.querySelector('.model-status');
  if(!capture){poster.onload=()=>{if(!stage.dataset.ready)status.textContent='Нажмите 360° для просмотра'};poster.src='./renders/'+p.id+'.jpg';poster.onerror=()=>poster.removeAttribute('src');}
- const state={p,article,stage,poster,status,model:null,loading:null,angle:.62,auto:!matchMedia('(prefers-reduced-motion: reduce)').matches,visible:false};states.set(p.id,state);
+ const state={p,article,stage,poster,status,model:null,loading:null,angle:.38,auto:false,visible:false};states.set(p.id,state);
  article.querySelector('.source-button').onclick=()=>{dialog.querySelector('img').src=p.photo;dialog.querySelector('img').alt=p.title;dialog.showModal()};
- stage.onclick=()=>activate(state);
+ stage.onclick=()=>activate(state).catch(()=>{});
  article.querySelector('.prev').onclick=async()=>{await activate(state);if(state.controls){state.auto=false;orbit(state,-Math.PI/4);}};
  article.querySelector('.next').onclick=async()=>{await activate(state);if(state.controls){state.auto=false;orbit(state,Math.PI/4);}};
  article.querySelector('.rotate').onclick=async()=>{const was=!!state.renderer;await activate(state);if(state.controls){state.auto=was?!state.auto:true;state.controls.autoRotate=state.auto;state.controls.update();}};
@@ -34,18 +34,24 @@ async function activate(s){if(s.renderer){focused=s;return;}if(s.loading)return 
  // Keep at most two WebGL contexts active on normal devices.
  if(!capture&&active.size>=2){const other=[...active].find(x=>x!==s&&!x.visible)||[...active].find(x=>x!==s);if(other)release(other);}
  if(!s.model)s.model=(await loader.loadAsync(s.p.model)).scene;
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:capture});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- const scene=new THREE.Scene();scene.background=new THREE.Color('#e3d6c6');
- const pmrem=new THREE.PMREMGenerator(renderer);const studio=new RoomEnvironment();const env=pmrem.fromScene(studio,.04);studio.dispose();scene.environment=env.texture;scene.environmentIntensity=.85;
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:capture});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.26;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#f5f2ee');
+ const pmrem=new THREE.PMREMGenerator(renderer);const studio=new RoomEnvironment();const env=pmrem.fromScene(studio,.04);studio.dispose();scene.environment=env.texture;scene.environmentIntensity=1.15;
  const object=s.model.clone(true);object.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(object);if(bounds.isEmpty())throw Error('Пустая геометрия');
  const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);const pivot=new THREE.Group();object.position.sub(center);object.position.y+=size.y/2;pivot.add(object);pivot.scale.setScalar(2.4/max);scene.add(pivot);object.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const height=size.y*2.4/max;
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#e3d6c6',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.003;floor.receiveShadow=true;scene.add(floor);
- scene.add(new THREE.HemisphereLight('#fff8ec','#c3b4a1',1.8));
- const key=new THREE.DirectionalLight('#fff6e8',2.2);key.position.set(-3.5,6,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=3;key.shadow.camera.bottom=-3;key.shadow.normalBias=.018;key.shadow.bias=-.0002;scene.add(key);
- const fill=new THREE.DirectionalLight('#f0e8df',1);fill.position.set(3,3,-4);scene.add(fill);
- const camera=new THREE.PerspectiveCamera(36,1,.05,70);const target=new THREE.Vector3(0,height*.48,0);camera.position.copy(target).add(new THREE.Vector3(3.55,1.75,4.7));
- const controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.enablePan=false;controls.enableZoom=true;controls.minDistance=2.8;controls.maxDistance=11;controls.minPolarAngle=.22;controls.maxPolarAngle=Math.PI*.48;controls.autoRotate=s.auto&&!capture;controls.autoRotateSpeed=.65;controls.update();
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.position.y=-.003;floor.receiveShadow=true;scene.add(floor);
+ scene.add(new THREE.HemisphereLight('#ffffff','#e3dfd8',2.1));
+ const key=new THREE.DirectionalLight('#ffffff',2.8);key.position.set(-3.5,6,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=3;key.shadow.camera.bottom=-3;key.shadow.normalBias=.012;key.shadow.bias=-.0002;scene.add(key);
+ const fill=new THREE.DirectionalLight('#ffffff',1.45);fill.position.set(3,3,-4);scene.add(fill);
+ const camera=new THREE.PerspectiveCamera(34,1,.05,70);
+ const target=new THREE.Vector3(0,height*.52,0);
+ const az=s.p.rug?.16:.36, elevation=s.p.rug?1.24:.18;
+ const normalized=size.clone().multiplyScalar(2.4/max);
+ const dir=new THREE.Vector3(Math.sin(az)*Math.cos(elevation),Math.sin(elevation),Math.cos(az)*Math.cos(elevation));
+ const distance=Math.max(4.4,normalized.length()*.5/Math.sin(THREE.MathUtils.degToRad(17)))*1.10;
+ camera.position.copy(target).addScaledVector(dir,distance);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(target);controls.enableDamping=true;controls.enablePan=false;controls.enableZoom=true;controls.minDistance=2.4;controls.maxDistance=13;controls.minPolarAngle=.06;controls.maxPolarAngle=Math.PI*.495;controls.autoRotate=s.auto&&!capture;controls.autoRotateSpeed=.65;controls.update();
  controls.addEventListener('start',()=>{s.auto=false;controls.autoRotate=false});controls.addEventListener('change',()=>{s.stage.dataset.angle=controls.getAzimuthalAngle().toFixed(4)});
  s.stage.append(renderer.domElement);
  const resize=()=>{const w=s.stage.clientWidth,h=s.stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);renderer.render(scene,camera)};resize();

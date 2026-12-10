@@ -909,10 +909,10 @@ def build() -> None:
             raise ValueError(f"Portfolio GLB mismatch: {name}")
         (portfolio / f"{name}.glb").write_bytes(raw)
     for path in (
-        "assets/storyz-bs3/original.webp", "assets/storyz-bs3/storyz-bs3.glb",
-        "oskar-original.jpg", "oskar-v1.glb",
+        "assets/preppy-v9/original.png", "assets/preppy-v9/preppy-v9.glb",
         "table-v8/reference.jpg", "table-01-v4.glb",
-        "assets/catalog-previews/web/baf8b8cbaf3708.webp", "assets/fillis-v4/fillis-v4.glb",
+        "assets/rugs-2026-12-04/lebowski/original.jpg", "assets/rugs-2026-12-04/lebowski/model.glb",
+        "reviews/jay157-v1/original.webp", "reviews/jay157-v1/jay157.glb",
         "assets/elan-v5/original-beige.jpg", "assets/tilden-v3/original.webp",
         "portfolio/elan.glb", "portfolio/tilden.glb",
     ):
