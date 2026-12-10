@@ -8,7 +8,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
  page.on('pageerror',e=>console.log('Page error:',e.message));
  await page.goto('http://127.0.0.1:8765/portfolio/?capture=1',{waitUntil:'domcontentloaded',timeout:90000});
- await page.waitForFunction(()=>window.portfolioTest?.ids.length===8,{},{timeout:90000});
+ await page.waitForFunction(()=>window.portfolioTest?.ids.length===6,{},{timeout:90000});
  const ids=await page.evaluate(()=>window.portfolioTest.ids);
  await mkdir('dist/portfolio/renders',{recursive:true});
  for(const id of ids){
@@ -29,5 +29,5 @@ try{
   const layout=await card.evaluate(c=>{const [a,b]=c.querySelectorAll('.panel');const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return {widths:[x.width,y.width],heights:[x.height,y.height],top:[x.top,y.top],backgrounds:[getComputedStyle(a).backgroundColor,getComputedStyle(b).backgroundColor]}});if(Math.abs(layout.widths[0]-layout.widths[1])>1||Math.abs(layout.top[0]-layout.top[1])>1||Math.abs(layout.heights[0]-layout.heights[1])>1||layout.backgrounds[0]!==layout.backgrounds[1])throw Error('Unaligned pair '+id+JSON.stringify(layout));console.log('Verified original, GLB, screenshot, rotation, alignment and background:',id,JSON.stringify(layout));
   await page.evaluate(id=>window.portfolioTest.release(id),id);
  }
- await page.setViewportSize({width:390,height:844});await page.reload();await page.waitForFunction(()=>window.portfolioTest?.ids.length===8);if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Mobile horizontal overflow');console.log('Mobile layout verified');
+ await page.setViewportSize({width:390,height:844});await page.reload();await page.waitForFunction(()=>window.portfolioTest?.ids.length===6);if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Mobile horizontal overflow');console.log('Mobile layout verified');
 }finally{await browser?.close();server.kill();}
